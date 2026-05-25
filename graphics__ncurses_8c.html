@@ -104,7 +104,6 @@ $(document).ready(function(){initNavTree('graphics__ncurses_8c.html',''); initRe
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a5db679b42f3f7ce5aec081ae83fa8005"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics__ncurses_8c.html#a5db679b42f3f7ce5aec081ae83fa8005">c8_init_graphics</a> (void)</td></tr>
-<tr class="memdesc:a5db679b42f3f7ce5aec081ae83fa8005"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize graphics system.  <br /></td></tr>
 <tr class="separator:a5db679b42f3f7ce5aec081ae83fa8005"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2df22abf4cee9582afea9418393599ee"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics__ncurses_8c.html#a2df22abf4cee9582afea9418393599ee">c8_sound_play</a> (void)</td></tr>
 <tr class="memdesc:a2df22abf4cee9582afea9418393599ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start playing the sound.  <br /></td></tr>
@@ -116,7 +115,6 @@ Functions</h2></td></tr>
 <tr class="memdesc:a1895f5efe875cbdbf9a61259e26f9ad5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deinitialize the graphics library.  <br /></td></tr>
 <tr class="separator:a1895f5efe875cbdbf9a61259e26f9ad5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae41efafd2113eaa0fc49d126930c1b1a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics__ncurses_8c.html#ae41efafd2113eaa0fc49d126930c1b1a">c8_render</a> (<a class="el" href="structC8__Display.html">C8_Display</a> *display, int *colors)</td></tr>
-<tr class="memdesc:ae41efafd2113eaa0fc49d126930c1b1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render graphics.  <br /></td></tr>
 <tr class="separator:ae41efafd2113eaa0fc49d126930c1b1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acd1e50f456d5591669b10cdd33e7b480"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics__ncurses_8c.html#acd1e50f456d5591669b10cdd33e7b480">c8_tick</a> (int *keys)</td></tr>
 <tr class="memdesc:acd1e50f456d5591669b10cdd33e7b480"><td class="mdescLeft">&#160;</td><td class="mdescRight">Process keypresses.  <br /></td></tr>
@@ -143,7 +141,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Deinitialize the graphics library. </p>
-<p>Deinitialize graphics system. </p>
 
 </div>
 </div>
@@ -162,10 +159,6 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>Initialize graphics system. </p>
-<p>This function is weak and is overridden by internal/graphics_sdl.c by default. This can also be overridden by the user when compiling without SDL2 support.</p>
-<p>This function should return 0 on success and a negative value on failure. </p>
 
 </div>
 </div>
@@ -194,8 +187,6 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>Render graphics. </p>
 <p>Render the given display to the ncurses window.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -225,7 +216,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Start playing the sound. </p>
-<p>Stop sound.</p>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
 
 </div>
@@ -247,7 +237,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Stop the sound playing. </p>
-<p>Play sound.</p>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
 
 </div>
@@ -269,7 +258,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Process keypresses. </p>
-<p>Grab current keypresses and delay execution to match clockspeed.</p>
 <p>If a relevant key is pressed or released (see <code>c8_keyMap</code> in this file), this function will update <code>keys</code> accordingly.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">

@@ -140,22 +140,21 @@ Functions</h2></td></tr>
 <tr class="memdesc:a3249f29e5cb1a8d42f7d8c833e0581a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the value of (x,y) from <code>display</code>  <br /></td></tr>
 <tr class="separator:a3249f29e5cb1a8d42f7d8c833e0581a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2df22abf4cee9582afea9418393599ee"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics_8h.html#a2df22abf4cee9582afea9418393599ee">c8_sound_play</a> (void)</td></tr>
-<tr class="memdesc:a2df22abf4cee9582afea9418393599ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop sound.  <br /></td></tr>
+<tr class="memdesc:a2df22abf4cee9582afea9418393599ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start playing the sound.  <br /></td></tr>
 <tr class="separator:a2df22abf4cee9582afea9418393599ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a07b609f534f35057634cae29876f0836"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics_8h.html#a07b609f534f35057634cae29876f0836">c8_sound_stop</a> (void)</td></tr>
-<tr class="memdesc:a07b609f534f35057634cae29876f0836"><td class="mdescLeft">&#160;</td><td class="mdescRight">Play sound.  <br /></td></tr>
+<tr class="memdesc:a07b609f534f35057634cae29876f0836"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop the sound playing.  <br /></td></tr>
 <tr class="separator:a07b609f534f35057634cae29876f0836"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1895f5efe875cbdbf9a61259e26f9ad5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics_8h.html#a1895f5efe875cbdbf9a61259e26f9ad5">c8_deinit_graphics</a> (void)</td></tr>
-<tr class="memdesc:a1895f5efe875cbdbf9a61259e26f9ad5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deinitialize graphics system.  <br /></td></tr>
+<tr class="memdesc:a1895f5efe875cbdbf9a61259e26f9ad5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deinitialize the graphics library.  <br /></td></tr>
 <tr class="separator:a1895f5efe875cbdbf9a61259e26f9ad5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5db679b42f3f7ce5aec081ae83fa8005"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics_8h.html#a5db679b42f3f7ce5aec081ae83fa8005">c8_init_graphics</a> (void)</td></tr>
-<tr class="memdesc:a5db679b42f3f7ce5aec081ae83fa8005"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize graphics system.  <br /></td></tr>
+<tr class="memdesc:a5db679b42f3f7ce5aec081ae83fa8005"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the graphics library.  <br /></td></tr>
 <tr class="separator:a5db679b42f3f7ce5aec081ae83fa8005"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a16f26311ec06affdc694b5759771aa7a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics_8h.html#a16f26311ec06affdc694b5759771aa7a">c8_render</a> (<a class="el" href="structC8__Display.html">C8_Display</a> *, int *)</td></tr>
-<tr class="memdesc:a16f26311ec06affdc694b5759771aa7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render graphics.  <br /></td></tr>
 <tr class="separator:a16f26311ec06affdc694b5759771aa7a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a020c1df5341d906fb19266b94235f884"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics_8h.html#a020c1df5341d906fb19266b94235f884">c8_tick</a> (int *)</td></tr>
-<tr class="memdesc:a020c1df5341d906fb19266b94235f884"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grab current keypresses and delay execution to match clockspeed.  <br /></td></tr>
+<tr class="memdesc:a020c1df5341d906fb19266b94235f884"><td class="mdescLeft">&#160;</td><td class="mdescRight">Process keypresses.  <br /></td></tr>
 <tr class="separator:a020c1df5341d906fb19266b94235f884"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -307,10 +306,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Deinitialize graphics system. </p>
-<p>This function is weak and is overridden by internal/graphics_sdl.c by default. This can also be overridden by the user when compiling without SDL2 support.</p>
-<p>This function should return 0 on success and a negative value on failure.</p>
-<p>Deinitialize graphics system. </p>
+<p>Deinitialize the graphics library. </p>
 
 </div>
 </div>
@@ -375,10 +371,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Initialize graphics system. </p>
-<p>This function is weak and is overridden by internal/graphics_sdl.c by default. This can also be overridden by the user when compiling without SDL2 support.</p>
-<p>This function should return 0 on success and a negative value on failure.</p>
-<p>Initialize graphics system.</p>
+<p>Initialize the graphics library. </p>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
 
 </div>
@@ -408,10 +401,6 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>Render graphics. </p>
-<p>This function is weak and is overridden by internal/graphics_sdl.c by default. This can also be overridden by the user when compiling without SDL2 support.</p>
-<p>This function should return 0 on success and a negative value on failure.</p>
 <p>Render the given display to the ncurses window.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -449,12 +438,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Stop sound. </p>
-<p>This function is weak and is overridden by internal/graphics_sdl.c by default. This can also be overridden by the user when compiling without SDL2 support.</p>
-<p>This function should return 0 on success and a negative value on failure.</p>
-<p>Stop sound.</p>
+<p>Start playing the sound. </p>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise.</dd></dl>
-<p>Stop sound.</p>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
 
 </div>
@@ -475,12 +460,8 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Play sound. </p>
-<p>This function is weak and is overridden by internal/graphics_sdl.c by default. This can also be overridden by the user when compiling without SDL2 support.</p>
-<p>This function should return 0 on success and a negative value on failure.</p>
-<p>Play sound.</p>
+<p>Stop the sound playing. </p>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise.</dd></dl>
-<p>Play sound.</p>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
 
 </div>
@@ -501,10 +482,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Grab current keypresses and delay execution to match clockspeed. </p>
-<p>This function is weak and is overridden by internal/graphics_sdl.c by default. This can also be overridden by the user when compiling without SDL2 support.</p>
-<p>This function should return -2 if quitting, -1 if no key was released, or the key index of the first key released since the last call.</p>
-<p>Grab current keypresses and delay execution to match clockspeed.</p>
+<p>Process keypresses. </p>
 <p>If a relevant key is pressed or released (see <code>c8_keyMap</code> in this file), this function will update <code>keys</code> accordingly.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -513,7 +491,6 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>-2 if quitting, -1 if no key was released, else returns value of key released.</dd></dl>
-<p>Grab current keypresses and delay execution to match clockspeed.</p>
 <p>If a relevant key is pressed or released (see <code>c8_keyMap</code> in this file), this function will update <code>key</code> accordingly.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">

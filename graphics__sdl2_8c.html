@@ -136,7 +136,6 @@ Functions</h2></td></tr>
 <tr class="memdesc:a5db679b42f3f7ce5aec081ae83fa8005"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the graphics library.  <br /></td></tr>
 <tr class="separator:a5db679b42f3f7ce5aec081ae83fa8005"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae41efafd2113eaa0fc49d126930c1b1a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics__sdl2_8c.html#ae41efafd2113eaa0fc49d126930c1b1a">c8_render</a> (<a class="el" href="structC8__Display.html">C8_Display</a> *display, int *colors)</td></tr>
-<tr class="memdesc:ae41efafd2113eaa0fc49d126930c1b1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Render graphics.  <br /></td></tr>
 <tr class="separator:ae41efafd2113eaa0fc49d126930c1b1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af589590e575cd12250c33c39fc22b1f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="graphics__sdl2_8c.html#af589590e575cd12250c33c39fc22b1f5">c8_tick</a> (int *key)</td></tr>
 <tr class="memdesc:af589590e575cd12250c33c39fc22b1f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Process keypresses.  <br /></td></tr>
@@ -274,7 +273,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Deinitialize the graphics library. </p>
-<p>Deinitialize graphics system. </p>
 
 </div>
 </div>
@@ -295,7 +293,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Initialize the graphics library. </p>
-<p>Initialize graphics system.</p>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
 
 </div>
@@ -325,8 +322,6 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>Render graphics. </p>
 <p>Render the given display to the SDL2 window.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -356,7 +351,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Start playing the sound. </p>
-<p>Stop sound.</p>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
 
 </div>
@@ -378,7 +372,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Stop the sound playing. </p>
-<p>Play sound.</p>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
 
 </div>
@@ -400,7 +393,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Process keypresses. </p>
-<p>Grab current keypresses and delay execution to match clockspeed.</p>
 <p>If a relevant key is pressed or released (see <code>c8_keyMap</code> in this file), this function will update <code>key</code> accordingly.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
