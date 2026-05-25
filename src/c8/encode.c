@@ -17,6 +17,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+// strndup is a GNU extension
+#define _GNU_SOURCE
+
 #define VERBOSE_PRINT(a, ...)                                                                      \
     if (a & C8_ARG_VERBOSE) {                                                                      \
         printf(__VA_ARGS__);                                                                       \
