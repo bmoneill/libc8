@@ -37,6 +37,10 @@ if(NOT SDL2 AND NOT NCURSES)
   add_compile_definitions("NO_GRAPHICS=1")
 endif()
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DLINUX=1")
+endif()
+
 function(Enable_Tests)
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pg -fprofile-arcs -ftest-coverage -fsanitize=address -fno-omit-frame-pointer")
   set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)

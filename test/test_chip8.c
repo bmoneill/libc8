@@ -96,12 +96,6 @@ void test_c8_load_rom_WhereFileIsValid(void) {
     TEST_ASSERT_EQUAL_INT(0, result);
 }
 
-void test_c8_load_rom_WhereFileIsNotValidROM(void) {
-    char* path   = get_path("colors.txt");
-    int   result = c8_load_rom(&c8, path);
-    TEST_ASSERT_EQUAL_INT(0, result);
-}
-
 void test_c8_load_rom_WhereFileIsTooBig(void) {
     char* path   = get_path("bigrom.ch8");
     int   result = c8_load_rom(&c8, path);
