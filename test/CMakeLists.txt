@@ -16,6 +16,11 @@ function(add_libc8_test name)
 
   # Register as a CTest test
   add_test(NAME ${name} COMMAND ${name}_tests)
+
+  # On Windows the shared c8.dll must be on PATH for the test executable to load it.
+  set_tests_properties(${name} PROPERTIES
+    ENVIRONMENT "PATH=$<TARGET_FILE_DIR:c8>;$ENV{PATH}"
+  )
 endfunction()
 
 add_libc8_test(chip8)

@@ -19,7 +19,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 
 #define C8_DEBUG(c) (c->flags & C8_FLAG_DEBUG)
 
@@ -260,7 +265,11 @@ int c8_simulate(C8* c8) {
             continue;
         }
 
+#ifdef _WIN32
+        Sleep(1000 / c8->tickSpeed);
+#else
         usleep(1000000 / c8->tickSpeed);
+#endif
 
         int t = c8_tick(c8->key);
 
@@ -391,9 +400,16 @@ int c8_validate(const C8* c8) {
 const char*      c8_version(void) { return C8_VERSION; }
 
 C8_STATIC double c8_get_time(void) {
+#ifdef _WIN32
+    LARGE_INTEGER freq, count;
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&count);
+    return (double) count.QuadPart / (double) freq.QuadPart;
+#else
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
     return ts.tv_sec + ts.tv_nsec * 1e-9;
+#endif
 }
 
 C8_STATIC void c8_handle_signal(int sig) {
