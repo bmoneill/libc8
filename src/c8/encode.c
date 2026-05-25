@@ -454,5 +454,5 @@ char* strndup(const char* s1, size_t n) {
     memcpy(copy, s1, n);
     copy[n] = 0;
     return copy;
-};
+}
 #endif
