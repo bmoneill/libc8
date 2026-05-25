@@ -87,7 +87,8 @@ Building is only officially supported on Linux and macOS, but it should be
 possible to build on Windows with minimal difficulty.
 
 You must have CMake installed with a minimum version of 3.31.6, SDL2, and
-a C99-compatible C compiler (e.g. GCC or Clang). On Windows, WSL or MinGW may be used to build and install the library.
+a C99-compatible C compiler (e.g. GCC or Clang). On Windows, WSL or MinGW may be
+used to build and install the library.
 
 ### Flags
 
