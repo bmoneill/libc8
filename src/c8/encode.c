@@ -4,6 +4,9 @@
  * Base assembler code
  */
 
+// strndup is a GNU extension
+#define _GNU_SOURCE
+
 #include "encode.h"
 
 #include "common.h"
@@ -16,9 +19,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-// strndup is a GNU extension
-#define _GNU_SOURCE
 
 #define VERBOSE_PRINT(a, ...)                                                                      \
     if (a & C8_ARG_VERBOSE) {                                                                      \
