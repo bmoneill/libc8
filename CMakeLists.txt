@@ -21,7 +21,7 @@ execute_process(
 )
 
 # Version
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DC8_VERSION='\"${GIT_COMMIT_HASH}\"'")
+add_compile_definitions("C8_VERSION=\"${GIT_COMMIT_HASH}\"")
 
 # C Standard
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -pedantic -D_DEFAULT_SOURCE -D_BSD_SOURCE -D_XOPEN_SOURCE=700 -D_FILE_OFFSET_BITS=64")
