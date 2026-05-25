@@ -4,7 +4,9 @@
         A C library and TUI toolkit for interpreting, assembling, and disassembling
         CHIP-8 and SCHIP code.
     </h4>
-    <a href="https://github.com/bmoneill/libc8/actions/workflows/cmake-single-platform.yml"><img src="https://github.com/bmoneill/libc8/actions/workflows/cmake-single-platform.yml/badge.svg?branch=main" alt="CI Status"></a>
+    <a href="https://github.com/bmoneill/libc8/actions/workflows/ci-linux.yml"><img src="https://github.com/bmoneill/libc8/actions/workflows/ci-linux.yml/badge.svg?branch=main" alt="Linux CI status" /></a>
+    <a href="https://github.com/bmoneill/libc8/actions/workflows/ci-macos.yml"><img src="https://github.com/bmoneill/libc8/actions/workflows/ci-macos.yml/badge.svg?branch=main" alt="macOS CI status" /></a>
+    <a href="https://github.com/bmoneill/libc8/actions/workflows/ci-windows.yml"><img src="https://github.com/bmoneill/libc8/actions/workflows/ci-windows.yml/badge.svg?branch=main" alt="Windows CI status" /></a>
     <a href="https://bmoneill.github.io/libc8"><img src="https://github.com/bmoneill/libc8/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen Status"></a>
     <a href="https://github.com/bmoneill/libc8/actions/workflows/clang-format.yml"><img src="https://github.com/bmoneill/libc8/actions/workflows/clang-format.yml/badge.svg?branch=main" alt="Clang-format status"></a>
     <a href="https://github.com/bmoneill/libc8/actions/workflows/cmake-single-platform.yml"><img src="https://oneill.sh/coverage/libc8" alt="Coverage"></a>
