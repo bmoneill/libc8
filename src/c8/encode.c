@@ -4,9 +4,6 @@
  * Base assembler code
  */
 
-// strndup is a GNU extension
-#define _GNU_SOURCE
-
 #include "encode.h"
 
 #include "common.h"
@@ -35,9 +32,13 @@ C8_STATIC int   c8_tokenize(char**, char*, const char*, int);
 C8_STATIC char* c8_remove_comma(char*);
 C8_STATIC int   c8_write(uint8_t*, C8_SymbolList*);
 
-char**          c8_lines;
-char**          c8_linesUnformatted;
-int             c8_lineCount;
+#if defined(_WIN32) || defined(_WIN64)
+C8_STATIC char* strndup(const char*, size_t);
+#endif
+
+char** c8_lines;
+char** c8_linesUnformatted;
+int    c8_lineCount;
 
 /**
  * @brief Parse the given string
@@ -446,3 +447,12 @@ C8_STATIC int c8_write(uint8_t* output, C8_SymbolList* symbols) {
 
     return byte;
 }
+
+#if defined(_WIN32) || defined(_WIN64)
+char* strndup(const char* s1, size_t n) {
+    char* copy = (char*) malloc(n + 1);
+    memcpy(copy, s1, n);
+    copy[n] = 0;
+    return copy;
+};
+#endif
