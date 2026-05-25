@@ -32,6 +32,11 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Werror -Wall -Wextra -Wno-unused-parameter 
 # Optimization
 #set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math")
 
+if(NOT SDL2 AND NOT NCURSES)
+  message(WARNING "No graphics library found. Graphics will be disabled.")
+  add_compile_definitions("NO_GRAPHICS=1")
+endif()
+
 function(Enable_Tests)
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pg -fprofile-arcs -ftest-coverage -fsanitize=address -fno-omit-frame-pointer")
   set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)
