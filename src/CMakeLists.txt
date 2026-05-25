@@ -48,14 +48,14 @@ set(LIBRARY_PRIVATE_HEADERS
 )
 
 if(SDL2)
-    find_package(SDL2 REQUIRED)
-    find_package(SDL2_mixer REQUIRED)
-    list(APPEND LIBRARY_PRIVATE_SRC "${LIBRARY_BASE_PATH}/c8/private/graphics_sdl2.c")
+  find_package(SDL2 REQUIRED)
+  find_package(SDL2_mixer REQUIRED)
+  list(APPEND LIBRARY_PRIVATE_SRC "${LIBRARY_BASE_PATH}/c8/private/graphics_sdl2.c")
 elseif(NCURSES)
-    if(X11)
-        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DX11")
-    endif()
-    list(APPEND LIBRARY_PRIVATE_SRC "${LIBRARY_BASE_PATH}/c8/private/graphics_ncurses.c")
+  if(X11)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DX11")
+  endif()
+  list(APPEND LIBRARY_PRIVATE_SRC "${LIBRARY_BASE_PATH}/c8/private/graphics_ncurses.c")
 endif()
 
 
@@ -63,24 +63,39 @@ add_library (
  ${LIBRARY_NAME} SHARED ${LIBRARY_PUBLIC_SRC} ${LIBRARY_PRIVATE_SRC}
 )
 
+add_library (
+ ${LIBRARY_NAME}_static STATIC ${LIBRARY_PUBLIC_SRC} ${LIBRARY_PRIVATE_SRC}
+)
+
+if(SDL2 AND HOMEBREW)
+  target_include_directories(${LIBRARY_NAME} PRIVATE "/opt/homebrew/include")
+  target_include_directories(${LIBRARY_NAME}_static PRIVATE "/opt/homebrew/include")
+endif()
+
 if(APPLE AND HOMEBREW)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DAPPLE")
+  target_compile_options(${LIBRARY_NAME} PRIVATE "-DAPPLE")
+  target_compile_options(${LIBRARY_NAME}_static PRIVATE "-DAPPLE")
 endif()
 
 if(TEST)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DTEST")
-    target_compile_options(${LIBRARY_NAME} PRIVATE "-fprofile-arcs" "-ftest-coverage")
-    target_link_options(${LIBRARY_NAME} PRIVATE "-fprofile-arcs" "-ftest-coverage")
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DTEST")
+  target_compile_options(${LIBRARY_NAME} PRIVATE "-fprofile-arcs" "-ftest-coverage")
+  target_link_options(${LIBRARY_NAME} PRIVATE "-fprofile-arcs" "-ftest-coverage")
+  target_compile_options(${LIBRARY_NAME}_static PRIVATE "-fprofile-arcs" "-ftest-coverage")
+  target_link_options(${LIBRARY_NAME}_static PRIVATE "-fprofile-arcs" "-ftest-coverage")
 endif()
 
 if(SDL2)
-    target_link_libraries(${LIBRARY_NAME} PRIVATE SDL2::SDL2 SDL2_mixer::SDL2_mixer)
+  target_link_libraries(${LIBRARY_NAME} PRIVATE SDL2::SDL2 SDL2_mixer::SDL2_mixer)
+  target_link_libraries(${LIBRARY_NAME}_static PRIVATE SDL2::SDL2 SDL2_mixer::SDL2_mixer)
 elseif(NCURSES)
-    target_link_libraries(${LIBRARY_NAME} PRIVATE ncurses)
+  target_link_libraries(${LIBRARY_NAME} PRIVATE ncurses)
+  target_link_libraries(${LIBRARY_NAME}_static PRIVATE ncurses)
 
-    if(X11)
-        target_link_libraries(${LIBRARY_NAME} PRIVATE X11)
-    endif()
+  if(X11)
+    target_link_libraries(${LIBRARY_NAME} PRIVATE X11)
+    target_link_libraries(${LIBRARY_NAME}_static PRIVATE X11)
+  endif()
 endif()
 
 # Compiler definitions
@@ -93,6 +108,6 @@ INSTALL (
 )
 
 foreach(header IN LISTS LIBRARY_PUBLIC_HEADERS)
-    get_filename_component(header_name ${header} NAME)
-    install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/c8 RENAME ${header_name})
+  get_filename_component(header_name ${header} NAME)
+  install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/c8 RENAME ${header_name})
 endforeach()
