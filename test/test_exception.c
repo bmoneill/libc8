@@ -1,4 +1,4 @@
-#include "c8/private/exception.c"
+#include "c8/private/exception.h"
 
 #include "unity.h"
 
@@ -12,6 +12,6 @@ void test_c8_handle_exception(void) {
     REDIRECT_STDERR;
     c8_handle_exception(C8_AUDIO_EXCEPTION);
     RESTORE_STDERR;
-    const char* expected = "libc8: " C8_AUDIO_EXCEPTION_MESSAGE "\nlibc8: Hello\n";
+    const char* expected = "libc8: An error occurred while playing audio.\nlibc8: Hello\n";
     TEST_ASSERT_EQUAL_STRING(expected, stdio_buffer);
 }

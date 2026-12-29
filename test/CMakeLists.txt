@@ -34,8 +34,11 @@ add_libc8_test(instruction)
 add_libc8_test(symbol)
 add_libc8_test(util)
 
+if(NOT WIN32)
+  add_libc8_test(exception)
+endif()
+
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_libc8_test(debug_linux)
-  add_libc8_test(exception)
   add_libc8_test(font_linux)
 endif()
