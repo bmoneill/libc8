@@ -44,10 +44,12 @@ C8_STATIC void c8_print_r_registers(const C8*);
 C8_STATIC void c8_print_stack(const C8*);
 C8_STATIC void c8_print_v_registers(const C8*);
 C8_STATIC void c8_print_value(C8*, const C8_Command*);
+C8_STATIC int  c8_read_int(FILE*, int);
 C8_STATIC int  c8_run_command(C8*, const C8_Command*);
 C8_STATIC int  c8_save_flags(const C8*, const char*);
 C8_STATIC int  c8_save_state(const C8*, const char*);
 C8_STATIC int  c8_set_value(C8*, const C8_Command*);
+C8_STATIC void c8_write_int(FILE*, int, int);
 
 /**
  * These are string values of all possible argument, ordered to match the
@@ -202,25 +204,92 @@ C8_STATIC int c8_load_flags(C8* c8, const char* path) {
 /**
  * @brief Load `C8` from file.
  *
+ * `c8` is only modified if the whole file is valid. The pressed keys, the
+ * running state, and the debug and verbose flags are not part of the file, so
+ * they keep their current values.
+ *
+ * @see c8_save_state for the file format
+ *
  * @param c8 struct to load to
  * @param path path to load from
  *
  * @return 0 on success, C8_IO_EXCEPTION or C8_INVALID_STATE_EXCEPTION on failure.
  */
 C8_STATIC int c8_load_state(C8* c8, const char* path) {
+    C8    state = *c8;
+    char  magic[4];
+    int   version;
+    int   ret;
     FILE* f = fopen(path, "rb");
     if (!f) {
         return C8_IO_EXCEPTION;
     }
 
-    int ret = fread(c8, sizeof(C8), 1, f);
-    if (ret != 1) {
+    if (fread(magic, 1, 4, f) != 4 || memcmp(magic, C8_STATE_MAGIC, 4)) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION,
+                     "Not a state file, or saved by an older version of libc8: %s",
+                     path);
+        fclose(f);
+        return C8_INVALID_STATE_EXCEPTION;
+    }
+
+    version = c8_read_int(f, 2);
+    if (version != C8_STATE_VERSION) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Unsupported state file version: %d", version);
+        fclose(f);
+        return C8_INVALID_STATE_EXCEPTION;
+    }
+
+    for (int i = 0; i < C8_MEMSIZE; i++) {
+        state.mem[i] = c8_read_int(f, 1);
+    }
+    for (int i = 0; i < 8; i++) {
+        state.R[i] = c8_read_int(f, 1);
+    }
+    for (int i = 0; i < 16; i++) {
+        state.V[i] = c8_read_int(f, 1);
+    }
+    for (int i = 0; i < C8_STACK_SIZE; i++) {
+        state.stack[i] = c8_read_int(f, 2);
+    }
+    state.sp             = c8_read_int(f, 1);
+    state.dt             = c8_read_int(f, 1);
+    state.st             = c8_read_int(f, 1);
+    state.pc             = c8_read_int(f, 2);
+    state.I              = c8_read_int(f, 2);
+    state.VK             = c8_read_int(f, 1);
+    state.tickSpeed      = c8_read_int(f, 4);
+    state.waitingForKey  = c8_read_int(f, 1);
+    state.waitingForDraw = c8_read_int(f, 1);
+    state.mode           = c8_read_int(f, 1);
+    state.flags          = (c8->flags & ~C8_QUIRK_FLAGS) | (c8_read_int(f, 1) & C8_QUIRK_FLAGS);
+    for (int i = 0; i < 2; i++) {
+        state.fonts[i] = c8_read_int(f, 1);
+    }
+    for (int i = 0; i < 2; i++) {
+        state.colors[i] = c8_read_int(f, 3);
+    }
+    for (int i = 0; i < C8_MEMSIZE; i++) {
+        state.breakpoints[i] = c8_read_int(f, 1);
+    }
+    state.display.mode = c8_read_int(f, 1);
+    for (int i = 0; i < C8_HIGH_DISPLAY_WIDTH * C8_HIGH_DISPLAY_HEIGHT; i++) {
+        state.display.p[i] = c8_read_int(f, 1);
+    }
+
+    if (feof(f) || ferror(f) || getc(f) != EOF) {
+        C8_EXCEPTION(C8_IO_EXCEPTION, "State file has the wrong size: %s", path);
         fclose(f);
         return C8_IO_EXCEPTION;
     }
-
     fclose(f);
-    return c8_validate(c8);
+
+    if ((ret = c8_validate(&state)) != 0) {
+        return ret;
+    }
+
+    *c8 = state;
+    return 0;
 }
 
 /**
@@ -639,6 +708,24 @@ C8_STATIC void c8_print_value(C8* c8, const C8_Command* cmd) {
 }
 
 /**
+ * @brief Read a little-endian unsigned integer from a file.
+ *
+ * Errors are not reported here. Check `feof` and `ferror` after reading.
+ *
+ * @param f file to read from
+ * @param size size of the integer in bytes (1-4)
+ *
+ * @return the integer
+ */
+C8_STATIC int c8_read_int(FILE* f, int size) {
+    uint32_t value = 0;
+    for (int i = 0; i < size; i++) {
+        value |= (uint32_t) (getc(f) & 0xFF) << (8 * i);
+    }
+    return (int) value;
+}
+
+/**
  * @brief Run the command specified in `cmd`.
  *
  * This function executes the command specified in the `cmd` structure.
@@ -731,25 +818,76 @@ C8_STATIC int c8_save_flags(const C8* c8, const char* path) {
 /**
  * @brief Save `C8` to file.
  *
+ * The file starts with `C8_STATE_MAGIC` and a 2 byte `C8_STATE_VERSION`,
+ * followed by the fields in the order they are written below. All integers are
+ * unsigned and little-endian. Increase `C8_STATE_VERSION` when changing this.
+ *
+ * An invalid state is not saved, since it could not be loaded again.
+ *
  * @param c8 `C8` to save
  * @param path path to save to
  *
- * @return 0 on success, C8_IO_EXCEPTION on failure
+ * @return 0 on success, C8_IO_EXCEPTION or C8_INVALID_STATE_EXCEPTION on failure
  */
 C8_STATIC int c8_save_state(const C8* c8, const char* path) {
-    FILE* f = fopen(path, "wb");
+    int   ret;
+    FILE* f;
+
+    if ((ret = c8_validate(c8)) != 0) {
+        return ret;
+    }
+
+    f = fopen(path, "wb");
     if (!f) {
         printf("Invalid file\n");
         return C8_IO_EXCEPTION;
     }
 
-    if (fwrite(c8, sizeof(C8), 1, f) != 1) {
-        printf("Failed to write to file\n");
-        fclose(f);
-        return C8_IO_EXCEPTION;
+    fputs(C8_STATE_MAGIC, f);
+    c8_write_int(f, C8_STATE_VERSION, 2);
+
+    for (int i = 0; i < C8_MEMSIZE; i++) {
+        c8_write_int(f, c8->mem[i], 1);
+    }
+    for (int i = 0; i < 8; i++) {
+        c8_write_int(f, c8->R[i], 1);
+    }
+    for (int i = 0; i < 16; i++) {
+        c8_write_int(f, c8->V[i], 1);
+    }
+    for (int i = 0; i < C8_STACK_SIZE; i++) {
+        c8_write_int(f, c8->stack[i], 2);
+    }
+    c8_write_int(f, c8->sp, 1);
+    c8_write_int(f, c8->dt, 1);
+    c8_write_int(f, c8->st, 1);
+    c8_write_int(f, c8->pc, 2);
+    c8_write_int(f, c8->I, 2);
+    c8_write_int(f, c8->VK, 1);
+    c8_write_int(f, c8->tickSpeed, 4);
+    c8_write_int(f, c8->waitingForKey, 1);
+    c8_write_int(f, c8->waitingForDraw, 1);
+    c8_write_int(f, c8->mode, 1);
+    c8_write_int(f, c8->flags & C8_QUIRK_FLAGS, 1);
+    for (int i = 0; i < 2; i++) {
+        c8_write_int(f, c8->fonts[i], 1);
+    }
+    for (int i = 0; i < 2; i++) {
+        c8_write_int(f, c8->colors[i], 3);
+    }
+    for (int i = 0; i < C8_MEMSIZE; i++) {
+        c8_write_int(f, c8->breakpoints[i], 1);
+    }
+    c8_write_int(f, c8->display.mode, 1);
+    for (int i = 0; i < C8_HIGH_DISPLAY_WIDTH * C8_HIGH_DISPLAY_HEIGHT; i++) {
+        c8_write_int(f, c8->display.p[i], 1);
     }
 
-    fclose(f);
+    ret = ferror(f);
+    if (fclose(f) || ret) {
+        printf("Failed to write to file\n");
+        return C8_IO_EXCEPTION;
+    }
     return 0;
 }
 
@@ -823,5 +961,20 @@ C8_STATIC int c8_set_value(C8* c8, const C8_Command* cmd) {
     default:
         printf("Invalid argument\n");
         return 1;
+    }
+}
+
+/**
+ * @brief Write a little-endian unsigned integer to a file.
+ *
+ * Errors are not reported here. Check `ferror` after writing.
+ *
+ * @param f file to write to
+ * @param value integer to write
+ * @param size size of the integer in bytes (1-4)
+ */
+C8_STATIC void c8_write_int(FILE* f, int value, int size) {
+    for (int i = 0; i < size; i++) {
+        putc(((uint32_t) value >> (8 * i)) & 0xFF, f);
     }
 }

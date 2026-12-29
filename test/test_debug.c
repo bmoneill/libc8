@@ -242,10 +242,89 @@ void test_c8_load_state(void) {
     TEST_ASSERT_EQUAL_INT(0, result);
 
     result = c8_load_state(&c8, get_path("flags.bin"));
-    TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, result);
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, result);
 
     result = c8_load_state(&c8, get_path("foo"));
     TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, result);
+}
+
+void test_c8_load_state_WhereFileIsValid(void) {
+    c8.running = 1;
+    c8.key[3]  = 1;
+    c8.flags   = C8_FLAG_DEBUG | C8_FLAG_QUIRK_MEMORY;
+
+    TEST_ASSERT_EQUAL_INT(0, c8_load_state(&c8, get_path("state.bin")));
+
+    // These values are the ones in state.bin
+    TEST_ASSERT_EQUAL_INT(0x12, c8.mem[0x200]);
+    TEST_ASSERT_EQUAL_INT(0x34, c8.mem[0xFFF]);
+    for (int i = 0; i < 8; i++) {
+        TEST_ASSERT_EQUAL_INT(i, c8.R[i]);
+    }
+    for (int i = 0; i < 16; i++) {
+        TEST_ASSERT_EQUAL_INT(i * 0x11, c8.V[i]);
+        TEST_ASSERT_EQUAL_INT(0x200 + 2 * i, c8.stack[i]);
+    }
+    TEST_ASSERT_EQUAL_INT(2, c8.sp);
+    TEST_ASSERT_EQUAL_INT(3, c8.dt);
+    TEST_ASSERT_EQUAL_INT(4, c8.st);
+    TEST_ASSERT_EQUAL_INT(0x246, c8.pc);
+    TEST_ASSERT_EQUAL_INT(0x345, c8.I);
+    TEST_ASSERT_EQUAL_INT(5, c8.VK);
+    TEST_ASSERT_EQUAL_INT(1000, c8.tickSpeed);
+    TEST_ASSERT_EQUAL_INT(1, c8.waitingForKey);
+    TEST_ASSERT_EQUAL_INT(0, c8.waitingForDraw);
+    TEST_ASSERT_EQUAL_INT(C8_MODE_SCHIP, c8.mode);
+    TEST_ASSERT_EQUAL_INT(C8_SMALLFONT_FISH, c8.fonts[0]);
+    TEST_ASSERT_EQUAL_INT(C8_BIGFONT_SCHIP, c8.fonts[1]);
+    TEST_ASSERT_EQUAL_INT(0xABCDEF, c8.colors[0]);
+    TEST_ASSERT_EQUAL_INT(0x123456, c8.colors[1]);
+    TEST_ASSERT_EQUAL_INT(1, c8.breakpoints[0x200]);
+    TEST_ASSERT_EQUAL_INT(0, c8.breakpoints[0x201]);
+    TEST_ASSERT_EQUAL_INT(C8_DISPLAYMODE_HIGH, c8.display.mode);
+    TEST_ASSERT_EQUAL_INT(0, c8.display.p[0]);
+    TEST_ASSERT_EQUAL_INT(1, c8.display.p[C8_HIGH_DISPLAY_WIDTH * C8_HIGH_DISPLAY_HEIGHT - 1]);
+
+    // These are not loaded, except for the quirks
+    TEST_ASSERT_EQUAL_INT(1, c8.running);
+    TEST_ASSERT_EQUAL_INT(1, c8.key[3]);
+    TEST_ASSERT_EQUAL_INT(C8_FLAG_DEBUG | C8_FLAG_QUIRK_VF_RESET | C8_FLAG_QUIRK_VBLANK, c8.flags);
+}
+
+void test_c8_load_state_WhereFileIsInvalid(void) {
+    static uint8_t state[32768];
+    static C8      before;
+    // Offsets in the state file
+    const int magic = 0, version = 4, sp = 4158, pc = 4161, I = 4163, VK = 4165, tickSpeed = 4166,
+              mode = 4172, font = 4174;
+    const int offsets[] = { magic, version, sp, pc + 1, I + 1, VK, tickSpeed + 3, mode, font };
+
+    FILE*     f         = fopen(get_path("state.bin"), "rb");
+    TEST_ASSERT_NOT_NULL(f);
+    int size = fread(state, 1, sizeof(state), f);
+    fclose(f);
+
+    c8.V[3] = 123;
+    before  = c8;
+
+    for (int i = 0; i < (int) (sizeof(offsets) / sizeof(offsets[0])); i++) {
+        uint8_t old       = state[offsets[i]];
+        state[offsets[i]] = 0xFF;
+        write_file("bad_state.bin", state, size);
+        state[offsets[i]] = old;
+
+        TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, c8_load_state(&c8, "bad_state.bin"));
+        TEST_ASSERT_EQUAL_MEMORY(&before, &c8, sizeof(C8));
+    }
+
+    // Too short, too long
+    write_file("bad_state.bin", state, size - 1);
+    TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, c8_load_state(&c8, "bad_state.bin"));
+    write_file("bad_state.bin", state, size + 1);
+    TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, c8_load_state(&c8, "bad_state.bin"));
+    TEST_ASSERT_EQUAL_MEMORY(&before, &c8, sizeof(C8));
+
+    remove("bad_state.bin");
 }
 
 void test_c8_parse_arg_WhereCommandIsLoadSave(void) {
@@ -456,6 +535,11 @@ void test_c8_save_state_WhereOutputFileIsValid(void) {
     TEST_ASSERT_EQUAL_INT(c8.dt, loaded_c8.dt);
     TEST_ASSERT_EQUAL_INT(c8.st, loaded_c8.st);
     TEST_ASSERT_EQUAL_INT(c8.VK, loaded_c8.VK);
+}
+
+void test_c8_save_state_WhereStateIsInvalid(void) {
+    c8.I = 0x1000;
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, c8_save_state(&c8, "my_state.bin"));
 }
 
 void test_c8_save_state_WhereOutputFileIsInvalid(void) {

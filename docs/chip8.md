@@ -112,6 +112,13 @@ Addresses and values can be decimal (`512`), hexadecimal (`$200`, `0x200`, or
 `x200`), or binary (`0b1000000000`). Addresses must be between `$000` and `$FFF`.
 `set` does nothing if the value does not fit in the attribute.
 
+State files contain everything except for the pressed keys and the `-d` and `-v`
+options, so these do not change when a state is loaded. If a file is invalid,
+nothing is loaded.
+
 > [!NOTE]
 > If no argument is given to `print`, it will print all of the above attributes
 > except for address values.
+
+> [!NOTE]
+> State files saved before the file format was versioned cannot be loaded.

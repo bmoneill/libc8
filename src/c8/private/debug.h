@@ -118,6 +118,16 @@ typedef struct {
 } C8_Command;
 
 /**
+ * @brief First bytes of a state file
+ */
+#define C8_STATE_MAGIC "C8ST"
+
+/**
+ * @brief Version of the state file format
+ */
+#define C8_STATE_VERSION 1
+
+/**
  * @brief Debug help string
  */
 #define C8_DEBUG_HELP_STRING                                                                       \
