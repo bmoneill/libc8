@@ -4,11 +4,21 @@
 
 #include "unity.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-C8   c8;
-char buf[1024];
+#define PALETTE_FILE "my_palette.txt"
+
+C8          c8;
+char        buf[1024];
+
+static void write_palette(const char* s) {
+    FILE* f = fopen(PALETTE_FILE, "wb");
+    TEST_ASSERT_NOT_NULL(f);
+    fputs(s, f);
+    fclose(f);
+}
 
 void setUp(void) { memset(&c8, 0, sizeof(c8)); }
 
@@ -39,6 +49,21 @@ void test_c8_load_palette_s_WithValidColorPalette(void) {
     TEST_ASSERT_EQUAL_INT(0x123456, c8.colors[1]);
 }
 
+void test_c8_load_palette_s_WithEachPrefix(void) {
+    const char* palettes[] = { "0xABCDEF,0x123456",
+                               "0Xabcdef,X123456",
+                               "$ABCDEF,x123456",
+                               "ABCDEF,123456",
+                               " xABCDEF , $123456 " };
+    for (size_t i = 0; i < sizeof(palettes) / sizeof(palettes[0]); i++) {
+        memset(&c8, 0, sizeof(c8));
+        strcpy(buf, palettes[i]);
+        TEST_ASSERT_EQUAL_INT_MESSAGE(0, c8_load_palette_s(&c8, buf), palettes[i]);
+        TEST_ASSERT_EQUAL_HEX32_MESSAGE(0xABCDEF, c8.colors[0], palettes[i]);
+        TEST_ASSERT_EQUAL_HEX32_MESSAGE(0x123456, c8.colors[1], palettes[i]);
+    }
+}
+
 void test_c8_load_palette_s_WithInvalidColorPalette(void) {
     sprintf(buf, "blabla,123");
     int result = c8_load_palette_s(&c8, buf);
@@ -49,12 +74,63 @@ void test_c8_load_palette_s_WithInvalidColorPalette(void) {
     TEST_ASSERT_EQUAL_INT(C8_INVALID_PARAMETER_EXCEPTION, result);
 }
 
+void test_c8_load_palette_s_WithInvalidColor(void) {
+    const char* palettes[] = { "",        ",",       "x1,",         ",x1",    "x1,x",
+                               "x1,0x",   "x1,-5",   "x1,x1000000", "x1,x2z", "x1,x2 3",
+                               "x1,0x$2", "x1,x2,3", "999999999,x1" };
+    for (size_t i = 0; i < sizeof(palettes) / sizeof(palettes[0]); i++) {
+        c8.colors[0] = 1;
+        c8.colors[1] = 2;
+        strcpy(buf, palettes[i]);
+        TEST_ASSERT_EQUAL_INT_MESSAGE(C8_INVALID_PARAMETER_EXCEPTION,
+                                      c8_load_palette_s(&c8, buf),
+                                      palettes[i]);
+        TEST_ASSERT_EQUAL_INT_MESSAGE(1, c8.colors[0], palettes[i]);
+        TEST_ASSERT_EQUAL_INT_MESSAGE(2, c8.colors[1], palettes[i]);
+    }
+}
+
+void test_c8_load_palette_s_WithInvalidColor_ReportsWholeString(void) {
+    strcpy(buf, "x1,zz");
+    c8_load_palette_s(&c8, buf);
+    TEST_ASSERT_EQUAL_STRING("Invalid color palette: x1,zz", c8_exception);
+}
+
 void test_c8_load_palette_f_WithValidColorPalette(void) {
     char* path   = get_path("colors.txt");
     int   result = c8_load_palette_f(&c8, path);
     TEST_ASSERT_EQUAL_INT(0, result);
     TEST_ASSERT_EQUAL_INT(0xABCDEF, c8.colors[0]);
     TEST_ASSERT_EQUAL_INT(0x123456, c8.colors[1]);
+}
+
+void test_c8_load_palette_f_WithEachPrefix(void) {
+    const char* palettes[]
+        = { "0xABCDEF\n0x123456\n", "xABCDEF\nx123456",       "$ABCDEF\n$123456\n",
+            "ABCDEF\n123456\n",     "xABCDEF\r\nx123456\r\n", "0xABCDEF \n0x123456\t\n" };
+    for (size_t i = 0; i < sizeof(palettes) / sizeof(palettes[0]); i++) {
+        memset(&c8, 0, sizeof(c8));
+        write_palette(palettes[i]);
+        int result = c8_load_palette_f(&c8, PALETTE_FILE);
+        remove(PALETTE_FILE);
+        TEST_ASSERT_EQUAL_INT_MESSAGE(0, result, palettes[i]);
+        TEST_ASSERT_EQUAL_HEX32_MESSAGE(0xABCDEF, c8.colors[0], palettes[i]);
+        TEST_ASSERT_EQUAL_HEX32_MESSAGE(0x123456, c8.colors[1], palettes[i]);
+    }
+}
+
+void test_c8_load_palette_f_WithInvalidColor(void) {
+    const char* palettes[] = { "zzz\nqqq\n", "x1\n", "x1\n\n", "x1\nx1000000\n", "x1\nx2 x3\n" };
+    for (size_t i = 0; i < sizeof(palettes) / sizeof(palettes[0]); i++) {
+        c8.colors[0] = 1;
+        c8.colors[1] = 2;
+        write_palette(palettes[i]);
+        int result = c8_load_palette_f(&c8, PALETTE_FILE);
+        remove(PALETTE_FILE);
+        TEST_ASSERT_EQUAL_INT_MESSAGE(C8_INVALID_PARAMETER_EXCEPTION, result, palettes[i]);
+        TEST_ASSERT_EQUAL_INT_MESSAGE(1, c8.colors[0], palettes[i]);
+        TEST_ASSERT_EQUAL_INT_MESSAGE(2, c8.colors[1], palettes[i]);
+    }
 }
 
 void test_c8_load_palette_f_WithInvalidColorPalette(void) {

@@ -14,6 +14,7 @@
 #include "private/instruction.h"
 #include "private/util.h"
 
+#include <ctype.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +31,7 @@
 
 C8_STATIC double c8_get_time(void);
 C8_STATIC void   c8_handle_signal(int);
+C8_STATIC int    c8_parse_color(const char*, size_t);
 
 /**
  * @brief Deinitialize graphics and free c8
@@ -78,40 +80,39 @@ C8* c8_init(const char* path, int flags) {
 /**
  * @brief Load palette from the given string into `colors`.
  *
+ * The string must contain two comma-separated 24-bit hex codes, optionally
+ * prefixed by `0x`, `x`, or `$`. `colors` is not changed on failure.
+ *
  * @param c8 where to store the color codes
  * @param s string to load
  *
  * @return 0 if success, C8_INVALID_PARAMETER_EXCEPTION if failure
  */
 int c8_load_palette_s(C8* c8, char* s) {
-    char* c[2] = { NULL, NULL };
-    int   len  = strlen(s);
+    int         bg    = -1;
+    int         fg    = -1;
+    const char* comma = strchr(s, ',');
 
-    c[0]       = s;
-    for (int i = 0; i < len; i++) {
-        if (s[i] == ',') {
-            s[i] = '\0';
-            c[1] = &s[i + 1];
-        }
+    if (comma) {
+        bg = c8_parse_color(s, comma - s);
+        fg = c8_parse_color(comma + 1, strlen(comma + 1));
     }
 
-    if (!c[1]) {
+    if (bg == -1 || fg == -1) {
         C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid color palette: %s", s);
         return C8_INVALID_PARAMETER_EXCEPTION;
     }
 
-    for (int i = 0; i < 2; i++) {
-        if ((c8->colors[i] = c8_parse_int(c[i])) == -1) {
-            C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid color palette: %s", s);
-            return C8_INVALID_PARAMETER_EXCEPTION;
-        }
-    }
-
+    c8->colors[0] = bg;
+    c8->colors[1] = fg;
     return 0;
 }
 
 /**
  * @brief Load palette from the given path into `colors`.
+ *
+ * The first two lines of the file must each contain a 24-bit hex code,
+ * optionally prefixed by `0x`, `x`, or `$`. `colors` is not changed on failure.
  *
  * @param c8 where to store the color codes
  * @param path palette file location
@@ -119,28 +120,32 @@ int c8_load_palette_s(C8* c8, char* s) {
  * @return 0 if success, C8_IO_EXCEPTION or C8_INVALID_PARAMETER_EXCEPTION if failure
  */
 int c8_load_palette_f(C8* c8, const char* path) {
-    char buf[64];
-    buf[0]  = '$';
+    char  buf[64];
+    int   colors[2];
     FILE* f = fopen(path, "r");
     if (!f) {
         C8_EXCEPTION(C8_IO_EXCEPTION, "Could not open color palette file: %s", path);
         return C8_IO_EXCEPTION;
     }
+
     for (int i = 0; i < 2; i++) {
-        int   c;
-        char* s = fgets(buf + 1, 64 - 1, f);
-        if (!s) {
+        if (!fgets(buf, sizeof(buf), f)) {
             C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid color palette.");
+            fclose(f);
             return C8_INVALID_PARAMETER_EXCEPTION;
         }
-        if ((c = c8_parse_int(buf)) == -1 || c > 0xFFFFFF) {
+
+        buf[strcspn(buf, "\r\n")] = '\0';
+        if ((colors[i] = c8_parse_color(buf, strlen(buf))) == -1) {
             C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid color palette: %s", buf);
+            fclose(f);
             return C8_INVALID_PARAMETER_EXCEPTION;
         }
-        c8->colors[i] = c;
     }
 
     fclose(f);
+    c8->colors[0] = colors[0];
+    c8->colors[1] = colors[1];
     return 0;
 }
 
@@ -196,21 +201,25 @@ int c8_load_quirks(C8* c8, const char* s) {
  * @return 0 if success, C8_IO_EXCEPTION or C8_INVALID_PARAMETER_EXCEPTION on error.
  */
 int c8_load_rom(C8* c8, const char* addr) {
-    FILE*         f;
-    unsigned long size;
+    FILE* f;
+    long  size;
 
-    f = fopen(addr, "r");
+    f = fopen(addr, "rb");
     if (!f) {
         C8_EXCEPTION(C8_IO_EXCEPTION, "Could not open ROM file: %s", addr);
         return C8_IO_EXCEPTION;
     }
 
     /* Get file size */
-    fseek(f, 0, SEEK_END);
-    size = ftell(f);
-    if (ftell(f) > (0x1000 - 0x200)) {
+    if (fseek(f, 0, SEEK_END) != 0 || (size = ftell(f)) < 0) {
+        C8_EXCEPTION(C8_IO_EXCEPTION, "Could not get size of ROM file: %s", addr);
+        fclose(f);
+        return C8_IO_EXCEPTION;
+    }
+    if (size > (0x1000 - 0x200)) {
         /* File is too big, failure */
         C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "ROM file too big: %s", addr);
+        fclose(f);
         return C8_INVALID_PARAMETER_EXCEPTION;
     }
     rewind(f);
@@ -219,6 +228,7 @@ int c8_load_rom(C8* c8, const char* addr) {
     unsigned long l = fread(c8->mem + C8_PROG_START, size, 1, f);
     if (l != 1) {
         C8_EXCEPTION(C8_IO_EXCEPTION, "Error occurred while reading ROM file.");
+        fclose(f);
         return C8_IO_EXCEPTION;
     }
     fclose(f);
@@ -410,6 +420,49 @@ C8_STATIC double c8_get_time(void) {
     clock_gettime(CLOCK_REALTIME, &ts);
     return ts.tv_sec + ts.tv_nsec * 1e-9;
 #endif
+}
+
+/**
+ * @brief Parse a 24-bit hex color code.
+ *
+ * The code may be prefixed by `0x`, `x`, or `$`, and surrounded by whitespace.
+ *
+ * @param s string to parse
+ * @param len length of `s`
+ *
+ * @return the color (0-0xFFFFFF), or -1 if `s` is not a valid color code
+ */
+C8_STATIC int c8_parse_color(const char* s, size_t len) {
+    int color = 0;
+
+    while (len > 0 && isspace((unsigned char) s[len - 1])) {
+        len--;
+    }
+    while (len > 0 && isspace((unsigned char) *s)) {
+        s++;
+        len--;
+    }
+
+    if (len > 1 && s[0] == '0' && toupper((unsigned char) s[1]) == 'X') {
+        s += 2;
+        len -= 2;
+    } else if (len > 0 && (*s == '$' || toupper((unsigned char) *s) == 'X')) {
+        s++;
+        len--;
+    }
+
+    if (len == 0) {
+        return -1;
+    }
+
+    for (size_t i = 0; i < len; i++) {
+        int digit = c8_hex_to_int(s[i]);
+        if (digit == -1 || (color = (color << 4) | digit) > 0xFFFFFF) {
+            return -1;
+        }
+    }
+
+    return color;
 }
 
 C8_STATIC void c8_handle_signal(int sig) {
