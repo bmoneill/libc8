@@ -161,9 +161,25 @@ void test_c8_load_quirks_WithValidQuirks(void) {
     TEST_ASSERT_EQUAL_INT(C8_FLAG_QUIRK_SHIFTING, c8.flags & C8_FLAG_QUIRK_SHIFTING);
 }
 
+void test_c8_load_quirks_WithRepeatedQuirk(void) {
+    TEST_ASSERT_EQUAL_INT(0, c8_load_quirks(&c8, "vrv"));
+    TEST_ASSERT_EQUAL_INT(C8_FLAG_QUIRK_VF_RESET | C8_FLAG_QUIRK_VBLANK, c8.flags);
+}
+
+void test_c8_load_quirks_ReplacesEnabledQuirks(void) {
+    c8.flags = C8_FLAG_DEBUG | C8_FLAG_QUIRK_VF_RESET | C8_FLAG_QUIRK_MEMORY;
+    TEST_ASSERT_EQUAL_INT(0, c8_load_quirks(&c8, "mj"));
+    TEST_ASSERT_EQUAL_INT(C8_FLAG_DEBUG | C8_FLAG_QUIRK_MEMORY | C8_FLAG_QUIRK_JUMPING, c8.flags);
+
+    TEST_ASSERT_EQUAL_INT(0, c8_load_quirks(&c8, ""));
+    TEST_ASSERT_EQUAL_INT(C8_FLAG_DEBUG, c8.flags);
+}
+
 void test_c8_load_quirks_WithInvalidQuirks(void) {
-    int result = c8_load_quirks(&c8, "bdjx");
+    c8.flags   = C8_FLAG_QUIRK_MEMORY;
+    int result = c8_load_quirks(&c8, "vjx");
     TEST_ASSERT_EQUAL_INT(C8_INVALID_PARAMETER_EXCEPTION, result);
+    TEST_ASSERT_EQUAL_INT(C8_FLAG_QUIRK_MEMORY, c8.flags);
 }
 
 void test_c8_load_rom_WhereFileIsValid(void) {

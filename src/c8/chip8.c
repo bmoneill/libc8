@@ -29,6 +29,13 @@
 
 #define C8_DEBUG(c) (c->flags & C8_FLAG_DEBUG)
 
+/**
+ * @brief Mask of all quirk flags
+ */
+#define C8_QUIRKS                                                                                  \
+    (C8_FLAG_QUIRK_VF_RESET | C8_FLAG_QUIRK_MEMORY | C8_FLAG_QUIRK_CLIPPING                        \
+     | C8_FLAG_QUIRK_SHIFTING | C8_FLAG_QUIRK_JUMPING | C8_FLAG_QUIRK_VBLANK)
+
 C8_STATIC double c8_get_time(void);
 C8_STATIC void   c8_handle_signal(int);
 C8_STATIC int    c8_parse_color(const char*, size_t);
@@ -153,42 +160,50 @@ int c8_load_palette_f(C8* c8, const char* path) {
  * @brief Load quirk flags from string
  *
  * Quirk flags are specified as a string of characters, where each character represents a flag:
- * - `b`: bitwise quirks
- * - `d`: draw quirks
- * - `j`: jump quirks
- * - `l`: load/store quirks
- * - `s`: shift quirks
+ * - `c`: clipping quirk
+ * - `j`: jumping quirk
+ * - `m`: memory quirk
+ * - `r`: vertical blank (display wait) quirk
+ * - `s`: shifting quirk
+ * - `v`: VF reset quirk
+ *
+ * The given quirks are enabled and all others are disabled, so an empty string
+ * disables every quirk. `flags` is not changed on failure.
  *
  * @param c8 where to store flags
  * @param s string to get quirks from
  * @return 0 if success, C8_INVALID_PARAMETER_EXCEPTION if failure
  */
 int c8_load_quirks(C8* c8, const char* s) {
+    int quirks = 0;
+
     for (size_t i = 0; i < strlen(s); i++) {
         switch (s[i]) {
         case 'v':
-            c8->flags ^= C8_FLAG_QUIRK_VF_RESET;
+            quirks |= C8_FLAG_QUIRK_VF_RESET;
             break;
         case 'm':
-            c8->flags ^= C8_FLAG_QUIRK_MEMORY;
+            quirks |= C8_FLAG_QUIRK_MEMORY;
             break;
         case 'c':
-            c8->flags ^= C8_FLAG_QUIRK_CLIPPING;
+            quirks |= C8_FLAG_QUIRK_CLIPPING;
             break;
         case 's':
-            c8->flags ^= C8_FLAG_QUIRK_SHIFTING;
+            quirks |= C8_FLAG_QUIRK_SHIFTING;
             break;
         case 'j':
-            c8->flags ^= C8_FLAG_QUIRK_JUMPING;
+            quirks |= C8_FLAG_QUIRK_JUMPING;
             break;
         case 'r':
-            c8->flags ^= C8_FLAG_QUIRK_VBLANK;
+            quirks |= C8_FLAG_QUIRK_VBLANK;
             break;
         default:
             C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid quirk: %c", s[i]);
             return C8_INVALID_PARAMETER_EXCEPTION;
         }
     }
+
+    c8->flags = (c8->flags & ~C8_QUIRKS) | quirks;
     return 0;
 }
 
