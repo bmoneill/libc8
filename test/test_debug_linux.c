@@ -259,8 +259,7 @@ void test_c8_print_value_WhereValueIsStack(void) {
     TEST_ASSERT_EQUAL_STRING(buf, stdio_buffer);
 }
 
-void test_c8_print_value_WhereValueIsAddr(void) {
-    C8_Command cmd;
+void test_c8_print_value_WhereValueIsAddr_WhereMemoryIsSet(void) {
     cmd.id          = C8_CMD_PRINT;
     cmd.arg.type    = C8_ARG_ADDR;
     cmd.arg.value.i = 0x200;
@@ -280,6 +279,16 @@ void test_c8_print_value_WhereValueIsAddr(void) {
     c8_run_command(&c8, &cmd);
     RESTORE_STDOUT;
     TEST_ASSERT_EQUAL_STRING("$FFF: 12\n", stdio_buffer);
+}
+
+void test_c8_print_value_WhereValueIsAddr(void) {
+    C8_Command cmd;
+    cmd.id          = C8_CMD_PRINT;
+    cmd.arg.type    = C8_ARG_ADDR;
+    cmd.arg.value.i = 0x200;
+    REDIRECT_STDOUT;
+    TEST_ASSERT_EQUAL_INT(0, c8_run_command(&c8, &cmd));
+    RESTORE_STDOUT;
 }
 
 void test_c8_run_command_WhereCommandIsHelp(void) {
