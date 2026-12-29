@@ -32,6 +32,12 @@
         return C8_INVALID_STATE_EXCEPTION;                                                         \
     }
 
+#define C8_VALIDATE_R(c, x)                                                                        \
+    if (x >= sizeof(c->R)) {                                                                       \
+        C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION, "Invalid flag register: R%X", x);                  \
+        return C8_SYNTAX_ERROR_EXCEPTION;                                                          \
+    }
+
 #define C8_QUIRK_VF_RESET(c)                                                                       \
     if (c->flags & C8_FLAG_QUIRK_VF_RESET) {                                                       \
         c->V[0xF] = 0;                                                                             \
@@ -1331,14 +1337,16 @@ C8_STATIC C8_INLINE int c8_i_ld_vx_ip(C8* c8, uint8_t x) {
  * @note This instruction is only available in SCHIP and XO-CHIP modes.
  *
  * @param c8 the `C8` to execute the instruction from
- * @param x the number of registers to copy (0-15)
+ * @param x the index of the last register to copy (0-7)
  *
  * @return 2, the number of bytes to increase the program counter by,
  * or C8_INVALID_INSTRUCTION_EXCEPTION if `c8` is in CHIP-8 mode.
  */
 C8_STATIC C8_INLINE int c8_i_ld_r_vx(C8* c8, uint8_t x) {
     C8_SCHIP_EXCLUSIVE(c8);
-    for (int i = 0; i < x; i++) {
+    C8_VALIDATE_R(c8, x);
+
+    for (int i = 0; i <= x; i++) {
         c8->R[i] = c8->V[i];
     }
     return 2;
@@ -1354,15 +1362,16 @@ C8_STATIC C8_INLINE int c8_i_ld_r_vx(C8* c8, uint8_t x) {
  * @note This instruction is only available in SCHIP and XO-CHIP modes.
  *
  * @param c8 the `C8` to execute the instruction from
- * @param x the number of registers to copy (0-15)
+ * @param x the index of the last register to copy (0-7)
  *
  * @return 2, the number of bytes to increase the program counter by,
  * or C8_INVALID_INSTRUCTION_EXCEPTION if `c8` is in CHIP-8 mode.
  */
 C8_STATIC C8_INLINE int c8_i_ld_vx_r(C8* c8, uint8_t x) {
     C8_SCHIP_EXCLUSIVE(c8);
+    C8_VALIDATE_R(c8, x);
 
-    for (int i = 0; i < x; i++) {
+    for (int i = 0; i <= x; i++) {
         c8->V[i] = c8->R[i];
     }
     return 2;

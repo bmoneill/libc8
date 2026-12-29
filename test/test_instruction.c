@@ -916,17 +916,18 @@ void test_c8_parse_instruction_WhereInstructionIsLDRX_InCHIP8Mode(void) {
 }
 
 void test_c8_parse_instruction_WhereInstructionIsLDRX_InSCHIPMode(void) {
+    x %= 8;
     AXKK(0xF, x, 0x75);
     c8.mode = C8_MODE_SCHIP;
 
-    for (int i = 0; i < x; i++) {
-        c8.V[i] = 0x30;
+    for (int i = 0; i < 8; i++) {
+        c8.V[i] = 0x30 + i;
     }
 
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(2, ret);
-    for (int i = 0; i < x; i++) {
-        TEST_ASSERT_EQUAL_UINT8(c8.R[i], c8.V[i]);
+    for (int i = 0; i < 8; i++) {
+        TEST_ASSERT_EQUAL_UINT8(i <= x ? c8.V[i] : 0, c8.R[i]);
     }
 }
 
@@ -944,18 +945,39 @@ void test_c8_parse_instruction_WhereInstructionIsLDXR_InCHIP8Mode(void) {
 }
 
 void test_c8_parse_instruction_WhereInstructionIsLDXR_InSCHIPMode(void) {
-    if (x > 8)
-        x = 8;
+    x %= 8;
     AXKK(0xF, x, 0x85);
     c8.mode = C8_MODE_SCHIP;
 
     for (int i = 0; i < 8; i++) {
-        c8.R[i] = rand() % 0x100;
+        c8.R[i] = 0x30 + i;
     }
 
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(2, ret);
-    for (int i = 0; i < x; i++) {
-        TEST_ASSERT_EQUAL_UINT8(c8.V[i], c8.R[i]);
+    for (int i = 0; i < 8; i++) {
+        TEST_ASSERT_EQUAL_UINT8(i <= x ? c8.R[i] : 0, c8.V[i]);
     }
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDRX_WhereXIsOutOfBounds(void) {
+    AXKK(0xF, 8, 0x75);
+    c8.mode = C8_MODE_SCHIP;
+
+    memset(c8.V, 1, 16);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, ret);
+    TEST_ASSERT_EACH_EQUAL_UINT8(0, c8.R, 8);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDXR_WhereXIsOutOfBounds(void) {
+    AXKK(0xF, 8, 0x85);
+    c8.mode = C8_MODE_SCHIP;
+
+    memset(c8.R, 1, 8);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, ret);
+    TEST_ASSERT_EACH_EQUAL_UINT8(0, c8.V, 16);
 }
