@@ -1,5 +1,12 @@
 name: macOS CI
-on: [push, pull_request]
+
+on:
+  push:
+    branches: ["main", "testing"]
+  pull_request:
+
+permissions:
+  contents: read
 
 env:
   BUILD_TYPE: Debug
@@ -12,12 +19,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
-
-      - name: Cache external dependencies
-        uses: actions/cache@v4
-        with:
-          path: ${{ github.workspace }}/build/external
-          key: ${{ runner.os }}-external-${{ hashFiles('external/CMakeLists.txt', 'external/raylib/CMakeLists.txt', 'external/raylib/src/CMakeLists.txt') }}
 
       - name: Configure CMake
         run: cmake -B ${{github.workspace}}/build -DTEST=ON -DTOOLS=OFF -DSDL2=OFF
