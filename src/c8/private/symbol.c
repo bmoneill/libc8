@@ -85,8 +85,10 @@ C8_InstructionFormat c8_formats[] = {
     { C8_I_NULL, 0, 0, { C8_SYM_NULL }, { 0 } },
 };
 
+C8_STATIC int add_label(C8_LabelList* labels, const char* s, int len, int ln);
 C8_STATIC int get_instruction_args(C8_Instruction* ins, C8_SymbolList* symbols, int idx);
 C8_STATIC int parse_instruction(C8_Instruction*);
+C8_STATIC int reallocate_labels(C8_LabelList* labels);
 C8_STATIC int reallocate_symbols(C8_SymbolList* symbols);
 C8_STATIC int validate_instruction(C8_Instruction*);
 
@@ -209,14 +211,16 @@ int c8_is_label(const char* s, const C8_LabelList* labels) {
  * @brief Check if the given string represents a V register
  *
  * This function checks if the given string starts with 'V' or 'v'
- * and is followed by a valid hexadecimal digit (0-9, A-F, a-f).
+ * and is followed by exactly one valid hexadecimal digit (0-9, A-F, a-f).
  * It returns the register number if it is a valid V register,
  * or -1 if it is not.
  *
  * @param s string to check
  * @return V register number if true, -1 otherwise
  */
-int c8_is_register(const char* s) { return (*s == 'V' || *s == 'v') ? c8_parse_int(s) : -1; }
+int c8_is_register(const char* s) {
+    return ((*s == 'V' || *s == 'v') && strlen(s) == 2) ? c8_hex_to_int(s[1]) : -1;
+}
 
 /**
  * @brief Check if given string is a reserved identifier
@@ -246,7 +250,8 @@ int c8_is_reserved_identifier(const char* s) {
  * If the symbol list is full, it reallocates the symbol list to accommodate
  * more symbols.
  *
- * If symbols is `NULL` or the symbol list is `NULL`, it returns `NULL`.
+ * If symbols is `NULL`, the symbol list is `NULL`, or the symbol list could not
+ * be reallocated, it returns `NULL`.
  *
  * @param symbols symbol list to get next symbol from
  *
@@ -261,10 +266,10 @@ C8_Symbol* c8_next_symbol(C8_SymbolList* symbols) {
         return &symbols->s[0];
     }
 
-    symbols->len++;
-    if (symbols->len >= symbols->ceil) {
-        reallocate_symbols(symbols);
+    if (symbols->len + 1 >= symbols->ceil && reallocate_symbols(symbols) < 0) {
+        return NULL;
     }
+    symbols->len++;
 
     return &symbols->s[symbols->len - 1];
 }
@@ -273,8 +278,10 @@ C8_Symbol* c8_next_symbol(C8_SymbolList* symbols) {
  * @brief Populate label list from lines
  *
  * This function scans through the lines of code and identifies label definitions.
- * It checks each line for a label definition (ending with a colon) and adds it
- * to the label list.
+ * It checks the start of each line for label definitions (words ending with a
+ * colon) and adds them to the label list.
+ *
+ * This function assumes that comments have been removed from the lines.
  *
  * @param labels label list to populate
  *
@@ -282,48 +289,16 @@ C8_Symbol* c8_next_symbol(C8_SymbolList* symbols) {
  */
 int c8_populate_labels(C8_LabelList* labels) {
     for (int i = 0; i < c8_lineCount; i++) {
-        if (strlen(c8_lines[i]) == 0) {
-            continue;
-        }
+        const char* s = c8_lines[i] + strspn(c8_lines[i], C8_WORD_DELIMITERS);
+        int         len;
 
-        c8_lines[i] = c8_remove_comment(c8_lines[i]);
-        c8_trim(c8_lines[i]);
-        if (strlen(c8_remove_comment(c8_lines[i])) == 0) {
-            continue;
-        }
-
-        if (c8_is_label_definition(c8_lines[i])) {
-            for (int j = 0; j < labels->len; j++) {
-                if (strlen(labels->l[j].identifier) == strlen(c8_lines[i]) - 1
-                    && !strncmp(labels->l[j].identifier,
-                                c8_lines[i],
-                                strlen(labels->l[j].identifier))) {
-                    C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
-                                 "Duplicate label definition.\nLine %d: %s",
-                                 i + 1,
-                                 c8_linesUnformatted[i + 1]);
-                    return C8_SYNTAX_ERROR_EXCEPTION;
-                }
+        while ((len = strcspn(s, C8_WORD_DELIMITERS)) > 1 && s[len - 1] == ':') {
+            int result = add_label(labels, s, len - 1, i + 1);
+            if (result < 0) {
+                return result;
             }
-
-            c8_to_upper(c8_lines[i]);
-            snprintf(labels->l[labels->len].identifier,
-                     C8_LABEL_IDENTIFIER_SIZE - 1,
-                     "%s",
-                     c8_lines[i]);
-
-            /* remove : */
-            int labellen                                = strlen(c8_lines[i]) - 1;
-            labels->l[labels->len].identifier[labellen] = '\0';
-
-            labels->len++;
-        }
-        if (labels->len == labels->ceil) {
-            C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
-                         "Too many labels defined in source code.\nLine %d: %s",
-                         i + 1,
-                         c8_lines[i]);
-            return C8_SYNTAX_ERROR_EXCEPTION;
+            s += len;
+            s += strspn(s, C8_WORD_DELIMITERS);
         }
     }
 
@@ -345,13 +320,14 @@ int c8_populate_labels(C8_LabelList* labels) {
  * the symbols have been parsed correctly. It also assumes that the label list
  * has been initialized.
  *
- * This function will return 1 if all labels were resolved successfully,
- * or 0 if there was a failure (e.g., if the label list is not fully populated).
+ * This function will return 0 if all labels were resolved successfully, or
+ * `C8_SYNTAX_ERROR_EXCEPTION` if there was a failure (e.g., if a label in the
+ * label list has no definition in the symbol list).
  *
  * @param symbols list of symbols
  * @param labels list of labels
  *
- * @return 0 if success, 1 if failure
+ * @return 0 if success, C8_SYNTAX_ERROR_EXCEPTION if failure
  */
 int c8_resolve_labels(C8_SymbolList* symbols, C8_LabelList* labels) {
     int byte     = C8_PROG_START;
@@ -376,7 +352,7 @@ int c8_resolve_labels(C8_SymbolList* symbols, C8_LabelList* labels) {
         }
     }
 
-    return labelIdx != labels->len;
+    return labelIdx == labels->len ? 0 : C8_SYNTAX_ERROR_EXCEPTION;
 }
 
 /**
@@ -400,7 +376,7 @@ int c8_substitute_labels(C8_SymbolList* symbols, C8_LabelList* labels) {
                 C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
                              "Label does not exist.\nLine %d: %s",
                              symbols->s[i].ln,
-                             c8_linesUnformatted[symbols->s[i].ln]);
+                             c8_linesUnformatted[symbols->s[i].ln - 1]);
                 return C8_SYNTAX_ERROR_EXCEPTION;
             }
             symbols->s[i].type  = C8_SYM_INT12;
@@ -412,14 +388,72 @@ int c8_substitute_labels(C8_SymbolList* symbols, C8_LabelList* labels) {
 }
 
 /**
+ * @brief Add a label to the label list
+ *
+ * The identifier is stored in upper case. It must be unique, and can not be the
+ * name of an instruction, register, or reserved identifier.
+ *
+ * @param labels label list to add to
+ * @param s start of the label's identifier
+ * @param len length of the label's identifier
+ * @param ln line number
+ *
+ * @return 0 if success, exception code otherwise
+ */
+C8_STATIC int add_label(C8_LabelList* labels, const char* s, int len, int ln) {
+    char identifier[C8_LABEL_IDENTIFIER_SIZE];
+
+    if (len >= C8_LABEL_IDENTIFIER_SIZE) {
+        C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
+                     "Label is too long (maximum is %d characters).\nLine %d: %s",
+                     C8_LABEL_IDENTIFIER_SIZE - 1,
+                     ln,
+                     c8_linesUnformatted[ln - 1]);
+        return C8_SYNTAX_ERROR_EXCEPTION;
+    }
+
+    memcpy(identifier, s, len);
+    identifier[len] = '\0';
+    c8_to_upper(identifier);
+
+    if (c8_is_instruction(identifier) >= 0 || c8_is_register(identifier) >= 0
+        || c8_is_reserved_identifier(identifier) >= 0) {
+        C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
+                     "Label name is reserved.\nLine %d: %s",
+                     ln,
+                     c8_linesUnformatted[ln - 1]);
+        return C8_SYNTAX_ERROR_EXCEPTION;
+    }
+
+    if (c8_is_label(identifier, labels) >= 0) {
+        C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
+                     "Duplicate label definition.\nLine %d: %s",
+                     ln,
+                     c8_linesUnformatted[ln - 1]);
+        return C8_SYNTAX_ERROR_EXCEPTION;
+    }
+
+    if (labels->len == labels->ceil) {
+        int result = reallocate_labels(labels);
+        if (result < 0) {
+            return result;
+        }
+    }
+
+    strcpy(labels->l[labels->len].identifier, identifier);
+    labels->len++;
+    return 0;
+}
+
+/**
  * @brief Get instruction arguments from symbols
  *
  * This function populates the instruction's parameters from the symbols
  * starting at the given index. It checks the type of each symbol and assigns
  * the value to the instruction's parameter array.
  *
- * If an integer argument is too large for the expected type, it throws a
- * `C8_SYNTAX_ERROR_EXCEPTION`.
+ * If an integer argument is too large for the expected type, or there are more
+ * arguments than any instruction has, it throws a `C8_SYNTAX_ERROR_EXCEPTION`.
  *
  * @param ins instruction to populate
  * @param symbols symbol list
@@ -448,7 +482,6 @@ C8_STATIC int get_instruction_args(C8_Instruction* ins, C8_SymbolList* symbols, 
                              symbols->s[i].value);
                 return C8_SYNTAX_ERROR_EXCEPTION;
             }
-            ins->p[j] = symbols->s[i].value;
             // fall through
         case C8_SYM_B:
         case C8_SYM_DT:
@@ -459,6 +492,14 @@ C8_STATIC int get_instruction_args(C8_Instruction* ins, C8_SymbolList* symbols, 
         case C8_SYM_ST:
         case C8_SYM_HF:
         case C8_SYM_R:
+            if (j == C8_MAX_PARAMS) {
+                C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
+                             "Too many arguments.\nLine %d: %s",
+                             symbols->s[i].ln,
+                             c8_linesUnformatted[symbols->s[i].ln - 1]);
+                return C8_SYNTAX_ERROR_EXCEPTION;
+            }
+            ins->p[j]     = symbols->s[i].value;
             ins->ptype[j] = symbols->s[i].type;
             ins->pcount++;
             break;
@@ -530,6 +571,12 @@ C8_STATIC int validate_instruction(C8_Instruction* ins) {
                     match = 0;
                     break;
                 }
+
+                // A register that is not part of the bytecode can only be V0
+                if (f->ptype[j] == C8_SYM_V && !f->pmask[j] && ins->p[j] != 0) {
+                    match = 0;
+                    break;
+                }
             }
 
             if (match) {
@@ -547,12 +594,36 @@ C8_STATIC int validate_instruction(C8_Instruction* ins) {
 }
 
 /**
+ * @brief Expand label list
+ *
+ * This function expands the label list by allocating room for
+ * `C8_LABEL_CEILING` more labels.
+ *
+ * @param labels label list
+ *
+ * @return 1 if success, exception code otherwise.
+ */
+C8_STATIC int reallocate_labels(C8_LabelList* labels) {
+    int       newCeiling = labels->ceil + C8_LABEL_CEILING;
+    C8_Label* newlabels  = (C8_Label*) realloc(labels->l, sizeof(C8_Label) * newCeiling);
+    if (!newlabels) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Failed to allocate memory for labels.");
+        return C8_INVALID_STATE_EXCEPTION;
+    }
+    memset(newlabels + labels->ceil, 0, sizeof(C8_Label) * C8_LABEL_CEILING);
+    labels->l    = newlabels;
+    labels->ceil = newCeiling;
+
+    return 1;
+}
+
+/**
  * @brief Expand symbol list
  *
  * This function expands the symbol list by allocating more memory for it.
- * It reallocates the symbol list to a block with double the size, copying
- * the existing symbols to the new memory location. This is necessary when
- * the symbol list is full and more symbols need to be added.
+ * It reallocates the symbol list to a block with room for `C8_SYMBOL_CEILING`
+ * more symbols, which are set to zero. This is necessary when the symbol list is
+ * full and more symbols need to be added.
  *
  * @param symbols symbol list
  *
@@ -560,11 +631,14 @@ C8_STATIC int validate_instruction(C8_Instruction* ins) {
  */
 C8_STATIC int reallocate_symbols(C8_SymbolList* symbols) {
     int        newCeiling = symbols->ceil + C8_SYMBOL_CEILING;
-    C8_Symbol* oldsym     = symbols->s;
-    symbols->s            = (C8_Symbol*) malloc(sizeof(C8_Symbol) * newCeiling);
-    memcpy(symbols->s, oldsym, symbols->ceil * sizeof(C8_Symbol));
+    C8_Symbol* newsym     = (C8_Symbol*) realloc(symbols->s, sizeof(C8_Symbol) * newCeiling);
+    if (!newsym) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Failed to allocate memory for symbols.");
+        return C8_INVALID_STATE_EXCEPTION;
+    }
+    memset(newsym + symbols->ceil, 0, sizeof(C8_Symbol) * C8_SYMBOL_CEILING);
+    symbols->s    = newsym;
     symbols->ceil = newCeiling;
-    free(oldsym);
 
     return 1;
 }
