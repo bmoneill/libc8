@@ -1185,3 +1185,14 @@ void test_c8_parse_instruction_WhereInstructionIsDRW_WithClipping_WhereStartIsOf
     TEST_ASSERT_EQUAL_INT(4, count_pixels());
     TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 60, 31));
 }
+
+void test_c8_parse_instruction_WhereInstructionIsLDHFX_WhereVxIsNotADigit(void) {
+    AXKK(0xF, x, 0x30);
+    c8.mode = C8_MODE_SCHIP;
+
+    c8.V[x] = 0xF2;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT16(C8_HIGH_FONT_START + (2 * 10), c8.I);
+}

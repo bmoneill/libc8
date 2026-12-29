@@ -1264,7 +1264,7 @@ C8_STATIC C8_INLINE int c8_i_ld_f_vx(C8* c8, uint8_t x) {
 C8_STATIC C8_INLINE int c8_i_ld_hf_vx(C8* c8, uint8_t x) {
     C8_SCHIP_EXCLUSIVE(c8);
 
-    c8->I = C8_HIGH_FONT_START + (c8->V[x] * 10);
+    c8->I = C8_HIGH_FONT_START + ((c8->V[x] & 0xF) * 10);
     return 2;
 }
 
