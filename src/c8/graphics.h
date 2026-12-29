@@ -10,6 +10,8 @@
 #ifndef C8_GRAPHICS_H
 #define C8_GRAPHICS_H
 
+#include "error.h"
+
 #include <stdint.h>
 
 /**
@@ -62,6 +64,10 @@ typedef struct {
     uint8_t mode; //!< Display mode (`C8_DISPLAYMODE_LOW` or `C8_DISPLAYMODE_HIGH`)
 } C8_Display;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 uint8_t*   c8_get_pixel(C8_Display*, int, int);
 
 extern int c8_sound_play(void);
@@ -70,5 +76,9 @@ extern int c8_deinit_graphics(void);
 extern int c8_init_graphics(void);
 extern int c8_render(C8_Display*, int*);
 extern int c8_tick(int*);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

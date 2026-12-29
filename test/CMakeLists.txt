@@ -39,3 +39,13 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_libc8_test(exception)
   add_libc8_test(font_linux)
 endif()
+
+# Check that the public headers can be used from C++, if there is a C++ compiler.
+# This is only compiled: test_cplusplus.cpp fails to build if a guard is missing.
+include(CheckLanguage)
+check_language(CXX)
+if(CMAKE_CXX_COMPILER)
+  enable_language(CXX)
+  add_library(cplusplus_tests OBJECT test_cplusplus.cpp)
+  set_target_properties(cplusplus_tests PROPERTIES CXX_STANDARD 11 CXX_STANDARD_REQUIRED ON)
+endif()

@@ -7,6 +7,8 @@
 #ifndef C8_PARSE_H
 #define C8_PARSE_H
 
+#include "error.h"
+
 #include <stdint.h>
 
 /**
@@ -29,6 +31,10 @@
  */
 #define C8_ENCODE_MAX_LINES 500
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @brief Source code (will be manipulated when encoding)
  */
@@ -46,5 +52,9 @@ extern int c8_lineCount;
 
 int        c8_encode(const char*, uint8_t*, int);
 char*      c8_remove_comment(char*);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
