@@ -1089,3 +1089,99 @@ void test_c8_parse_instruction_WhereInstructionIsDRW_WhereIIsLastByte(void) {
     TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 0, 0));
     TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 1, 1));
 }
+
+static int count_pixels(void) {
+    int count = 0;
+    for (size_t i = 0; i < sizeof(c8.display.p); i++) {
+        count += c8.display.p[i];
+    }
+    return count;
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW0_InCHIP8Mode(void) {
+    AXYB(0xD, 0, 1, 0);
+    c8.mode = C8_MODE_CHIP8;
+    memset(&c8.mem[c8.I], 0xFF, 32);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_INT(0, count_pixels());
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW0_InSCHIPMode_InLowDisplayMode(void) {
+    AXYB(0xD, 0, 1, 0);
+    c8.mode         = C8_MODE_SCHIP;
+    c8.display.mode = C8_DISPLAYMODE_LOW;
+    memset(&c8.mem[c8.I], 0xFF, 32);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(0, c8.V[0xF]);
+    TEST_ASSERT_EQUAL_INT(8 * 16, count_pixels());
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 7, 15));
+
+    /* Drawing it again erases it */
+    ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(1, c8.V[0xF]);
+    TEST_ASSERT_EQUAL_INT(0, count_pixels());
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW0_InSCHIPMode_InHighDisplayMode(void) {
+    AXYB(0xD, 0, 1, 0);
+    c8.mode         = C8_MODE_SCHIP;
+    c8.display.mode = C8_DISPLAYMODE_HIGH;
+    memset(&c8.mem[c8.I], 0, 32);
+    c8.mem[c8.I]      = 0x80; // (0, 0)
+    c8.mem[c8.I + 1]  = 0x01; // (15, 0)
+    c8.mem[c8.I + 30] = 0x40; // (1, 15)
+    c8.mem[c8.I + 31] = 0x02; // (14, 15)
+
+    int ret           = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_INT(4, count_pixels());
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 0, 0));
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 15, 0));
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 1, 15));
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 14, 15));
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW0_WithClipping(void) {
+    AXYB(0xD, 0, 1, 0);
+    c8.mode  = C8_MODE_SCHIP;
+    c8.flags = C8_FLAG_QUIRK_CLIPPING;
+    c8.V[0]  = 60;
+    c8.V[1]  = 24;
+    memset(&c8.mem[c8.I], 0xFF, 32);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_INT(4 * 8, count_pixels());
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 63, 31));
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW0_WithoutClipping(void) {
+    AXYB(0xD, 0, 1, 0);
+    c8.mode = C8_MODE_SCHIP;
+    c8.V[0] = 60;
+    c8.V[1] = 24;
+    memset(&c8.mem[c8.I], 0xFF, 32);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_INT(8 * 16, count_pixels());
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 3, 7));
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW_WithClipping_WhereStartIsOffScreen(void) {
+    AXYB(0xD, 0, 1, 2);
+    c8.flags = C8_FLAG_QUIRK_CLIPPING;
+    c8.V[0]  = 64 + 60;
+    c8.V[1]  = 32 + 31;
+    memset(&c8.mem[c8.I], 0xFF, 2);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_INT(4, count_pixels());
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 60, 31));
+}

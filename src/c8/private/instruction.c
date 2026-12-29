@@ -985,15 +985,18 @@ C8_STATIC C8_INLINE int c8_i_rnd_vx_kk(C8* c8, uint8_t x, uint8_t kk) {
  * @brief `DRW Vx, Vy, b` instruction (`Dxyb`)
  *
  * This instruction draws a sprite at the coordinates specified by the values in
- * registers Vx and Vy. The sprite is `sprite_width` bytes long, starting from the address
- * in the index register I. The sprite is XOR'd onto the display, and if any
+ * registers Vx and Vy. The sprite is 8 pixels wide and `b` pixels high, starting from the
+ * address in the index register I. The sprite is XOR'd onto the display, and if any
  * pixels are turned off that were previously on, the VF register is set to 1.
  * Then the draw flag is set to 1.
+ *
+ * @note In SCHIP mode, a `b` of 0 draws a 16x16 sprite (2 bytes per row) in high resolution,
+ * or an 8x16 sprite in low resolution.
  *
  * @param c8 the `C8` to execute the instruction from
  * @param x the index of the register Vx (0-15)
  * @param y the index of the register Vy (0-15)
- * @param b the number of bytes in the sprite (1-16). Also serves as the height of the sprite.
+ * @param b the height of the sprite (0-15)
  *
  * @return 2, the number of bytes to increase the program counter by.
  */
@@ -1010,16 +1013,20 @@ C8_STATIC C8_INLINE int c8_i_drw_vx_vy_b(C8* c8, uint8_t x, uint8_t y, uint8_t b
         }
         display_width  = C8_HIGH_DISPLAY_WIDTH;
         display_height = C8_HIGH_DISPLAY_HEIGHT;
+    } else if (b == 0 && c8->mode == C8_MODE_SCHIP) {
+        b = 16;
     }
+
+    int start_x = c8->V[x] % display_width;
+    int start_y = c8->V[y] % display_height;
 
     for (int i = 0; i < b; i++) {
         for (int j = 0; j < sprite_width; j++) {
-            int display_x = (c8->V[x] + j);
-            int display_y = (c8->V[y] + i);
+            int display_x = start_x + j;
+            int display_y = start_y + i;
 
             if (c8->flags & C8_FLAG_QUIRK_CLIPPING) {
-                if ((display_x >= display_width || display_y >= display_height)
-                    && (c8->V[x] < display_width && c8->V[y] < display_height)) {
+                if (display_x >= display_width || display_y >= display_height) {
                     continue;
                 }
             }
@@ -1028,9 +1035,9 @@ C8_STATIC C8_INLINE int c8_i_drw_vx_vy_b(C8* c8, uint8_t x, uint8_t y, uint8_t b
             display_y %= display_height;
 
             int before = *c8_get_pixel(&c8->display, display_x, display_y);
-            int pix    = c8->mem[C8_ADDR(c8->I + i)];
+            int pix    = c8->mem[C8_ADDR(c8->I + i * (sprite_width / 8) + j / 8)];
 
-            if (pix & (0x80 >> j)) {
+            if (pix & (0x80 >> (j % 8))) {
                 if (before) {
                     vf = 1;
                 }
