@@ -548,7 +548,7 @@ C8_STATIC C8_INLINE int c8_i_jp_nnn(C8* c8, uint16_t nnn) {
  * @return 0, the number of bytes to increase the program counter by.
  */
 C8_STATIC C8_INLINE int c8_i_call_nnn(C8* c8, uint16_t nnn) {
-    if (c8->sp >= 15) {
+    if (c8->sp >= C8_STACK_SIZE) {
         C8_EXCEPTION(C8_STACK_OVERFLOW_EXCEPTION, "Stack overflow at %03x", c8->pc);
         return C8_STACK_OVERFLOW_EXCEPTION;
     }

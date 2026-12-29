@@ -390,10 +390,22 @@ void test_c8_parse_instruction_WhereInstructionIsCALL(void) {
 void test_c8_parse_instruction_WhereInstructionIsCALL_WhereSPIs16(void) {
     ANNN(0x2, nnn);
 
-    c8.sp   = 15;
+    c8.sp   = 16;
 
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(C8_STACK_OVERFLOW_EXCEPTION, ret);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsCALL_WhereSPIs15(void) {
+    ANNN(0x2, nnn);
+
+    c8.sp   = 15;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(0, ret);
+    TEST_ASSERT_EQUAL_UINT16(nnn, c8.pc);
+    TEST_ASSERT_EQUAL_UINT8(16, c8.sp);
+    TEST_ASSERT_EQUAL_UINT16(pc, c8.stack[15]);
 }
 
 void test_c8_parse_instruction_WhereInstructionIsSEXKK_WhereVXEqualsKK(void) {
