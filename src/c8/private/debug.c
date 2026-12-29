@@ -10,6 +10,7 @@
 #include "../chip8.h"
 #include "../decode.h"
 #include "../font.h"
+#include "../graphics.h"
 #include "exception.h"
 #include "util.h"
 
@@ -49,6 +50,7 @@ C8_STATIC int  c8_run_command(C8*, const C8_Command*);
 C8_STATIC int  c8_save_flags(const C8*, const char*);
 C8_STATIC int  c8_save_state(const C8*, const char*);
 C8_STATIC int  c8_set_value(C8*, const C8_Command*);
+C8_STATIC void c8_update_sound(int, int);
 C8_STATIC void c8_write_int(FILE*, int, int);
 
 /**
@@ -288,6 +290,7 @@ C8_STATIC int c8_load_state(C8* c8, const char* path) {
         return ret;
     }
 
+    c8_update_sound(c8->st, state.st);
     *c8 = state;
     return 0;
 }
@@ -930,6 +933,7 @@ C8_STATIC int c8_set_value(C8* c8, const C8_Command* cmd) {
         c8->sp = cmd->setValue;
         return 0;
     case C8_ARG_ST:
+        c8_update_sound(c8->st, cmd->setValue);
         c8->st = cmd->setValue;
         return 0;
     case C8_ARG_V:
@@ -961,6 +965,23 @@ C8_STATIC int c8_set_value(C8* c8, const C8_Command* cmd) {
     default:
         printf("Invalid argument\n");
         return 1;
+    }
+}
+
+/**
+ * @brief Start or stop the sound for a change of the sound timer.
+ *
+ * The sound plays while the timer is not zero, so nothing happens if both values
+ * are zero or both are not.
+ *
+ * @param from current value of the sound timer
+ * @param to new value of the sound timer
+ */
+C8_STATIC void c8_update_sound(int from, int to) {
+    if (from == 0 && to > 0) {
+        c8_sound_play();
+    } else if (from > 0 && to == 0) {
+        c8_sound_stop();
     }
 }
 
