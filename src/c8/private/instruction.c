@@ -735,17 +735,6 @@ C8_STATIC C8_INLINE int c8_i_sub_vx_vy(C8* c8, uint8_t x, uint8_t y) {
     return 2;
 }
 
-void print_binary(unsigned int n) {
-    for (int i = 31; i >= 0; i--) {
-        int k = n >> i;
-        if (k & 1)
-            printf("1");
-        else
-            printf("0");
-    }
-    printf("\n");
-}
-
 /**
  * @brief `SHR Vx, Vy` instruction (`8xy6`)
  *
