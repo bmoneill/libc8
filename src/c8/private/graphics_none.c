@@ -6,9 +6,9 @@
  * and `NCURSES` are off.
  *
  * These functions are in their own file so that they are left out when linking
- * a program that implements them with `libc8_static.a`. The linker takes either
- * all of this file or none of it, so the program must implement every function
- * defined here.
+ * a program that implements them with the static library. The linker takes
+ * either all of this file or none of it, so the program must implement every
+ * function defined here.
  */
 
 #include "../graphics.h"

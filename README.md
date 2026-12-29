@@ -130,9 +130,9 @@ handling.
 > **unusably high repeat rate for normal keyboard use**.
 
 If you would like to use a different graphics library, run `cmake` with
-`-DSDL2=OFF -DTOOLS=OFF` and link your program with the static library
-(`build/src/libc8_static.a`). The shared library may use its own placeholder
-functions instead of yours. You must implement all of these functions with your
+`-DSDL2=OFF -DTOOLS=OFF` and link your program with the static library (in
+`build/src`). The shared library may use its own placeholder functions instead of
+yours. You must implement all of these functions with your
 preferred graphics library, or your program may not link. They are declared in
 [c8/graphics.h](https://bmoneill.github.io/libc8/graphics_8h.html):
 
