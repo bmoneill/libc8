@@ -265,9 +265,8 @@ void test_c8_print_value_WhereValueIsAddr(void) {
     cmd.arg.type    = C8_ARG_ADDR;
     cmd.arg.value.i = 0x200;
     REDIRECT_STDOUT;
-    int result = c8_run_command(&c8, &cmd);
+    TEST_ASSERT_EQUAL_INT(0, c8_run_command(&c8, &cmd));
     RESTORE_STDOUT;
-    TEST_ASSERT_EQUAL_INT(0, result);
 }
 
 void test_c8_run_command_WhereCommandIsHelp(void) {
