@@ -3,8 +3,10 @@
  *
  * Function declarations for graphics display are here.
  *
- * Only `get_pixel` is strongly defined in graphics.c. Declarations are library
- * agnostic so a different graphics backend can be used.
+ * Only `c8_get_pixel` is defined in graphics.c. The other functions are defined
+ * by the graphics backend (see graphics_sdl2.c, graphics_ncurses.c, and
+ * graphics_none.c). Declarations are library agnostic so a different graphics
+ * backend can be used.
  */
 
 #ifndef C8_GRAPHICS_H
