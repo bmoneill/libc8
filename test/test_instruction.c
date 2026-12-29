@@ -812,6 +812,49 @@ void test_c8_parse_instruction_WhereInstructionIsLDSTX(void) {
     TEST_ASSERT_EQUAL_UINT8(y, c8.st);
 }
 
+/* The placeholder sound functions leave their name in c8_exception, other backends do not */
+void test_c8_parse_instruction_WhereInstructionIsLDSTX_WhereSoundStarts(void) {
+    AXKK(0xF, x, 0x18);
+
+    c8.V[x] = 2;
+    memset(c8_exception, 0, C8_EXCEPTION_MESSAGE_SIZE);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(2, c8.st);
+#ifdef NO_GRAPHICS
+    TEST_ASSERT_NOT_NULL(strstr(c8_exception, "c8_sound_play"));
+#endif
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDSTX_WhereSoundIsPlaying(void) {
+    AXKK(0xF, x, 0x18);
+
+    c8.st   = 1;
+    c8.V[x] = 2;
+    memset(c8_exception, 0, C8_EXCEPTION_MESSAGE_SIZE);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(2, c8.st);
+    TEST_ASSERT_EQUAL_STRING("", c8_exception);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDSTX_WhereSoundStops(void) {
+    AXKK(0xF, x, 0x18);
+
+    c8.st   = 1;
+    c8.V[x] = 0;
+    memset(c8_exception, 0, C8_EXCEPTION_MESSAGE_SIZE);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(0, c8.st);
+#ifdef NO_GRAPHICS
+    TEST_ASSERT_NOT_NULL(strstr(c8_exception, "c8_sound_stop"));
+#endif
+}
+
 void test_c8_parse_instruction_WhereInstructionIsADDIX(void) {
     AXKK(0xF, x, 0x1E);
 

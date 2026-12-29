@@ -1197,14 +1197,17 @@ C8_STATIC C8_INLINE int c8_i_ld_dt_vx(C8* c8, uint8_t x) {
 /**
  * @brief `LD ST, Vx` instruction (`Fx18`)
  *
- * This instruction sets the sound timer to the value in register Vx.
+ * This instruction sets the sound timer to the value in register Vx. The sound
+ * starts when the timer becomes non-zero and stops when it is set to 0.
  *
  * @param c8 the `C8` to execute the instruction from
  * @param x the index of the register Vx (0-15)
  * @return 2, the number of bytes to increase the program counter by.
  */
 C8_STATIC C8_INLINE int c8_i_ld_st_vx(C8* c8, uint8_t x) {
-    if (c8->st == 0) {
+    if (c8->st == 0 && c8->V[x] > 0) {
+        c8_sound_play();
+    } else if (c8->st > 0 && c8->V[x] == 0) {
         c8_sound_stop();
     }
 
