@@ -9,7 +9,7 @@
 #include "c8/graphics.h"
 
 extern "C" {
-void               c8_decode(FILE*, FILE*, int);
+uint16_t           c8_jump(uint16_t);
 char*              c8_remove_comment(char*);
 int                c8_render(C8_Display*, int*);
 void               c8_set_fonts(C8*, C8_SmallFont, C8_BigFont);
