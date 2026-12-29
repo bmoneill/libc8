@@ -2,8 +2,7 @@
  * @file c8/private/graphics_sdl2.c
  * @note NOT EXPORTED
  *
- * SDL2 graphics implementation. When `SDL2` is defined, overrides weak
- * graphics utility function definitions in `graphics.c`.
+ * SDL2 graphics implementation. This is only compiled when `SDL2` is on.
  */
 
 #include "../common.h"
@@ -135,7 +134,7 @@ int c8_init_graphics(void) {
         return C8_GRAPHICS_EXCEPTION;
     }
 
-    if (!(c8_renderer = SDL_CreateRenderer(c8_window, -1, SDL_RENDERER_ACCELERATED))) {
+    if (!(c8_renderer = SDL_CreateRenderer(c8_window, -1, 0))) {
         C8_EXCEPTION(C8_GRAPHICS_EXCEPTION,
                      "Failed to initialize SDL renderer.\n%s\n",
                      SDL_GetError());
@@ -155,7 +154,17 @@ int c8_init_graphics(void) {
  * @return 0 on success, non-zero on failure
  */
 int c8_render(C8_Display* display, int* colors) {
-    int result = SDL_RenderClear(c8_renderer);
+    int result = SDL_SetRenderDrawColor(c8_renderer,
+                                        C8_RGB_R(colors[0]),
+                                        C8_RGB_G(colors[0]),
+                                        C8_RGB_B(colors[0]),
+                                        SDL_ALPHA_OPAQUE);
+    if (result == -1) {
+        C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "SDL_SetRenderDrawColor failed: %s", SDL_GetError());
+        return C8_GRAPHICS_EXCEPTION;
+    }
+
+    result = SDL_RenderClear(c8_renderer);
     if (result == -1) {
         C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "SDL_RenderClear failed: %s", SDL_GetError());
         return C8_GRAPHICS_EXCEPTION;
@@ -201,16 +210,6 @@ int c8_render(C8_Display* display, int* colors) {
         }
     }
 
-    result = SDL_SetRenderDrawColor(c8_renderer,
-                                    C8_RGB_R(colors[0]),
-                                    C8_RGB_G(colors[0]),
-                                    C8_RGB_B(colors[0]),
-                                    SDL_ALPHA_OPAQUE);
-    if (result == -1) {
-        C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "SDL_SetRenderDrawColor failed: %s", SDL_GetError());
-        return C8_GRAPHICS_EXCEPTION;
-    }
-
     SDL_RenderPresent(c8_renderer);
     return 0;
 }
@@ -223,31 +222,34 @@ int c8_render(C8_Display* display, int* colors) {
  *
  * @param key pointer to int arr of keys
  *
- * @return -2 if quitting, -1 if no key was released, else returns value
- * of key released.
+ * @return -2 if quitting, -1 if no CHIP-8 key was released, else returns value
+ * of the first key released.
  */
 int c8_tick(int* key) {
     SDL_Event e;
-    int       pressed  = -1;
+    int       k;
     int       released = -1;
     while (SDL_PollEvent(&e)) {
         switch (e.type) {
         case SDL_QUIT:
             return -2;
         case SDL_KEYDOWN:
-            if ((pressed = c8_get_key(e.key.keysym.sym)) != -1) {
-                key[pressed] = 1;
+            if ((k = c8_get_key(e.key.keysym.sym)) != -1) {
+                key[k] = 1;
             }
             break;
         case SDL_KEYUP:
-            if ((released = c8_get_key(e.key.keysym.sym)) != -1) {
-                key[released] = 0;
+            if ((k = c8_get_key(e.key.keysym.sym)) != -1) {
+                key[k] = 0;
+                if (released == -1 && k < 16) {
+                    released = k;
+                }
             }
             break;
         }
     }
 
-    return released > 15 ? -1 : released;
+    return released;
 }
 
 /**
