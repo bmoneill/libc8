@@ -97,15 +97,20 @@ The following commands and attributes are supported in debug mode:
 | `DT`         | Delay timer                                           |
 | `ST`         | Sound timer                                           |
 | `I`          | I value                                               |
-| `K`          | Register to store next keypress                       |
+| `K`          | Register to store next keypress (`VK` also works)     |
 | `V[x]`       | All V register values or value of Vx, if given        |
 | `R[x]`       | All R (flag) register values or value of Rx, if given |
 | `bfont`      | Big font name                                         |
 | `sfont`      | Small font name                                       |
-| `stack`      | All stack values                                      |
+| `stack`      | All stack values (cannot be set)                      |
 | `bg`         | Background color                                      |
 | `fg`         | Foreground color                                      |
-| `$[address]` | Value at given address                                |
+| `quirks`     | Enabled quirks (`none` disables all quirks)           |
+| `ADDRESS`    | Value at given address                                |
+
+Addresses and values can be decimal (`512`), hexadecimal (`$200`, `0x200`, or
+`x200`), or binary (`0b1000000000`). Addresses must be between `$000` and `$FFF`.
+`set` does nothing if the value does not fit in the attribute.
 
 > [!NOTE]
 > If no argument is given to `print`, it will print all of the above attributes

@@ -127,25 +127,32 @@ rmbreak [ADDRESS]: Remove breakpoint at PC or ADDRESS, if given\n\
 continue: Exit debug mode until next breakpoint or completion\n\
 help: Print this help string\n\
 load PATH: Load program state from PATH\n\
+loadflags PATH: Load flag registers from PATH\n\
 next: Step to the next instruction\n\
-print [ATTRIBUTE]: Print current value of ATTRIBUTE\n\
-save PATH: Save program state to the given file\n\
-set ATTRIBUTE VALUE: Set the given attribute to the given value\n\
+print [ATTRIBUTE]: Print value of ATTRIBUTE, or all if not given\n\
+save PATH: Save program state to PATH\n\
+saveflags PATH: Save flag registers to PATH\n\
+set ATTRIBUTE VALUE: Set ATTRIBUTE to VALUE\n\
 quit: Terminate the program\n\
 \n\
-Available attributes to print:\n\
+Available attributes:\n\
 PC: Program counter\n\
 SP: Stack pointer\n\
 DT: Delay timer\n\
 ST: Sound timer\n\
 I:  I address\n\
 K:  Register to store next keypress\n\
-V[x]:  All register values or value of Vx, if given\n\
-stack: All stack values\n\
-$[address]: Value at given address\n\
+V[x]: All V registers, or Vx\n\
+R[x]: All R (flag) registers, or Rx\n\
+bfont: Big font name\n\
+sfont: Small font name\n\
+stack: All stack values (print only)\n\
+bg: Background color\n\
+fg: Foreground color\n\
+quirks: Enabled quirks\n\
+ADDRESS: Value at ADDRESS\n\
 \n\
-If no argument is given to print, it will print all of the above attributes\n\
-except for address values.\n"
+Numbers can be decimal, hex ($, 0x, x), or binary (0b).\n"
 
 C8_DebugState c8_debug_repl(C8*);
 int           c8_has_breakpoint(C8*, uint16_t);

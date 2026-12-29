@@ -18,11 +18,27 @@
 #include <stdlib.h>
 #include <string.h>
 
+/**
+ * @brief Maximum length of a command, including the terminating null character
+ */
+#define C8_DEBUG_COMMAND_SIZE 512
+
+/**
+ * @brief All flags that represent quirks
+ */
+#define C8_QUIRK_FLAGS                                                                             \
+    (C8_FLAG_QUIRK_VF_RESET | C8_FLAG_QUIRK_MEMORY | C8_FLAG_QUIRK_CLIPPING                        \
+     | C8_FLAG_QUIRK_SHIFTING | C8_FLAG_QUIRK_JUMPING | C8_FLAG_QUIRK_VBLANK)
+
 C8_STATIC int  c8_get_command(C8_Command*, char*);
 C8_STATIC int  c8_load_file_arg(C8_Command*, char*);
 C8_STATIC int  c8_load_flags(C8*, const char*);
 C8_STATIC int  c8_load_state(C8*, const char*);
+C8_STATIC int  c8_max_value(C8_ArgIdentifier);
+C8_STATIC int  c8_parse_address(C8_Arg*, const char*);
 C8_STATIC int  c8_parse_arg(C8_Command*, char*);
+C8_STATIC int  c8_parse_attribute(C8_Arg*, const char*);
+C8_STATIC int  c8_parse_value(const char*);
 C8_STATIC void c8_print_help(void);
 C8_STATIC void c8_print_r_registers(const C8*);
 C8_STATIC void c8_print_stack(const C8*);
@@ -66,32 +82,34 @@ const char* c8_cmds[] = {
  * @return `C8_DEBUG_CONTINUE`, `C8_DEBUG_STEP`, or `C8_DEBUG_QUIT`
  */
 C8_DebugState c8_debug_repl(C8* c8) {
-    char       buf[64];
+    char       buf[C8_DEBUG_COMMAND_SIZE];
     C8_Command cmd;
     int        c;
     int        i = 0;
 
     printf("debug > ");
     while ((c = getchar()) != EOF) {
-        if (c == '\n') {
+        if (c != '\n') {
+            /* Anything that doesn't fit is dropped until the end of the line */
+            if (i < C8_DEBUG_COMMAND_SIZE) {
+                buf[i++] = c;
+            }
+            continue;
+        }
+
+        if (i == C8_DEBUG_COMMAND_SIZE) {
+            printf("Command too long\n");
+        } else {
             buf[i] = '\0';
             if (c8_get_command(&cmd, buf) == 0) {
                 int result = c8_run_command(c8, &cmd);
                 if (result != 0) {
                     return result;
                 }
-            } else {
-                printf("Invalid command\n");
-            }
-            printf("debug > ");
-            i = 0;
-        } else {
-            buf[i++] = c;
-            if (i == 64) {
-                printf("Command too long\n");
-                i = 0;
             }
         }
+        printf("debug > ");
+        i = 0;
     }
 
     return C8_DEBUG_QUIT; // EOF
@@ -109,7 +127,7 @@ C8_DebugState c8_debug_repl(C8* c8) {
  * @param pc address to check for breakpoint at
  * @return 1 if yes, 0 if no
  */
-int c8_has_breakpoint(C8* c8, uint16_t pc) { return c8->breakpoints[pc]; }
+int c8_has_breakpoint(C8* c8, uint16_t pc) { return pc < C8_MEMSIZE && c8->breakpoints[pc]; }
 
 /**
  * @brief Parse command from string `s` and store in `cmd`.
@@ -117,6 +135,7 @@ int c8_has_breakpoint(C8* c8, uint16_t pc) { return c8->breakpoints[pc]; }
  * This function attempts to match the command string `s` against
  * a predefined list of commands. If a match is found, it populates
  * the `cmd` structure with the command ID and any associated arguments.
+ * If not, or if the arguments are invalid, the reason is printed.
  *
  * @param cmd where to store the command attributes
  * @param s command string
@@ -131,25 +150,27 @@ C8_STATIC int c8_get_command(C8_Command* cmd, char* s) {
     cmd->arg.type    = C8_ARG_NONE;
     cmd->setValue    = -1;
 
-    s                = c8_trim(s);
+    while (isspace((unsigned char) *s)) {
+        s++;
+    }
+
     for (int i = 0; i < numCmds; i++) {
         const char* full = c8_cmds[i];
         size_t      len  = strlen(full);
 
-        if (!strncmp(s, full, len)) {
+        if (!strncmp(s, full, len) && (s[len] == '\0' || isspace((unsigned char) s[len]))) {
             /* Full cmd */
             cmd->id = (C8_CommandIdentifier) i;
-            if (s[len] == '\0') {
-                /* No arg */
-                cmd->arg.type = C8_ARG_NONE;
-                return 0;
-            } else if (isspace(s[len])) {
-                /* With arg */
-                return c8_parse_arg(cmd, c8_trim(s + len));
+
+            s += len;
+            while (isspace((unsigned char) *s)) {
+                s++;
             }
+            return c8_parse_arg(cmd, *s ? c8_trim(s) : s);
         }
     }
 
+    printf("Invalid command\n");
     return C8_INVALID_PARAMETER_EXCEPTION; // Unknown command
 }
 
@@ -162,17 +183,19 @@ C8_STATIC int c8_get_command(C8_Command* cmd, char* s) {
  * @return 0 on success, C8_IO_EXCEPTION on failure
  */
 C8_STATIC int c8_load_flags(C8* c8, const char* path) {
-    FILE* f = fopen(path, "rb");
+    uint8_t flags[8];
+    FILE*   f = fopen(path, "rb");
     if (!f) {
         return C8_IO_EXCEPTION;
     }
 
-    int ret = fread(&c8->R, 1, 8, f);
+    int ret = fread(flags, 1, 8, f);
     if (ret != 8) {
         fclose(f);
         return C8_IO_EXCEPTION;
     }
     fclose(f);
+    memcpy(c8->R, flags, 8);
     return 0;
 }
 
@@ -216,93 +239,230 @@ C8_STATIC int c8_load_file_arg(C8_Command* cmd, char* arg) {
 }
 
 /**
+ * @brief Get the maximum value that `set` can store in an attribute.
+ *
+ * @param type the attribute
+ *
+ * @return the maximum value, or -1 if the attribute cannot be set to a number
+ */
+C8_STATIC int c8_max_value(C8_ArgIdentifier type) {
+    switch (type) {
+    case C8_ARG_SP:
+        return C8_STACK_SIZE;
+    case C8_ARG_PC:
+        return C8_MEMSIZE - 2; // Instructions are 2 bytes
+    case C8_ARG_I:
+        return C8_MEMSIZE - 1;
+    case C8_ARG_VK:
+        return 0xF;
+    case C8_ARG_DT:
+    case C8_ARG_ST:
+    case C8_ARG_V:
+    case C8_ARG_R:
+    case C8_ARG_ADDR:
+        return 0xFF;
+    case C8_ARG_BG:
+    case C8_ARG_FG:
+        return 0xFFFFFF;
+    default:
+        return -1;
+    }
+}
+
+/**
+ * @brief Parse a memory address.
+ *
+ * @param arg where to store the address
+ * @param s string to parse
+ *
+ * @return 0 if success, C8_INVALID_PARAMETER_EXCEPTION otherwise
+ */
+C8_STATIC int c8_parse_address(C8_Arg* arg, const char* s) {
+    int addr = c8_parse_value(s);
+
+    if (addr < 0) {
+        printf("Invalid argument: %s\n", s);
+        return C8_INVALID_PARAMETER_EXCEPTION;
+    }
+    if (addr >= C8_MEMSIZE) {
+        printf("Address out of range: %s\n", s);
+        return C8_INVALID_PARAMETER_EXCEPTION;
+    }
+
+    arg->type    = C8_ARG_ADDR;
+    arg->value.i = addr;
+    return 0;
+}
+
+/**
  * @brief Parse arguments.
+ *
+ * If the arguments are invalid, this prints the reason.
  *
  * @param cmd where to store the argument (cmd->id must be correct)
  * @param s arg string (user input after command)
  *
- * @return 0 if success, non-zero otherwise
+ * @return 0 if success, C8_INVALID_PARAMETER_EXCEPTION otherwise
  */
 C8_STATIC int c8_parse_arg(C8_Command* cmd, char* s) {
-    C8_Arg* arg       = &cmd->arg;
-    char*   value     = NULL;
-    int     argsCount = sizeof(c8_args) / sizeof(c8_args[0]);
+    C8_Arg* arg   = &cmd->arg;
+    char*   value = s;
 
-    arg->type         = C8_ARG_NONE;
-
-    if (cmd->id == C8_CMD_SET) {
-        /* Split attribute to set and value to set it to */
-        for (size_t i = 0; i < strlen(s); i++) {
-            if (isspace(s[i])) {
-                s[i]  = '\0';
-                value = c8_trim(&s[i + 1]);
-            }
-        }
-    }
-
-    /* Try to match with keywords */
-    for (int i = 0; i < argsCount; i++) {
-        if (!strcmp(s, c8_args[i])) {
-            arg->type = (C8_ArgIdentifier) i;
-        }
-    }
-
-    if (cmd->id == C8_CMD_SET) {
-        if (!value || strlen(value) == 0) {
-            printf("Not enough arguments.\n");
-            return 0;
-        }
-        switch (arg->type) {
-        case C8_ARG_ADDR:
-            cmd->arg.value.i = c8_parse_int(s);
-            cmd->setValue    = c8_parse_int(value);
-            return 1;
-        case C8_ARG_QUIRKS:
-        case C8_ARG_SFONT:
-        case C8_ARG_BFONT:
-            cmd->arg.value.s = value;
-            break;
-        default:
-            cmd->setValue = c8_parse_int(value);
-            break;
-        }
-    }
-
-    for (int i = 0; i < argsCount; i++) {
-        if (!strcmp(s, c8_args[i])) {
-            arg->type = (C8_ArgIdentifier) i;
-        }
-    }
+    arg->type     = C8_ARG_NONE;
+    arg->value.i  = -1;
 
     switch (cmd->id) {
     case C8_CMD_LOAD:
     case C8_CMD_SAVE:
     case C8_CMD_LOADFLAGS:
     case C8_CMD_SAVEFLAGS:
+        if (*s == '\0') {
+            printf("Not enough arguments.\n");
+            return C8_INVALID_PARAMETER_EXCEPTION;
+        }
         return c8_load_file_arg(cmd, s);
+    case C8_CMD_ADD_BREAKPOINT:
+    case C8_CMD_RM_BREAKPOINT:
+        return *s ? c8_parse_address(arg, s) : 0;
+    case C8_CMD_PRINT:
+        return *s ? c8_parse_attribute(arg, s) : 0;
+    case C8_CMD_SET:
+        break;
+    default:
+        if (*s) {
+            printf("Invalid argument: %s\n", s);
+            return C8_INVALID_PARAMETER_EXCEPTION;
+        }
+        return 0;
+    }
+
+    /* Split attribute to set and value to set it to */
+    while (*value && !isspace((unsigned char) *value)) {
+        value++;
+    }
+    while (isspace((unsigned char) *value)) {
+        *value++ = '\0';
+    }
+
+    if (*value == '\0') {
+        printf("Not enough arguments.\n");
+        return C8_INVALID_PARAMETER_EXCEPTION;
+    }
+
+    if (c8_parse_attribute(arg, s)) {
+        return C8_INVALID_PARAMETER_EXCEPTION;
+    }
+
+    switch (arg->type) {
+    case C8_ARG_QUIRKS:
+    case C8_ARG_SFONT:
+    case C8_ARG_BFONT:
+        arg->value.s = value;
+        return 0;
     default:
         break;
     }
 
-    switch (s[0]) {
-    case 'V':
-    case 'R':
-        arg->type = s[0] == 'V' ? C8_ARG_V : C8_ARG_R;
-        if (strlen(s) > 1) {
-            arg->value.i = c8_hex_to_int(s[1]);
-        } else {
-            arg->value.i = C8_ARG_NONE;
-        }
-        break;
-    case '$':
-        arg->type    = C8_ARG_ADDR;
-        arg->value.i = c8_parse_int(s);
-        return arg->value.i <= 0;
-    default:
-        break;
+    if (c8_max_value(arg->type) == -1
+        || ((arg->type == C8_ARG_V || arg->type == C8_ARG_R) && arg->value.i == -1)) {
+        /* Stack, or all registers */
+        printf("Cannot set attribute: %s\n", s);
+        arg->type = C8_ARG_NONE;
+        return C8_INVALID_PARAMETER_EXCEPTION;
+    }
+
+    cmd->setValue = c8_parse_value(value);
+    if (cmd->setValue == -1) {
+        printf("Invalid value: %s\n", value);
+        return C8_INVALID_PARAMETER_EXCEPTION;
     }
 
     return 0;
+}
+
+/**
+ * @brief Parse an attribute to print or set.
+ *
+ * @param arg where to store the attribute
+ * @param s string to parse
+ *
+ * @return 0 if success, C8_INVALID_PARAMETER_EXCEPTION otherwise
+ */
+C8_STATIC int c8_parse_attribute(C8_Arg* arg, const char* s) {
+    int argsCount = sizeof(c8_args) / sizeof(c8_args[0]);
+
+    /* Try to match with keywords. This must be done first since VK is not a V register */
+    for (int i = 0; i < argsCount; i++) {
+        if (!strcmp(s, c8_args[i])) {
+            arg->type = (C8_ArgIdentifier) i;
+            return 0;
+        }
+    }
+    if (!strcmp(s, "K")) {
+        arg->type = C8_ARG_VK;
+        return 0;
+    }
+
+    if (s[0] == 'V' || s[0] == 'R') {
+        int count = s[0] == 'V' ? 16 : 8;
+        int reg   = s[1] ? c8_hex_to_int(s[1]) : -1;
+
+        if (s[1] && (reg == -1 || reg >= count || s[2])) {
+            printf("Invalid register: %s\n", s);
+            return C8_INVALID_PARAMETER_EXCEPTION;
+        }
+
+        /* All registers if there is no index */
+        arg->type    = s[0] == 'V' ? C8_ARG_V : C8_ARG_R;
+        arg->value.i = reg;
+        return 0;
+    }
+
+    return c8_parse_address(arg, s);
+}
+
+/**
+ * @brief Parse decimal, hexadecimal, or binary integer from `s`
+ *
+ * Assumes decimal unless `s` starts with `$`, `x`, or `0x` (hexadecimal), or
+ * `0b` (binary). The whole string must be a number no larger than 0xFFFFFF,
+ * which is the largest value of any attribute.
+ *
+ * @param s string to parse
+ *
+ * @return -1 if failed, otherwise whatever the value is
+ */
+C8_STATIC int c8_parse_value(const char* s) {
+    int base   = 10;
+    int result = 0;
+
+    if (s[0] == '$' || toupper((unsigned char) s[0]) == 'X') {
+        base = 16;
+        s++;
+    } else if (s[0] == '0' && toupper((unsigned char) s[1]) == 'X') {
+        base = 16;
+        s += 2;
+    } else if (s[0] == '0' && toupper((unsigned char) s[1]) == 'B') {
+        base = 2;
+        s += 2;
+    }
+
+    if (*s == '\0') {
+        return -1;
+    }
+
+    for (; *s; s++) {
+        int digit = c8_hex_to_int(*s);
+        if (digit == -1 || digit >= base) {
+            return -1;
+        }
+        result = result * base + digit;
+        if (result > 0xFFFFFF) {
+            return -1;
+        }
+    }
+
+    return result;
 }
 
 /**
@@ -337,6 +497,10 @@ C8_STATIC void c8_print_quirks(int flags) {
     if (flags & C8_FLAG_QUIRK_SHIFTING) {
         f = 1;
         printf("s");
+    }
+    if (flags & C8_FLAG_QUIRK_VBLANK) {
+        f = 1;
+        printf("r");
     }
     if (!f) {
         printf("None");
@@ -393,10 +557,11 @@ C8_STATIC void c8_print_value(C8* c8, const C8_Command* cmd) {
 
     switch (cmd->arg.type) {
     case C8_ARG_NONE:
-        pc  = c8->pc;
-        ins = (((uint16_t) c8->mem[pc]) << 8) | c8->mem[pc + 1];
-
-        printf("$%03x: %04x\t%s\n", pc, ins, c8_decode_instruction(ins, NULL));
+        pc = c8->pc;
+        if (pc < C8_MEMSIZE - 1) {
+            ins = (((uint16_t) c8->mem[pc]) << 8) | c8->mem[pc + 1];
+            printf("$%03x: %04x\t%s\n", pc, ins, c8_decode_instruction(ins, NULL));
+        }
         printf("PC: %03x\t\tSP: %02x\n", c8->pc, c8->sp);
         printf("DT: %02x\t\tST: %02x\n", c8->dt, c8->st);
         printf("I:  %03x\t\tK:  V%01x\n", c8->I, c8->VK);
@@ -460,10 +625,13 @@ C8_STATIC void c8_print_value(C8* c8, const C8_Command* cmd) {
         break;
     case C8_ARG_ADDR:
         addr = cmd->arg.value.i;
-        printf("$%03X: %04X\t%s\n",
-               addr,
-               c8->mem[addr],
-               c8_decode_instruction(c8->mem[addr], NULL));
+        if (addr == C8_MEMSIZE - 1) {
+            /* Last byte in memory, so there is no instruction here */
+            printf("$%03X: %02X\n", addr, c8->mem[addr]);
+            break;
+        }
+        ins = (((uint16_t) c8->mem[addr]) << 8) | c8->mem[addr + 1];
+        printf("$%03X: %04X\t%s\n", addr, ins, c8_decode_instruction(ins, NULL));
         break;
     default:
         break; // Should not be reached
@@ -480,20 +648,17 @@ C8_STATIC void c8_print_value(C8* c8, const C8_Command* cmd) {
  * @return `C8_DEBUG_CONTINUE`, `C8_DEBUG_STEP`, `C8_DEBUG_QUIT`, or 0
  */
 C8_STATIC int c8_run_command(C8* c8, const C8_Command* cmd) {
+    int addr;
+
     switch (cmd->id) {
     case C8_CMD_ADD_BREAKPOINT:
-        if (cmd->arg.type == C8_ARG_NONE) {
-            c8->breakpoints[c8->pc] = 1;
-        } else {
-            c8->breakpoints[cmd->arg.value.i] = 1;
-        }
-        break;
     case C8_CMD_RM_BREAKPOINT:
-        if (cmd->arg.type == C8_ARG_NONE) {
-            c8->breakpoints[c8->pc] = 0;
-        } else {
-            c8->breakpoints[cmd->arg.value.i] = 0;
+        addr = cmd->arg.type == C8_ARG_NONE ? c8->pc : cmd->arg.value.i;
+        if (addr >= C8_MEMSIZE) {
+            printf("Address out of range: $%03X\n", addr);
+            break;
         }
+        c8->breakpoints[addr] = cmd->id == C8_CMD_ADD_BREAKPOINT;
         break;
     case C8_CMD_CONTINUE:
         return C8_DEBUG_CONTINUE;
@@ -592,13 +757,22 @@ C8_STATIC int c8_save_state(const C8* c8, const char* path) {
  * @brief Set the value at `cmd->arg.type` to `cmd->setValue`
  *
  * This assumes the arguments are correctly formatted (e.g. no `ARG_V` type
- * without a value).
+ * without a value). If `cmd->setValue` does not fit in the attribute, nothing is
+ * changed. `quirks` replaces all quirks that are currently enabled.
  *
  * @param c8 the current CHIP-8 state
  * @param cmd the command structure
  * @return 0 on success, nonzero on failure
  */
 C8_STATIC int c8_set_value(C8* c8, const C8_Command* cmd) {
+    int flags = c8->flags;
+    int max   = c8_max_value(cmd->arg.type);
+
+    if (max != -1 && (cmd->setValue < 0 || cmd->setValue > max)) {
+        printf("Value out of range ($0-$%X)\n", max);
+        return 1;
+    }
+
     switch (cmd->arg.type) {
     case C8_ARG_NONE:
         return 1;
@@ -636,7 +810,12 @@ C8_STATIC int c8_set_value(C8* c8, const C8_Command* cmd) {
         c8->colors[1] = cmd->setValue;
         return 0;
     case C8_ARG_QUIRKS:
-        return c8_load_quirks(c8, cmd->arg.value.s);
+        c8->flags &= ~C8_QUIRK_FLAGS;
+        if (strcmp(cmd->arg.value.s, "none") && c8_load_quirks(c8, cmd->arg.value.s)) {
+            c8->flags = flags;
+            return 1;
+        }
+        return 0;
     case C8_ARG_BFONT:
         return c8_set_big_font(c8, cmd->arg.value.s);
     case C8_ARG_SFONT:

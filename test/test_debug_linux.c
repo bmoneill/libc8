@@ -23,7 +23,7 @@ void test_c8_parse_arg_WhereCommandIsSet_WhereArgIsEmpty(void) {
     int result = c8_parse_arg(&cmd, buf);
     RESTORE_STDOUT;
 
-    TEST_ASSERT_EQUAL_INT(0, result);
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_PARAMETER_EXCEPTION, result);
     TEST_ASSERT_EQUAL_STRING("Not enough arguments.\n", stdio_buffer);
 }
 
@@ -36,9 +36,9 @@ void test_c8_print_help(void) {
 
 void test_c8_print_quirks(void) {
     REDIRECT_STDOUT;
-    c8_print_quirks(C8_FLAG_QUIRK_JUMPING | C8_FLAG_QUIRK_SHIFTING);
+    c8_print_quirks(C8_FLAG_QUIRK_JUMPING | C8_FLAG_QUIRK_SHIFTING | C8_FLAG_QUIRK_VBLANK);
     RESTORE_STDOUT;
-    TEST_ASSERT_EQUAL_STRING("Quirks: js\n", stdio_buffer);
+    TEST_ASSERT_EQUAL_STRING("Quirks: jsr\n", stdio_buffer);
 }
 
 void test_c8_print_r_registers(void) {
@@ -264,9 +264,22 @@ void test_c8_print_value_WhereValueIsAddr(void) {
     cmd.id          = C8_CMD_PRINT;
     cmd.arg.type    = C8_ARG_ADDR;
     cmd.arg.value.i = 0x200;
+    c8.mem[0x200]   = 0x12;
+    c8.mem[0x201]   = 0x34;
     REDIRECT_STDOUT;
-    TEST_ASSERT_EQUAL_INT(0, c8_run_command(&c8, &cmd));
+    c8_run_command(&c8, &cmd);
     RESTORE_STDOUT;
+    TEST_ASSERT_EQUAL_STRING("$200: 1234\tJP $234\n", stdio_buffer);
+
+    // The last byte is not followed by another one
+    memset(stdio_buffer, 0, sizeof(stdio_buffer));
+    cmd.arg.value.i = 0xFFF;
+    c8.mem[0xFFF]   = 0x12;
+    c8.R[0]         = 0x34;
+    REDIRECT_STDOUT;
+    c8_run_command(&c8, &cmd);
+    RESTORE_STDOUT;
+    TEST_ASSERT_EQUAL_STRING("$FFF: 12\n", stdio_buffer);
 }
 
 void test_c8_run_command_WhereCommandIsHelp(void) {
