@@ -1,11 +1,12 @@
 .TH CHIP8DIS 1 "January 2026" "libc8" "User Commands"
 .SH SYNOPSIS
-.B c8dis
+.B chip8dis
 [-alV] [-o outputfile] rom
 .SH DESCRIPTION
 This is a disassembler for the CHIP-8 and SCHIP, utilizing libc8\. An input
-file must be specified. By default, \fBc8dis\fP will write to \fBstdout\fP\.
-.SH Usage
+file must be specified. By default, \fBchip8dis\fP will write to \fBstdout\fP\.
+.SH USAGE
+.TP
 .B -a
 Toggle printing of addresses\.
 .TP
@@ -15,7 +16,15 @@ Toggle printing of auto-generated labels\.
 .B -o
 Write the output to \fBoutputfile\fP\.
 .TP
-\fB-V\fP prints the version number\.
+.B -V
+Print the version number\.
+.SH NOTES
+.TP
+Labels are numbered in address order\. Addresses outside of the ROM are not labeled\.
+.TP
+Bytes that are not part of a whole instruction are written as \fB.DB\fP\. These are the last byte of a ROM with an odd size, and both bytes of an instruction with a label pointing to its second byte\.
+.TP
+ROMs larger than 3584 bytes do not fit in memory and are rejected\.
 .SH AUTHOR
 Written by Ben O'Neill <ben@oneill.sh>.
 .SH BUGS
