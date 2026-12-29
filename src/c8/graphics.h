@@ -55,6 +55,21 @@
 #define C8_DISPLAYMODE_HIGH 1
 
 /**
+ * @brief Get the red value of the given 24-bit color.
+ */
+#define C8_RGB_R(i) (((i) >> 16) & 0xFF)
+
+/**
+ * @brief Get the green value of the given 24-bit color.
+ */
+#define C8_RGB_G(i) (((i) >> 8) & 0xFF)
+
+/**
+ * @brief Get the blue value of the given 24-bit color.
+ */
+#define C8_RGB_B(i) (((i) >> 0) & 0xFF)
+
+/**
   * @struct C8_Display
   * @brief Represents a graphics display.
   *
