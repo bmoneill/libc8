@@ -445,7 +445,7 @@ C8_STATIC C8_INLINE int c8_i_scl(C8* c8) {
  *
  * @param c8 the `C8` to execute the instruction from
  *
- * @return 0, or C8_INVALID_INSTRUCTION_EXCEPTION if `c8` is in SCHIP mode.
+ * @return 0, or C8_INVALID_STATE_EXCEPTION if `c8` is in CHIP-8 mode.
  */
 C8_STATIC C8_INLINE int c8_i_exit(C8* c8) {
     C8_SCHIP_EXCLUSIVE(c8);
@@ -464,7 +464,7 @@ C8_STATIC C8_INLINE int c8_i_exit(C8* c8) {
  * @param c8 the `C8` to execute the instruction from
  *
  * @return 2, the number of bytes to increase the program counter by, or
- * C8_INVALID_INSTRUCTION_EXCEPTION if `c8` is in CHIP-8 mode.
+ * C8_INVALID_STATE_EXCEPTION if `c8` is in CHIP-8 mode.
  */
 C8_STATIC C8_INLINE int c8_i_low(C8* c8) {
     C8_SCHIP_EXCLUSIVE(c8);
@@ -483,7 +483,7 @@ C8_STATIC C8_INLINE int c8_i_low(C8* c8) {
  * @param c8 the `C8` to execute the instruction from
  *
  * @return 2, the number of bytes to increase the program counter by, or
- * C8_INVALID_INSTRUCTION_EXCEPTION if `c8` is in CHIP-8 mode.
+ * C8_INVALID_STATE_EXCEPTION if `c8` is in CHIP-8 mode.
  */
 C8_STATIC C8_INLINE int c8_i_high(C8* c8) {
     C8_SCHIP_EXCLUSIVE(c8);
@@ -570,7 +570,7 @@ C8_STATIC C8_INLINE int c8_i_sne_vx_kk(C8* c8, uint8_t x, uint8_t kk) {
  * @brief `SE Vx, Vy` instruction (`5xy0`)
  *
  * This instruction checks if the value in register Vx is equal to the value in
- * register Vy. If they are not equal, it increases the program counter by 2.
+ * register Vy. If they are equal, it increases the program counter by 2.
  *
  * @param c8 the `C8` to execute the instruction from
  * @param x the index of the register Vx (0-15)
@@ -1011,7 +1011,7 @@ C8_STATIC C8_INLINE int c8_i_ld_vx_dt(C8* c8, uint8_t x) {
  * @param c8 the `C8` to execute the instruction from
  * @param x the index of the register Vx (0-15)
  *
- * @return 0
+ * @return 2, the number of bytes to increase the program counter by.
  */
 C8_STATIC C8_INLINE int c8_i_ld_vx_k(C8* c8, uint8_t x) {
     // Wait for a key release
@@ -1103,7 +1103,7 @@ C8_STATIC C8_INLINE int c8_i_ld_f_vx(C8* c8, uint8_t x) {
  * @param c8 the `C8` to execute the instruction from
  * @param x the index of the register Vx (0-15)
  * @return 2, the number of bytes to increase the program counter by, or
- * `C8_INVALID_INSTRUCTION_EXCEPTION` if `c8` is in CHIP-8 mode.
+ * `C8_INVALID_STATE_EXCEPTION` if `c8` is in CHIP-8 mode.
  */
 C8_STATIC C8_INLINE int c8_i_ld_hf_vx(C8* c8, uint8_t x) {
     C8_SCHIP_EXCLUSIVE(c8);
@@ -1182,7 +1182,7 @@ C8_STATIC C8_INLINE int c8_i_ld_vx_ip(C8* c8, uint8_t x) {
  * @param x the index of the last register to copy (0-7)
  *
  * @return 2, the number of bytes to increase the program counter by,
- * or C8_INVALID_INSTRUCTION_EXCEPTION if `c8` is in CHIP-8 mode.
+ * or C8_INVALID_STATE_EXCEPTION if `c8` is in CHIP-8 mode.
  */
 C8_STATIC C8_INLINE int c8_i_ld_r_vx(C8* c8, uint8_t x) {
     C8_SCHIP_EXCLUSIVE(c8);
@@ -1207,7 +1207,7 @@ C8_STATIC C8_INLINE int c8_i_ld_r_vx(C8* c8, uint8_t x) {
  * @param x the index of the last register to copy (0-7)
  *
  * @return 2, the number of bytes to increase the program counter by,
- * or C8_INVALID_INSTRUCTION_EXCEPTION if `c8` is in CHIP-8 mode.
+ * or C8_INVALID_STATE_EXCEPTION if `c8` is in CHIP-8 mode.
  */
 C8_STATIC C8_INLINE int c8_i_ld_vx_r(C8* c8, uint8_t x) {
     C8_SCHIP_EXCLUSIVE(c8);
