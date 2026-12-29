@@ -28,13 +28,6 @@
         return C8_INVALID_STATE_EXCEPTION;                                                         \
     }
 
-#define C8_XOCHIP_EXCLUSIVE(c)                                                                     \
-    if (c->mode != C8_MODE_XOCHIP) {                                                               \
-        const char* modeStr = (c->mode == C8_MODE_CHIP8) ? "CHIP-8" : "SCHIP";                     \
-        fprintf(stderr, "XOCHIP instruction detected in %s mode.\n", modeStr);                     \
-        return C8_INVALID_STATE_EXCEPTION;                                                         \
-    }
-
 #define C8_VALIDATE_R(c, x)                                                                        \
     if (x >= sizeof(c->R)) {                                                                       \
         C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION, "Invalid flag register: R%X", x);                  \
@@ -63,7 +56,6 @@ C8_STATIC int           c8_key_instruction(C8*, uint16_t, uint8_t, uint8_t);
 C8_STATIC int           c8_misc_instruction(C8*, uint16_t, uint8_t, uint8_t);
 
 C8_STATIC C8_INLINE int c8_i_scd_b(C8*, uint8_t);
-C8_STATIC C8_INLINE int c8_i_scu_b(C8*, uint8_t);
 
 /* base (00kk) instructions */
 C8_STATIC C8_INLINE int c8_i_cls(C8*);
@@ -79,8 +71,6 @@ C8_STATIC C8_INLINE int c8_i_call_nnn(C8*, uint16_t);
 C8_STATIC C8_INLINE int c8_i_se_vx_kk(C8*, uint8_t, uint8_t);
 C8_STATIC C8_INLINE int c8_i_sne_vx_kk(C8*, uint8_t, uint8_t);
 C8_STATIC C8_INLINE int c8_i_se_vx_vy(C8*, uint8_t, uint8_t);
-C8_STATIC C8_INLINE int c8_i_ld_i_vx_vy(C8*, uint8_t, uint8_t);
-C8_STATIC C8_INLINE int c8_i_ld_vx_vy_i(C8*, uint8_t, uint8_t);
 C8_STATIC C8_INLINE int c8_i_ld_vx_kk(C8*, uint8_t, uint8_t);
 C8_STATIC C8_INLINE int c8_i_add_vx_kk(C8*, uint8_t, uint8_t);
 
@@ -106,9 +96,6 @@ C8_STATIC C8_INLINE int c8_i_skp_vx(C8*, uint8_t);
 C8_STATIC C8_INLINE int c8_i_sknp_vx(C8*, uint8_t);
 
 /* misc (Fxkk) instructions */
-C8_STATIC C8_INLINE int c8_i_ld_i_word(C8*);
-C8_STATIC C8_INLINE int c8_i_pln_x(C8*, uint8_t);
-C8_STATIC C8_INLINE int c8_i_snd(C8*);
 C8_STATIC C8_INLINE int c8_i_ld_vx_dt(C8*, uint8_t);
 C8_STATIC C8_INLINE int c8_i_ld_vx_k(C8*, uint8_t);
 C8_STATIC C8_INLINE int c8_i_ld_dt_vx(C8*, uint8_t);
@@ -117,7 +104,6 @@ C8_STATIC C8_INLINE int c8_i_add_i_vx(C8*, uint8_t);
 C8_STATIC C8_INLINE int c8_i_ld_f_vx(C8*, uint8_t);
 C8_STATIC C8_INLINE int c8_i_ld_hf_vx(C8*, uint8_t);
 C8_STATIC C8_INLINE int c8_i_ld_b_vx(C8*, uint8_t);
-C8_STATIC C8_INLINE int c8_i_pit_x(C8*, uint8_t);
 C8_STATIC C8_INLINE int c8_i_ld_ip_vx(C8*, uint8_t);
 C8_STATIC C8_INLINE int c8_i_ld_vx_ip(C8*, uint8_t);
 C8_STATIC C8_INLINE int c8_i_ld_r_vx(C8*, uint8_t);
@@ -156,6 +142,9 @@ int c8_parse_instruction(C8* c8) {
     case 0x4:
         return c8_i_sne_vx_kk(c8, x, kk);
     case 0x5:
+        if (b != 0) {
+            break;
+        }
         return c8_i_se_vx_vy(c8, x, y);
     case 0x6:
         return c8_i_ld_vx_kk(c8, x, kk);
@@ -164,6 +153,9 @@ int c8_parse_instruction(C8* c8) {
     case 0x8:
         return c8_bitwise_instruction(c8, in, x, y, b);
     case 0x9:
+        if (b != 0) {
+            break;
+        }
         return c8_i_sne_vx_vy(c8, x, y);
     case 0xA:
         return c8_i_ld_i_nnn(c8, nnn);
@@ -178,9 +170,11 @@ int c8_parse_instruction(C8* c8) {
     case 0xF:
         return c8_misc_instruction(c8, in, x, kk);
     default: // unreachable
-        C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION, "Unreachable Invalid instruction: %04x", in);
-        return C8_SYNTAX_ERROR_EXCEPTION;
+        break;
     }
+
+    C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION, "Invalid instruction: %04x", in);
+    return C8_SYNTAX_ERROR_EXCEPTION;
 }
 
 C8_STATIC C8_INLINE int c8_base_instruction(C8* c8, uint16_t in, uint8_t kk) {
@@ -191,9 +185,6 @@ C8_STATIC C8_INLINE int c8_base_instruction(C8* c8, uint16_t in, uint8_t kk) {
 
     if (C8_Y(in) == 0xC) {
         return c8_i_scd_b(c8, kk & 0xF);
-    }
-    if (C8_Y(in) == 0xD) {
-        return c8_i_scu_b(c8, kk & 0xF);
     }
 
     switch (kk) {
@@ -285,15 +276,7 @@ C8_STATIC C8_INLINE int c8_key_instruction(C8* c8, uint16_t in, uint8_t x, uint8
  * @return The result of the miscellaneous instruction.
  */
 C8_STATIC C8_INLINE int c8_misc_instruction(C8* c8, uint16_t in, uint8_t x, uint8_t kk) {
-    if (in == 0xF000) {
-        return c8_i_ld_i_word(c8);
-    } else if (in == 0xF002) {
-        return c8_i_snd(c8);
-    }
-
     switch (kk) {
-    case 0x01:
-        return c8_i_pln_x(c8, x);
     case 0x07:
         return c8_i_ld_vx_dt(c8, x);
     case 0x0A:
@@ -310,8 +293,6 @@ C8_STATIC C8_INLINE int c8_misc_instruction(C8* c8, uint16_t in, uint8_t x, uint
         return c8_i_ld_hf_vx(c8, x);
     case 0x33:
         return c8_i_ld_b_vx(c8, x);
-    case 0x3A:
-        return c8_i_pit_x(c8, x);
     case 0x55:
         return c8_i_ld_ip_vx(c8, x);
     case 0x65:
@@ -331,7 +312,7 @@ C8_STATIC C8_INLINE int c8_misc_instruction(C8* c8, uint16_t in, uint8_t x, uint
  *
  * This instruction scrolls the display down by `b` pixels.
  *
- * @note This is a SCHIP instruction. `c8` must be in SCHIP or XO-CHIP mode to
+ * @note This is a SCHIP instruction. `c8` must be in SCHIP mode to
  * execute this instruction.
  *
  * @param c8 the `C8` to execute the instruction from
@@ -349,32 +330,6 @@ C8_STATIC C8_INLINE int c8_i_scd_b(C8* c8, uint8_t b) {
 
     memmove(c8->display.p + (width * b), c8->display.p, width * height - (width * b));
     memset(c8->display.p, 0, width * b);
-    return 2;
-}
-
-/**
- * @brief `SCU b` instruction (`00Db`)
- *
- * This instruction scrolls the display up by `b` pixels.
- *
- * @note This is a XO-CHIP instruction. `c8` must be in XO-CHIP mode to
- * execute this instruction.
- *
- * @param c8 the `C8` to execute the instruction from
- * @param b the number of pixels to scroll up
- *
- * @return 2, the number of bytes to increase the program counter by.
- */
-C8_STATIC C8_INLINE int c8_i_scu_b(C8* c8, uint8_t b) {
-    C8_SCHIP_EXCLUSIVE(c8);
-
-    int width
-        = (c8->display.mode == C8_DISPLAYMODE_LOW) ? C8_LOW_DISPLAY_WIDTH : C8_HIGH_DISPLAY_WIDTH;
-    int height
-        = (c8->display.mode == C8_DISPLAYMODE_LOW) ? C8_LOW_DISPLAY_HEIGHT : C8_HIGH_DISPLAY_HEIGHT;
-
-    memcpy(c8->display.p, c8->display.p + (width * b), width * height - (width * b));
-    memset(c8->display.p + (width * (height - b)), 0, width * b);
     return 2;
 }
 
@@ -423,7 +378,7 @@ C8_STATIC C8_INLINE int c8_i_ret(C8* c8) {
  *
  * This instruction scrolls the display right by 4 pixels.
  *
- * @note This is a SCHIP instruction. `c8` must be in SCHIP or XO-CHIP mode to
+ * @note This is a SCHIP instruction. `c8` must be in SCHIP mode to
  * execute this instruction.
  *
  * @param c8 the `C8` to execute the instruction from
@@ -454,7 +409,7 @@ C8_STATIC C8_INLINE int c8_i_scr(C8* c8) {
  *
  * This instruction scrolls the display left by 4 pixels.
  *
- * @note This is a SCHIP instruction. `c8` must be in SCHIP or XO-CHIP mode to
+ * @note This is a SCHIP instruction. `c8` must be in SCHIP mode to
  * execute this instruction.
  *
  * @param c8 the `C8` to execute the instruction from
@@ -485,7 +440,7 @@ C8_STATIC C8_INLINE int c8_i_scl(C8* c8) {
  *
  * This instruction stops the interpreter from running.
  *
- * @note This is a SCHIP instruction. `c8` must be in SCHIP or XO-CHIP mode to
+ * @note This is a SCHIP instruction. `c8` must be in SCHIP mode to
  * execute this instruction.
  *
  * @param c8 the `C8` to execute the instruction from
@@ -503,7 +458,7 @@ C8_STATIC C8_INLINE int c8_i_exit(C8* c8) {
  *
  * This instruction sets the display mode to low resolution (64x32).
  *
- * @note This is a SCHIP instruction. `c8` must be in SCHIP or XO-CHIP mode to
+ * @note This is a SCHIP instruction. `c8` must be in SCHIP mode to
  * execute this instruction.
  *
  * @param c8 the `C8` to execute the instruction from
@@ -522,7 +477,7 @@ C8_STATIC C8_INLINE int c8_i_low(C8* c8) {
  *
  * This instruction sets the display mode to high resolution (128x64).
  *
- * @note This is a SCHIP instruction. `c8` must be in SCHIP or XO-CHIP mode to
+ * @note This is a SCHIP instruction. `c8` must be in SCHIP mode to
  * execute this instruction.
  *
  * @param c8 the `C8` to execute the instruction from
@@ -626,54 +581,6 @@ C8_STATIC C8_INLINE int c8_i_sne_vx_kk(C8* c8, uint8_t x, uint8_t kk) {
 C8_STATIC C8_INLINE int c8_i_se_vx_vy(C8* c8, uint8_t x, uint8_t y) {
     if (c8->V[x] == c8->V[y]) {
         c8->pc += 2;
-    }
-    return 2;
-}
-
-/**
- * @brief `LD [I], Vx, Vy` instruction (`5xy2`)
- *
- * This instruction saves the values in registers Vx-Vy to memory starting at the
- * address I.
-
- * @note This is a XO-CHIP instruction. `c8` must be in XO-CHIP mode to execute
- * this instruction.
- *
- * @param c8 the `C8` to execute the instruction from
- * @param x the index of the register Vx (0-15)
- * @param y the index of the register Vy (0-15)
- *
- * @return 2, the number of bytes to increase the program counter by.
- */
-C8_STATIC C8_INLINE int c8_i_ld_i_vx_vy(C8* c8, uint8_t x, uint8_t y) {
-    C8_XOCHIP_EXCLUSIVE(c8);
-
-    for (int i = x; i <= y; i++) {
-        c8->mem[c8->I + x] = c8->V[i];
-    }
-    return 2;
-}
-
-/**
- * @brief `LD Vx, Vy, [I]` instruction (`5xy3`)
- *
- * This instruction loads values from memory to the registers Vx-Vy starting at the
- * address I.
-
- * @note This is a XO-CHIP instruction. `c8` must be in XO-CHIP mode to execute
- * this instruction.
- *
- * @param c8 the `C8` to execute the instruction from
- * @param x the index of the register Vx (0-15)
- * @param y the index of the register Vy (0-15)
- *
- * @return 2, the number of bytes to increase the program counter by.
- */
-C8_STATIC C8_INLINE int c8_i_ld_vx_vy_i(C8* c8, uint8_t x, uint8_t y) {
-    C8_XOCHIP_EXCLUSIVE(c8);
-
-    for (int i = x; i <= y; i++) {
-        c8->V[i] = c8->mem[c8->I + x];
     }
     return 2;
 }
@@ -1091,61 +998,6 @@ C8_STATIC C8_INLINE int c8_i_sknp_vx(C8* c8, uint8_t x) {
 }
 
 /**
- * @brief `LD I, NNNN` instruction (`F000` `NNNN`)
- *
- * This instruction loads the value of the address register I with a 16-bit
- * value defined in the next two bytes.
- *
- * @note This is a XO-CHIP instruction. `c8` must be in XO-CHIP mode to execute
- * this instruction.
- *
- * @param c8 the `C8` to execute the instruction from
- *
- * @return 4, the number of bytes to increase the program counter by.
- */
-C8_STATIC C8_INLINE int c8_i_ld_i_word(C8* c8) {
-    C8_XOCHIP_EXCLUSIVE(c8);
-    c8->I = (c8->mem[c8->pc + 2] << 8) | c8->mem[c8->pc + 3];
-    return 4;
-}
-
-/**
- * @brief `PLN x` instruction (`Fx01`)
-
- * This instruction selects zero or more drawing planes by bitmask (0 <= n <= 3).
- *
- * @param c8 the `C8` to execute the instruction from
- * @param x the bitmask to apply (0-3)
- *
- * @note This is a XO-CHIP instruction. `c8` must be in XO-CHIP mode to execute
- * this instruction.
- *
- * @return 2, the number of bytes to increase the program counter by.
- */
-C8_STATIC C8_INLINE int c8_i_pln_x(C8* c8, uint8_t x) {
-    // TODO implement
-    return 2;
-}
-
-/**
- * @brief `SND` instruction (`F002`)
- *
- * This instruction stores 16 bits starting at `[I]` into the audio pattern
- * buffer.
- *
- * @param c8 the `C8` to execute the instruction from
- *
- * @note This is a XO-CHIP instruction. `c8` must be in XO-CHIP mode to execute
- * this instruction.
- *
- * @return 2, the number of bytes to increase the program counter by.
- */
-C8_STATIC C8_INLINE int c8_i_snd(C8* c8) {
-    // TODO implement
-    return 2;
-}
-
-/**
  * @brief `LD Vx, DT` instruction (`Fx07`)
  *
  * This instruction loads the value of the delay timer into register Vx.
@@ -1257,7 +1109,7 @@ C8_STATIC C8_INLINE int c8_i_ld_f_vx(C8* c8, uint8_t x) {
  * The font characters are stored in the range `C8_HIGH_FONT_START` to
  * `C8_HIGH_FONT_START` + 160.
  *
- * @note This instruction is only available in SCHIP and XO-CHIP modes.
+ * @note This instruction is only available in SCHIP mode.
  *
  * @param c8 the `C8` to execute the instruction from
  * @param x the index of the register Vx (0-15)
@@ -1287,24 +1139,6 @@ C8_STATIC C8_INLINE int c8_i_ld_b_vx(C8* c8, uint8_t x) {
     c8->mem[C8_ADDR(c8->I)]     = (c8->V[x] / 100) % 10; // hundreds
     c8->mem[C8_ADDR(c8->I + 1)] = (c8->V[x] / 10) % 10; // tens
     c8->mem[C8_ADDR(c8->I + 2)] = c8->V[x] % 10; // ones
-    return 2;
-}
-
-/**
- * @brief `PIT` instruction (`Fx3A`)
- *
- * This instruction sets the audio pattern playback rate to `4000*2^((Vx-64)/48)Hz`.
- *
- * @param c8 the `C8` to execute the instruction from
- * @param x the index of the register Vx (0-15)
-
- * @note This is a XO-CHIP instruction. `c8` must be in XO-CHIP mode to execute
- * this instruction.
- *
- * @return 2, the number of bytes to increase the program counter by.
- */
-C8_STATIC C8_INLINE int c8_i_pit_x(C8* c8, uint8_t x) {
-    // TODO implement
     return 2;
 }
 
@@ -1353,7 +1187,7 @@ C8_STATIC C8_INLINE int c8_i_ld_vx_ip(C8* c8, uint8_t x) {
  * registers R0 to Rx. The values are copied in order from V0 to Vx
  * to R0 to Rx.
  *
- * @note This instruction is only available in SCHIP and XO-CHIP modes.
+ * @note This instruction is only available in SCHIP mode.
  *
  * @param c8 the `C8` to execute the instruction from
  * @param x the index of the last register to copy (0-7)
@@ -1378,7 +1212,7 @@ C8_STATIC C8_INLINE int c8_i_ld_r_vx(C8* c8, uint8_t x) {
  * registers V0 to Vx. The values are copied in order from R0 to Rx
  * to V0 to Vx.
  *
- * @note This instruction is only available in SCHIP and XO-CHIP modes.
+ * @note This instruction is only available in SCHIP mode.
  *
  * @param c8 the `C8` to execute the instruction from
  * @param x the index of the last register to copy (0-7)

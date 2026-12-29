@@ -380,7 +380,7 @@ int c8_validate(const C8* c8) {
         return C8_INVALID_STATE_EXCEPTION;
     }
 
-    if (c8->mode < C8_MODE_CHIP8 || c8->mode > C8_MODE_XOCHIP) {
+    if (c8->mode < C8_MODE_CHIP8 || c8->mode > C8_MODE_SCHIP) {
         C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Invalid mode: mode=%d", c8->mode)
         return C8_INVALID_STATE_EXCEPTION;
     }

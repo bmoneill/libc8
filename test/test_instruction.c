@@ -1239,3 +1239,21 @@ void test_c8_parse_instruction_WhereInstructionIsLDHFX_WhereVxIsNotADigit(void) 
     TEST_ASSERT_EQUAL_INT(2, ret);
     TEST_ASSERT_EQUAL_UINT16(C8_HIGH_FONT_START + (2 * 10), c8.I);
 }
+
+void test_c8_parse_instruction_WhereInstructionIsXOCHIP_InSCHIPMode(void) {
+    const uint16_t ins[] = { 0x00D1, 0x5012, 0x5013, 0xF000, 0xF101, 0xF002, 0xF13A };
+    c8.mode              = C8_MODE_SCHIP;
+
+    for (size_t i = 0; i < sizeof(ins) / sizeof(ins[0]); i++) {
+        INSERT_INSTRUCTION(pc, ins[i]);
+        TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_parse_instruction(&c8));
+        TEST_ASSERT_EQUAL_UINT16(pc, c8.pc);
+    }
+}
+
+void test_c8_parse_instruction_WhereInstructionIsSNEXY_WhereBIsNotZero(void) {
+    AXYB(9, x, y, 1);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, ret);
+}
