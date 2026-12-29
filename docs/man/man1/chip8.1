@@ -1,14 +1,14 @@
 .TH CHIP8 1 "January 2026" "libc8" "User Commands"
 .SH SYNOPSIS
 .B chip8
-[-dvV] [-c clockspeed] [-f small,big] [-p file] [-P colors] [-q quirks] file
+[-dhsvV] [-c clockspeed] [-f small,big] [-p file] [-P colors] [-q quirks] file
 .SH DESCRIPTION
 This is a CHIP-8 and SCHIP interpreter with an integrated debug mode, utilizing
 libc8 with SDL2.
 .SH USAGE
 .TP
-.B -c tickspeed
-Set the number of instructions to be executed per second (default: 1000).
+.B -c clockspeed
+Set the number of instructions to be executed per second (default: 720).
 .TP
 .B -d
 Enable debug mode. This can be used to add breakpoints, display the current memory, and step through
@@ -17,21 +17,31 @@ instructions individually.
 .B -f small,big
 Load the specified comma separated fonts. Big font is optional.
 .TP
+.B -h
+Print the usage string and exit.
+.TP
 .B -p file
-Load a color palette from a file containing two newline-separated 24-bit hex codes.
+Load a color palette from a file containing two newline-separated 24-bit hex codes, optionally prefixed
+with \fB0x\fP, \fBx\fP, or \fB$\fP.
 .TP
 .B -P colors
-Load a color palette from a string containing two comma-separated 24-bit hex codes prefixed with
-\fB0x\fP or \fBx\fP.
+Load a color palette from a string containing two comma-separated 24-bit hex codes, optionally prefixed
+with \fB0x\fP, \fBx\fP, or \fB$\fP.
 .TP
 .B -q quirks
-Sets the quirks to enable from a string with non-separated quirk identifiers.
+Sets the quirks to enable from a string with non-separated quirk identifiers. All other quirks are
+disabled.
+.TP
+.B -s
+Enable SCHIP mode.
 .TP
 .B -v
 Enable verbose mode. This will print each instruction that is executed.
 .TP
 .B -V
 Print the version number and exit.
+.SH EXIT STATUS
+0 when the program ends or is quit (including with Ctrl-C), and non-zero if an error occurs.
 .SH KEYBOARD LAYOUT
 The keyboard layout is as follows:
 .RS
@@ -64,7 +74,8 @@ Big fonts:
 .IP \(bu 2
 .B fish
 .SH QUIRKS
-The following quirks are available:
+The following quirks are available. \fBc\fP, \fBm\fP, \fBr\fP, and \fBv\fP are enabled by default in
+CHIP-8 mode, and \fBc\fP, \fBj\fP, \fBr\fP, and \fBs\fP in SCHIP mode.
 .TP
 .B c
 Clip sprites at bottom edge of screen instead of wrapping.
@@ -163,6 +174,9 @@ Background color.
 .TP
 .B fg
 Foreground color.
+.TP
+.B quirks
+Enabled quirks. Setting this disables all quirks that are not in the given value.
 .TP
 .B \fB$[address]\fP
 Memory contents at the given address.
