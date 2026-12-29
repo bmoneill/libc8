@@ -20,7 +20,7 @@
     TEST_ASSERT_EQUAL_INT(cmdid, cmd.id);                                                          \
     TEST_ASSERT_EQUAL_INT(argtype, cmd.arg.type);
 
-#define DEBUG_BUFFER_LENGTH 128
+#define DEBUG_BUFFER_LENGTH 256
 
 extern int           c8_get_command(C8_Command*, char*);
 extern int           c8_load_file_arg(C8_Command*, char*);
