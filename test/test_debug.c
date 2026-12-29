@@ -459,3 +459,45 @@ void test_c8_set_value_WhereValueIsInvalid(void) {
     cmd.arg.type = C8_ARG_NONE;
     TEST_ASSERT_NOT_EQUAL_INT(0, c8_set_value(&c8, &cmd));
 }
+
+void test_c8_validate_WhereValuesAreAtLimit(void) {
+    c8.pc        = 0xFFE;
+    c8.I         = 0xFFF;
+    c8.sp        = C8_STACK_SIZE;
+    c8.stack[15] = 0xFFE;
+    c8.fonts[0]  = C8_SMALLFONT_FISH;
+    c8.fonts[1]  = C8_BIGFONT_FISH;
+    c8.mode      = C8_MODE_SCHIP;
+    TEST_ASSERT_EQUAL_INT(0, c8_validate(&c8));
+}
+
+void test_c8_validate_WhereValuesAreOutOfBounds(void) {
+    C8 valid = c8;
+
+    c8.pc    = 0xFFF;
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, c8_validate(&c8));
+
+    c8   = valid;
+    c8.I = C8_MEMSIZE;
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, c8_validate(&c8));
+
+    c8    = valid;
+    c8.sp = C8_STACK_SIZE + 1;
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, c8_validate(&c8));
+
+    c8           = valid;
+    c8.stack[15] = 0xFFF;
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, c8_validate(&c8));
+
+    c8          = valid;
+    c8.fonts[0] = C8_SMALLFONT_FISH + 1;
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, c8_validate(&c8));
+
+    c8          = valid;
+    c8.fonts[1] = C8_BIGFONT_FISH + 1;
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, c8_validate(&c8));
+
+    c8      = valid;
+    c8.mode = C8_MODE_SCHIP + 1;
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, c8_validate(&c8));
+}

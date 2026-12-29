@@ -360,12 +360,36 @@ int c8_validate(const C8* c8) {
         return C8_INVALID_STATE_EXCEPTION;
     }
 
-    if (c8->pc > C8_MEMSIZE) {
+    if (c8->pc > C8_MEMSIZE - 2) {
+        /* Instructions are 2 bytes, so the last byte is not a valid address either */
         C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION,
                      "PC out of bounds: 0x%04X > 0x%04X",
                      c8->pc,
-                     C8_MEMSIZE)
+                     C8_MEMSIZE - 2)
         return C8_INVALID_STATE_EXCEPTION;
+    }
+
+    if (c8->I >= C8_MEMSIZE) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION,
+                     "I out of bounds: 0x%04X > 0x%04X",
+                     c8->I,
+                     C8_MEMSIZE - 1)
+        return C8_INVALID_STATE_EXCEPTION;
+    }
+
+    if (c8->sp > C8_STACK_SIZE) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "SP out of bounds: %d > %d", c8->sp, C8_STACK_SIZE)
+        return C8_INVALID_STATE_EXCEPTION;
+    }
+
+    for (int i = 0; i < C8_STACK_SIZE; i++) {
+        if (c8->stack[i] > C8_MEMSIZE - 2) {
+            C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION,
+                         "Stack address out of bounds: 0x%04X > 0x%04X",
+                         c8->stack[i],
+                         C8_MEMSIZE - 2)
+            return C8_INVALID_STATE_EXCEPTION;
+        }
     }
 
     if (c8->tickSpeed <= 0) {
@@ -380,7 +404,7 @@ int c8_validate(const C8* c8) {
         return C8_INVALID_STATE_EXCEPTION;
     }
 
-    if (c8->mode < C8_MODE_CHIP8 || c8->mode > C8_MODE_XOCHIP) {
+    if (c8->mode < C8_MODE_CHIP8 || c8->mode > C8_MODE_SCHIP) {
         C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Invalid mode: mode=%d", c8->mode)
         return C8_INVALID_STATE_EXCEPTION;
     }
@@ -389,6 +413,16 @@ int c8_validate(const C8* c8) {
         C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Invalid display mode: mode=%d", c8->display.mode)
         return C8_INVALID_STATE_EXCEPTION;
     }
+
+    if (c8->fonts[0] < C8_SMALLFONT_OCTO || c8->fonts[0] > C8_SMALLFONT_FISH
+        || c8->fonts[1] < C8_BIGFONT_OCTO || c8->fonts[1] > C8_BIGFONT_FISH) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION,
+                     "Invalid fonts: small=%d big=%d",
+                     c8->fonts[0],
+                     c8->fonts[1])
+        return C8_INVALID_STATE_EXCEPTION;
+    }
+
     return 0;
 }
 
