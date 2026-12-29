@@ -10,6 +10,7 @@ add_subdirectory(docs/man)
 option(SDL2 "Enable SDL2 support" ON)
 option(TEST "Build tests" OFF)
 option(TOOLS "Build tools" ON)
+option(SANITIZE "Build with ASan and UBSan" OFF)
 option(HOMEBREW "(if on macOS) SDL2 installed using Homebrew" ON)
 
 # Store git commit hash in GIT_COMMIT_HASH
@@ -41,11 +42,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DLINUX=1")
 endif()
 
-function(Enable_Tests)
-  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pg -fprofile-arcs -ftest-coverage -fsanitize=address -fno-omit-frame-pointer")
-  set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/CMakeModules)
-  include(CodeCoverage)
-endfunction()
+if(SANITIZE)
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer")
+endif()
 
 function(Graphics_Required)
   if(NOT SDL2 AND NOT NCURSES)
