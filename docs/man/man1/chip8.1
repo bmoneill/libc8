@@ -141,7 +141,7 @@ Sound timer.
 I register value.
 .TP
 .B K
-Register to store next keypress.
+Register to store next keypress. \fBVK\fP also works.
 .TP
 .B V[x]
 All \fBV\fP registers or value of \fBVx\fP, if given.
@@ -156,7 +156,7 @@ Big font name.
 Small font name.
 .TP
 .B stack
-Stack contents.
+Stack contents. This cannot be set.
 .TP
 .B bg
 Background color.
@@ -164,8 +164,20 @@ Background color.
 .B fg
 Foreground color.
 .TP
+.B quirks
+Enabled quirks. Setting this disables all quirks that are not in the given value.
+.TP
 .B \fB$[address]\fP
-Memory contents at the given address.
+Memory contents at the given address, in any of the forms below.
+.PP
+Addresses and values can be decimal (\fB512\fP), hexadecimal (\fB$200\fP, \fB0x200\fP, or \fBx200\fP),
+or binary (\fB0b1000000000\fP). Addresses must be between \fB$000\fP and \fB$FFF\fP. \fBset\fP does nothing
+if the value does not fit in the attribute. \fBset quirks none\fP disables all quirks.
+.SH STATE FILES
+State files contain everything except for the pressed keys and the \fB-d\fP and \fB-v\fP options, so these
+do not change when a state is loaded. If a file is invalid, nothing is loaded.
+.PP
+State files saved before the file format was versioned cannot be loaded.
 .SH AUTHOR
 Written by Ben O'Neill <ben@oneill.sh>.
 .SH BUGS
