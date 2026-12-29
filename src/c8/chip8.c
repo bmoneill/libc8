@@ -23,8 +23,6 @@
 
 #ifdef _WIN32
 #include <windows.h>
-#else
-#include <unistd.h>
 #endif
 
 #define C8_DEBUG(c) (c->flags & C8_FLAG_DEBUG)
@@ -36,9 +34,21 @@
     (C8_FLAG_QUIRK_VF_RESET | C8_FLAG_QUIRK_MEMORY | C8_FLAG_QUIRK_CLIPPING                        \
      | C8_FLAG_QUIRK_SHIFTING | C8_FLAG_QUIRK_JUMPING | C8_FLAG_QUIRK_VBLANK)
 
+/**
+ * @brief Seconds between frames
+ */
+#define C8_FRAME_PERIOD (1.0 / 60.0)
+
+/**
+ * @brief Maximum number of seconds that `c8_simulate` may be behind and still catch up
+ */
+#define C8_MAX_LAG 0.1
+
 C8_STATIC double c8_get_time(void);
+C8_STATIC double c8_next_deadline(double, double, double);
 C8_STATIC void   c8_handle_signal(int);
 C8_STATIC int    c8_parse_color(const char*, size_t);
+C8_STATIC void   c8_sleep(double);
 
 /**
  * @brief Deinitialize graphics and free c8
@@ -253,13 +263,17 @@ int c8_load_rom(C8* c8, const char* addr) {
 /**
  * @brief Main interpreter simulation loop. Exits when `c8->running` is 0.
  *
+ * `c8->running` is set to 1 when the loop starts. It may be set to 0 from a
+ * signal handler to stop the loop.
+ *
  * @param c8 the `C8` to simulate
  * @return 0 if success, exception code on failure
  */
 int c8_simulate(C8* c8) {
     int debugRet;
     int ret;
-    int step = 1;
+    int step    = 1; // Stop at the next instruction?
+    int resumed = 0; // Already stopped at the next instruction?
 
     srand(time(NULL));
 
@@ -270,31 +284,18 @@ int c8_simulate(C8* c8) {
         return ret;
     }
 
-    const double refresh_rate          = 1.0 / 60.0;
-    double       last                  = c8_get_time();
-    double       acc                   = 0.0;
-    int          instructions_executed = 0;
-    int          new_frame             = 0;
+    double nextTick  = c8_get_time();
+    double nextFrame = nextTick + C8_FRAME_PERIOD;
 
     while (c8->running) {
-        double current = c8_get_time();
-        acc += current - last;
-        last = current;
+        /* Sleep until the next instruction or frame is due, whichever is first */
+        double now      = c8_get_time();
+        double deadline = (c8->waitingForDraw || nextFrame < nextTick) ? nextFrame : nextTick;
 
-        if (acc >= refresh_rate) {
-            new_frame = 1;
-            acc -= refresh_rate;
+        if (now < deadline) {
+            c8_sleep(deadline - now);
+            now = c8_get_time();
         }
-
-        if (c8->waitingForDraw && !new_frame) {
-            continue;
-        }
-
-#ifdef _WIN32
-        Sleep(1000 / c8->tickSpeed);
-#else
-        usleep(1000000 / c8->tickSpeed);
-#endif
 
         int t = c8_tick(c8->key);
 
@@ -304,7 +305,13 @@ int c8_simulate(C8* c8) {
             continue;
         }
 
-        if (new_frame) {
+        if (c8->waitingForKey && t >= 0) {
+            /* Waiting for key and a key was released */
+            c8->V[c8->VK]     = t;
+            c8->waitingForKey = 0;
+        }
+
+        if (now >= nextFrame) {
             /* Update timers and draw */
             if (c8->dt > 0) {
                 c8->dt--;
@@ -322,8 +329,12 @@ int c8_simulate(C8* c8) {
                 return C8_GRAPHICS_EXCEPTION;
             }
 
-            c8->waitingForDraw = 0;
-            new_frame          = 0;
+            if (c8->waitingForDraw) {
+                c8->waitingForDraw = 0;
+                nextTick           = now;
+            }
+
+            nextFrame = c8_next_deadline(nextFrame, C8_FRAME_PERIOD, now);
         }
 
         if (c8->key[16]) {
@@ -339,7 +350,14 @@ int c8_simulate(C8* c8) {
             }
         }
 
-        if (C8_DEBUG(c8) && (c8_has_breakpoint(c8, c8->pc) || step)) {
+        if (c8->waitingForDraw || now < nextTick) {
+            /* No instruction is due yet */
+            continue;
+        }
+
+        nextTick = c8_next_deadline(nextTick, 1.0 / c8->tickSpeed, now);
+
+        if (C8_DEBUG(c8) && (step || (!resumed && c8_has_breakpoint(c8, c8->pc)))) {
             /* Call debug REPL and process return value */
             debugRet = c8_debug_repl(c8);
 
@@ -347,21 +365,21 @@ int c8_simulate(C8* c8) {
             case C8_DEBUG_QUIT:
                 c8->running = 0;
                 continue;
+            case C8_DEBUG_CONTINUE:
+                step = 0;
+                break;
             case C8_DEBUG_STEP:
                 step = 1;
                 break;
             }
-        }
 
-        if (c8->waitingForKey && t >= 0) {
-            /* Waiting for key and a key was released */
-            c8->V[c8->VK]     = t;
-            c8->waitingForKey = 0;
+            resumed = 1;
         }
 
         if (!c8->waitingForKey) {
             /* Not waiting for key, parse next instruction */
-            ret = c8_parse_instruction(c8);
+            resumed = 0;
+            ret     = c8_parse_instruction(c8);
 
             if (ret < 0) {
                 return ret;
@@ -432,9 +450,26 @@ C8_STATIC double c8_get_time(void) {
     return (double) count.QuadPart / (double) freq.QuadPart;
 #else
     struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
+    clock_gettime(CLOCK_MONOTONIC, &ts);
     return ts.tv_sec + ts.tv_nsec * 1e-9;
 #endif
+}
+
+/**
+ * @brief Get the time at which the next instruction or frame is due.
+ *
+ * Short delays are caught up with. After a longer one (e.g. when stopped in the
+ * debugger), the missed time is dropped.
+ *
+ * @param deadline time at which the current instruction or frame was due
+ * @param period seconds between instructions or frames
+ * @param now current time
+ *
+ * @return time at which the next instruction or frame is due
+ */
+C8_STATIC double c8_next_deadline(double deadline, double period, double now) {
+    deadline += period;
+    return now - deadline > C8_MAX_LAG ? now + period : deadline;
 }
 
 /**
@@ -478,6 +513,23 @@ C8_STATIC int c8_parse_color(const char* s, size_t len) {
     }
 
     return color;
+}
+
+/**
+ * @brief Sleep for the given number of seconds, or until a signal is received.
+ *
+ * @param seconds seconds to sleep for
+ */
+C8_STATIC void c8_sleep(double seconds) {
+#ifdef _WIN32
+    // Round up, because Sleep(0) does not sleep
+    Sleep((DWORD) (seconds * 1000.0) + 1);
+#else
+    struct timespec ts;
+    ts.tv_sec  = (time_t) seconds;
+    ts.tv_nsec = (long) ((seconds - ts.tv_sec) * 1e9);
+    nanosleep(&ts, NULL);
+#endif
 }
 
 C8_STATIC void c8_handle_signal(int sig) {
