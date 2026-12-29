@@ -1,0 +1,13 @@
+prefix=${pcfiledir}/@C8_PC_PREFIX@
+exec_prefix=${prefix}
+libdir=${exec_prefix}/@C8_PC_LIBDIR@
+includedir=${prefix}/@C8_PC_INCLUDEDIR@
+
+Name: libc8
+Description: CHIP-8 utility library
+URL: https://github.com/bmoneill/libc8
+Version: @PROJECT_VERSION@
+Requires.private: @C8_PC_REQUIRES_PRIVATE@
+Libs: -L${libdir} -lc8
+Libs.private: @C8_PC_LIBS_PRIVATE@
+Cflags: -I${includedir}
