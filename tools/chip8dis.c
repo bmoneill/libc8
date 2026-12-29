@@ -8,6 +8,7 @@
 int main(int argc, char* argv[]) {
     int   args = 0;
     int   opt;
+    int   ret;
     char* outp = NULL;
     FILE* inf;
     FILE* outf = stdout;
@@ -38,7 +39,7 @@ int main(int argc, char* argv[]) {
         exit(1);
     }
 
-    inf = fopen(argv[optind], "r");
+    inf = fopen(argv[optind], "rb");
     if (!inf) {
         fprintf(stderr, "Error: could not open file %s\n", argv[optind]);
         exit(1);
@@ -46,12 +47,17 @@ int main(int argc, char* argv[]) {
 
     if (outp) {
         outf = fopen(outp, "w");
+        if (!outf) {
+            fprintf(stderr, "Error: could not open file %s\n", outp);
+            fclose(inf);
+            exit(1);
+        }
     }
 
-    c8_decode(inf, outf, args);
+    ret = c8_decode(inf, outf, args);
     fclose(inf);
     if (outp) {
         fclose(outf);
     }
-    return 0;
+    return ret == 0 ? 0 : 1;
 }
