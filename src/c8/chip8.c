@@ -15,7 +15,6 @@
 #include "private/util.h"
 
 #include <ctype.h>
-#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,7 +45,6 @@
 
 C8_STATIC double c8_get_time(void);
 C8_STATIC double c8_next_deadline(double, double, double);
-C8_STATIC void   c8_handle_signal(int);
 C8_STATIC int    c8_parse_color(const char*, size_t);
 C8_STATIC void   c8_sleep(double);
 
@@ -73,11 +71,12 @@ void c8_deinit(C8* c8) {
  * @return pointer to initialized `C8`, or NULL on failure.
  */
 C8* c8_init(const char* path, int flags) {
-    int res;
+    C8* c8 = (C8*) calloc(1, sizeof(C8));
+    if (!c8) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Could not allocate memory for C8.");
+        return NULL;
+    }
 
-    signal(SIGINT, c8_handle_signal);
-
-    C8* c8           = (C8*) calloc(1, sizeof(C8));
     c8->flags        = flags;
     c8->tickSpeed    = C8_TICK_SPEED;
     c8->colors[1]    = 0xFFFFFF;
@@ -530,9 +529,4 @@ C8_STATIC void c8_sleep(double seconds) {
     ts.tv_nsec = (long) ((seconds - ts.tv_sec) * 1e9);
     nanosleep(&ts, NULL);
 #endif
-}
-
-C8_STATIC void c8_handle_signal(int sig) {
-    c8_deinit_graphics();
-    exit(0);
 }

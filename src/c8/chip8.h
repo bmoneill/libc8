@@ -96,7 +96,7 @@ typedef struct {
     int        tickSpeed; //!< Instructions to execute per second
     int        waitingForKey; //!< Waiting for keypress?
     int        waitingForDraw; //!< Waiting for draw? (For `r` quirk)
-    int        running; //!< Interpreter running state
+    int        running; //!< Interpreter running state (set to 0 to stop `c8_simulate`)
     C8_Display display; //!< Graphics display
     int        flags; //!< CLI flags
     int        breakpoints[C8_MEMSIZE]; //!< Debug breakpoint map

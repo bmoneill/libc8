@@ -4,6 +4,7 @@
 
 #include "unity.h"
 
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -39,6 +40,13 @@ void test_c8_init_WithInvalidPath(void) {
 void test_c8_init_WithNullPath(void) {
     C8* c8_allocd = c8_init(NULL, 0);
     TEST_ASSERT_NOT_NULL(c8_allocd);
+}
+
+void test_c8_init_DoesNotChangeInterruptHandler(void) {
+    signal(SIGINT, SIG_IGN);
+    C8* c8_allocd = c8_init(NULL, 0);
+    TEST_ASSERT_TRUE(signal(SIGINT, SIG_DFL) == SIG_IGN);
+    free(c8_allocd);
 }
 
 void test_c8_load_palette_s_WithValidColorPalette(void) {
