@@ -620,6 +620,18 @@ void test_c8_parse_instruction_WhereInstructionIsSUBNXY_WithoutFlag(void) {
     TEST_ASSERT_EQUAL_UINT8(1, c8.V[0xF]);
 }
 
+void test_c8_parse_instruction_WhereInstructionIsSUBNXY_WhereVsAreEqual(void) {
+    AXYB(0x8, x, y, 7);
+
+    c8.V[x] = vx;
+    c8.V[y] = vx;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(0, c8.V[x]);
+    TEST_ASSERT_EQUAL_UINT8(1, c8.V[0xF]);
+}
+
 void test_c8_parse_instruction_WhereInstructionIsSHLXY_WithFlag(void) {
     AXYB(0x8, x, y, 0xE);
 

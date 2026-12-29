@@ -862,7 +862,7 @@ C8_STATIC C8_INLINE int c8_i_shr_vx_vy(C8* c8, uint8_t x, uint8_t y) {
  * @return 2, the number of bytes to increase the program counter by.
  */
 C8_STATIC C8_INLINE int c8_i_subn_vx_vy(C8* c8, uint8_t x, uint8_t y) {
-    uint8_t vf = c8->V[x] < c8->V[y];
+    uint8_t vf = c8->V[x] <= c8->V[y];
     c8->V[x]   = c8->V[y] - c8->V[x];
     c8->V[0xF] = vf;
     return 2;
