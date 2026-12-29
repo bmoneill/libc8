@@ -271,6 +271,7 @@ int c8_load_rom(C8* c8, const char* addr) {
 int c8_simulate(C8* c8) {
     int debugRet;
     int ret;
+    int result  = 0;
     int step    = 1; // Stop at the next instruction?
     int resumed = 0; // Already stopped at the next instruction?
 
@@ -304,6 +305,12 @@ int c8_simulate(C8* c8) {
             continue;
         }
 
+        if (t < -2) {
+            /* Failed to get keys */
+            result = t;
+            break;
+        }
+
         if (c8->waitingForKey && t >= 0) {
             /* Waiting for key and a key was released */
             c8->V[c8->VK]     = t;
@@ -325,7 +332,8 @@ int c8_simulate(C8* c8) {
             }
 
             if (c8_render(&c8->display, c8->colors) < 0) {
-                return C8_GRAPHICS_EXCEPTION;
+                result = C8_GRAPHICS_EXCEPTION;
+                break;
             }
 
             if (c8->waitingForDraw) {
@@ -357,8 +365,16 @@ int c8_simulate(C8* c8) {
         nextTick = c8_next_deadline(nextTick, 1.0 / c8->tickSpeed, now);
 
         if (C8_DEBUG(c8) && (step || (!resumed && c8_has_breakpoint(c8, c8->pc)))) {
-            /* Call debug REPL and process return value */
+            /* Call debug REPL and process return value. The timers are stopped until it returns */
+            if (c8->st > 0) {
+                c8_sound_stop();
+            }
+
             debugRet = c8_debug_repl(c8);
+
+            if (c8->st > 0 && debugRet != C8_DEBUG_QUIT) {
+                c8_sound_play();
+            }
 
             switch (debugRet) {
             case C8_DEBUG_QUIT:
@@ -381,13 +397,18 @@ int c8_simulate(C8* c8) {
             ret     = c8_parse_instruction(c8);
 
             if (ret < 0) {
-                return ret;
+                result = ret;
+                break;
             }
 
             c8->pc += ret;
         }
     }
-    return 0;
+
+    if (c8->st > 0) {
+        c8_sound_stop();
+    }
+    return result;
 }
 
 /**

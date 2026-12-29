@@ -18,24 +18,38 @@ static int           release_tick; // Tick at which to release a key
 static int           renders;
 static int           max_renders; // Quit after this many renders
 static int           render_result;
+static int           tick_result; // Returned by c8_tick
+static int           sound; // Is the sound playing?
+static int           tick_sound; // Was the sound playing at the last tick?
+static int           sound_after_stop; // Was the sound playing after the debugger was entered?
+static uint8_t       debugger_st; // Value to set ST to in the debugger
 static C8_DebugState script[MAX_STOPS]; // Debugger commands
 static uint16_t      stops[MAX_STOPS]; // PCs at which the debugger was entered
 static uint8_t       stops_v0[MAX_STOPS]; // V0 when the debugger was entered
 static int           stop_count;
 
-int                  c8_sound_stop(void) { return 0; }
+int                  c8_sound_play(void) {
+    sound = 1;
+    return 0;
+}
 
-int                  c8_render(C8_Display* display, int* colors) {
+int c8_sound_stop(void) {
+    sound = 0;
+    return 0;
+}
+
+int c8_render(C8_Display* display, int* colors) {
     renders++;
     return render_result;
 }
 
 int c8_tick(int* key) {
     ticks++;
+    tick_sound = sound;
     if (ticks > max_ticks || renders >= max_renders) {
         return -2;
     }
-    return ticks == release_tick ? 0xA : -1;
+    return ticks == release_tick ? 0xA : tick_result;
 }
 
 C8_DebugState c8_debug_repl(C8* c8) {
@@ -44,6 +58,8 @@ C8_DebugState c8_debug_repl(C8* c8) {
     }
     stops[stop_count]    = c8->pc;
     stops_v0[stop_count] = c8->V[0];
+    sound_after_stop += sound;
+    c8->st = debugger_st;
     return script[stop_count++];
 }
 
@@ -51,14 +67,18 @@ static void load(const uint8_t* rom, size_t size) { memcpy(&c8.mem[C8_PROG_START
 
 void        setUp(void) {
     memset(&c8, 0, sizeof(c8));
-    c8.tickSpeed  = 100000;
-    ticks         = 0;
-    max_ticks     = MAX_TICKS;
-    release_tick  = 0;
-    renders       = 0;
-    max_renders   = MAX_TICKS;
-    render_result = 0;
-    stop_count    = 0;
+    c8.tickSpeed     = 100000;
+    ticks            = 0;
+    max_ticks        = MAX_TICKS;
+    release_tick     = 0;
+    renders          = 0;
+    max_renders      = MAX_TICKS;
+    render_result    = 0;
+    tick_result      = -1;
+    sound            = 0;
+    stop_count       = 0;
+    sound_after_stop = 0;
+    debugger_st      = 0;
     for (int i = 0; i < MAX_STOPS; i++) {
         script[i] = C8_DEBUG_QUIT;
     }
@@ -93,6 +113,72 @@ void test_c8_simulate_WhereRenderFails(void) {
     render_result = -1;
 
     TEST_ASSERT_EQUAL_INT(C8_GRAPHICS_EXCEPTION, c8_simulate(&c8));
+}
+
+void test_c8_simulate_WhereTickFails(void) {
+    load(count_rom, sizeof(count_rom));
+    tick_result = C8_GRAPHICS_EXCEPTION;
+
+    TEST_ASSERT_EQUAL_INT(C8_GRAPHICS_EXCEPTION, c8_simulate(&c8));
+    TEST_ASSERT_EQUAL_INT(1, ticks);
+}
+
+void test_c8_simulate_WhereUserQuits_WhileSoundIsPlaying(void) {
+    load(count_rom, sizeof(count_rom));
+    c8.st = 0xFF;
+    sound = 1;
+
+    TEST_ASSERT_EQUAL_INT(0, c8_simulate(&c8));
+    TEST_ASSERT_EQUAL_INT(0, sound);
+}
+
+void test_c8_simulate_WhereInstructionIsInvalid_WhileSoundIsPlaying(void) {
+    c8.st = 0xFF;
+    sound = 1;
+
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_simulate(&c8));
+    TEST_ASSERT_EQUAL_INT(0, sound);
+}
+
+void test_c8_simulate_WhereRenderFails_WhileSoundIsPlaying(void) {
+    load(count_rom, sizeof(count_rom));
+    c8.st         = 0xFF;
+    sound         = 1;
+    max_ticks     = INT32_MAX;
+    render_result = -1;
+
+    TEST_ASSERT_EQUAL_INT(C8_GRAPHICS_EXCEPTION, c8_simulate(&c8));
+    TEST_ASSERT_EQUAL_INT(0, sound);
+}
+
+void test_c8_simulate_WhereDebuggerIsEntered_WhileSoundIsPlaying(void) {
+    load(count_rom, sizeof(count_rom));
+    c8.flags    = C8_FLAG_DEBUG;
+    c8.st       = 0xFF;
+    sound       = 1;
+    debugger_st = 0xFF;
+    script[0]   = C8_DEBUG_STEP;
+    script[1]   = C8_DEBUG_QUIT;
+
+    TEST_ASSERT_EQUAL_INT(0, c8_simulate(&c8));
+    TEST_ASSERT_EQUAL_INT(2, stop_count);
+    TEST_ASSERT_EQUAL_INT(0, sound_after_stop);
+    TEST_ASSERT_EQUAL_INT(0, sound);
+}
+
+void test_c8_simulate_WhereDebuggerContinues_WhileSoundIsPlaying(void) {
+    // JP $200
+    const uint8_t rom[] = { 0x12, 0x00 };
+    load(rom, sizeof(rom));
+    c8.flags    = C8_FLAG_DEBUG;
+    c8.st       = 0xFF;
+    sound       = 1;
+    debugger_st = 0xFF;
+    script[0]   = C8_DEBUG_CONTINUE;
+
+    TEST_ASSERT_EQUAL_INT(0, c8_simulate(&c8));
+    TEST_ASSERT_EQUAL_INT(1, stop_count);
+    TEST_ASSERT_EQUAL_INT(1, tick_sound);
 }
 
 void test_c8_simulate_WhereDebuggerSteps(void) {
