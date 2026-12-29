@@ -43,6 +43,14 @@ typedef enum {
  */
 extern char c8_exception[C8_EXCEPTION_MESSAGE_SIZE];
 
-void        c8_handle_exception(C8_ExceptionCode);
+/**
+ * @brief Function to call before printing an exception, or `NULL`
+ *
+ * Graphics backends that take over the terminal set this to a function that
+ * restores it.
+ */
+extern void (*c8_exceptionHook)(void);
+
+void c8_handle_exception(C8_ExceptionCode);
 
 #endif

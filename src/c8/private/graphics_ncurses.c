@@ -33,10 +33,12 @@ unsigned c8_old_xkb_delay;
 unsigned c8_old_xkb_rate;
 #endif
 
-C8_STATIC int c8_get_key(char k);
+C8_STATIC int  c8_get_key(char k);
+C8_STATIC void c8_leave_screen(void);
 
-int           c8_init_graphics(void) {
+int            c8_init_graphics(void) {
     initscr();
+    c8_exceptionHook = c8_leave_screen;
     cbreak();
     noecho();
     noqiflush();
@@ -45,7 +47,6 @@ int           c8_init_graphics(void) {
 #ifdef X11
     x11display = XOpenDisplay(NULL);
     if (!x11display) {
-        endwin();
         C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Failed to open X11 display");
         return C8_GRAPHICS_EXCEPTION;
     }
@@ -56,7 +57,6 @@ int           c8_init_graphics(void) {
     if (s != True) {
         XCloseDisplay(x11display);
         x11display = NULL;
-        endwin();
         C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Failed to set X11 auto-repeat rate");
         return C8_GRAPHICS_EXCEPTION;
     }
@@ -104,14 +104,18 @@ int c8_deinit_graphics(void) {
     }
 #endif
 
-    if (cursor_visibility == ERR) {
-        curs_set(1);
-    } else {
-        curs_set(cursor_visibility);
+    // The terminal is already restored if an exception was printed
+    if (!isendwin()) {
+        if (cursor_visibility == ERR) {
+            curs_set(1);
+        } else {
+            curs_set(cursor_visibility);
+        }
+        echo();
+        qiflush();
+        endwin();
     }
-    echo();
-    qiflush();
-    endwin();
+    c8_exceptionHook = NULL;
     return 0;
 }
 
@@ -132,8 +136,6 @@ int c8_render(C8_Display* display, int* colors) {
     getmaxyx(stdscr, rows, cols);
 
     if (rows < display_height || cols < display_width) {
-        // Leave the ncurses screen, or the message will disappear along with it
-        endwin();
         C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Window too small.")
         return C8_GRAPHICS_EXCEPTION;
     }
@@ -211,4 +213,16 @@ C8_STATIC int c8_get_key(char c) {
         }
     }
     return -1;
+}
+
+/**
+ * @brief Leave the ncurses screen if it is active.
+ *
+ * Anything printed on the ncurses screen disappears along with it. ncurses goes
+ * back to its screen the next time it is refreshed.
+ */
+C8_STATIC void c8_leave_screen(void) {
+    if (!isendwin()) {
+        endwin();
+    }
 }

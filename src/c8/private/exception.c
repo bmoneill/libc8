@@ -44,6 +44,7 @@ const C8_Exception c8_exceptions[] = {
 };
 
 char c8_exception[C8_EXCEPTION_MESSAGE_SIZE];
+void (*c8_exceptionHook)(void) = NULL;
 
 /**
  * @brief Handles an exception by printing the corresponding error message to stderr.
@@ -51,6 +52,10 @@ char c8_exception[C8_EXCEPTION_MESSAGE_SIZE];
  * @param code The exception code.
  */
 void c8_handle_exception(C8_ExceptionCode code) {
+    if (c8_exceptionHook) {
+        c8_exceptionHook();
+    }
+
     for (size_t i = 0; i < sizeof(c8_exceptions) / sizeof(C8_Exception); i++) {
         if (c8_exceptions[i].code == code) {
             fprintf(stderr, "libc8: %s\n", c8_exceptions[i].message);
