@@ -713,7 +713,7 @@ void test_c8_parse_instruction_WhereInstructionIsJPV0NNN(void) {
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(0, ret);
     TEST_ASSERT_EQUAL_UINT8(0, c8.sp);
-    TEST_ASSERT_EQUAL_UINT16(kk + nnn, c8.pc);
+    TEST_ASSERT_EQUAL_UINT16((kk + nnn) & 0xFFF, c8.pc);
 }
 
 void test_c8_parse_instruction_WhereInstructionIsRNDXKK(void) {
@@ -980,4 +980,112 @@ void test_c8_parse_instruction_WhereInstructionIsLDXR_WhereXIsOutOfBounds(void) 
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, ret);
     TEST_ASSERT_EACH_EQUAL_UINT8(0, c8.V, 16);
+}
+
+void test_c8_parse_instruction_WherePCIsLastByte(void) {
+    c8.pc         = 0xFFF;
+    c8.mem[0xFFF] = 0x60;
+    c8.mem[0]     = kk;
+
+    int ret       = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(kk, c8.V[0]);
+}
+
+void test_c8_parse_instruction_WherePCIsOutOfBounds(void) {
+    c8.pc     = C8_MEMSIZE;
+    c8.mem[0] = 0x60;
+    c8.mem[1] = kk;
+
+    int ret   = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(kk, c8.V[0]);
+    TEST_ASSERT_EQUAL_UINT16(0, c8.pc);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsRET_WhereSPIsOutOfBounds(void) {
+    INSERT_INSTRUCTION(pc, 0x00EE)
+
+    c8.sp   = C8_STACK_SIZE + 1;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(C8_STACK_OVERFLOW_EXCEPTION, ret);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsJPV0NNN_WhereTargetIsOutOfBounds(void) {
+    ANNN(0xB, 0xFFF);
+
+    c8.V[0] = 0xFF;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(0, ret);
+    TEST_ASSERT_EQUAL_UINT16(0x0FE, c8.pc);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsADDIX_WhereIOverflows(void) {
+    AXKK(0xF, x, 0x1E);
+
+    c8.I    = 0xFFF;
+    c8.V[x] = 2;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT16(1, c8.I);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDBX_WhereIIsLastByte(void) {
+    AXKK(0xF, x, 0x33);
+
+    c8.I    = 0xFFF;
+    c8.V[x] = 123;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(1, c8.mem[0xFFF]);
+    TEST_ASSERT_EQUAL_UINT8(2, c8.mem[0]);
+    TEST_ASSERT_EQUAL_UINT8(3, c8.mem[1]);
+    TEST_ASSERT_EQUAL_UINT8(0, c8.R[0]);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDIPX_WhereIIsLastByte(void) {
+    AXKK(0xF, 0xF, 0x55);
+
+    c8.I = 0xFFF;
+    for (int i = 0; i < 16; i++) {
+        c8.V[i] = i + 1;
+    }
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(1, c8.mem[0xFFF]);
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(&c8.V[1], &c8.mem[0], 15);
+    TEST_ASSERT_EACH_EQUAL_UINT8(0, c8.R, 8);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDXIP_WhereIIsLastByte(void) {
+    AXKK(0xF, 0xF, 0x65);
+
+    c8.I          = 0xFFF;
+    c8.mem[0xFFF] = 1;
+    for (int i = 0; i < 15; i++) {
+        c8.mem[i] = i + 2;
+    }
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(1, c8.V[0]);
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(&c8.mem[0], &c8.V[1], 15);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW_WhereIIsLastByte(void) {
+    AXYB(0xD, 0, 1, 2);
+
+    c8.I          = 0xFFF;
+    c8.mem[0xFFF] = 0x80;
+    c8.mem[0]     = 0x40;
+
+    int ret       = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 0, 0));
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 1, 1));
 }

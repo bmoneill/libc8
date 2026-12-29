@@ -19,6 +19,9 @@
 
 #define C8_VERBOSE(c) (c->flags & C8_FLAG_VERBOSE)
 
+/* Addresses are 12 bits wide, so anything past the end of memory wraps around */
+#define C8_ADDR(a) ((a) & (C8_MEMSIZE - 1))
+
 #define C8_SCHIP_EXCLUSIVE(c)                                                                      \
     if (c->mode == C8_MODE_CHIP8) {                                                                \
         fprintf(stderr, "SCHIP instruction detected in CHIP-8 mode.\n");                           \
@@ -45,7 +48,7 @@
 
 #define C8_QUIRK_MEMORY(c)                                                                         \
     if (c->flags & C8_FLAG_QUIRK_MEMORY) {                                                         \
-        c8->I = (c8->I + x + 1) & 0xFFF;                                                           \
+        c8->I = C8_ADDR(c8->I + x + 1);                                                            \
     }
 
 #define C8_QUIRK_SHIFTING(c)                                                                       \
@@ -133,7 +136,8 @@ C8_STATIC C8_INLINE int c8_i_ld_vx_r(C8*, uint8_t);
  * error occurs.
  */
 int c8_parse_instruction(C8* c8) {
-    uint16_t in = (((uint16_t) c8->mem[c8->pc]) << 8) | c8->mem[c8->pc + 1];
+    c8->pc      = C8_ADDR(c8->pc);
+    uint16_t in = (((uint16_t) c8->mem[c8->pc]) << 8) | c8->mem[C8_ADDR(c8->pc + 1)];
     C8_EXPAND(in);
 
     if (C8_VERBOSE(c8)) {
@@ -397,12 +401,17 @@ C8_STATIC C8_INLINE int c8_i_cls(C8* c8) {
  * @param c8 the `C8` to execute the instruction from
  *
  * @return 2, the number of bytes to increase the program counter by,
- * or STACK_UNDERFLOW_EXCEPTION if the stack is empty.
+ * C8_STACK_UNDERFLOW_EXCEPTION if the stack is empty, or
+ * C8_STACK_OVERFLOW_EXCEPTION if the stack pointer is out of bounds.
  */
 C8_STATIC C8_INLINE int c8_i_ret(C8* c8) {
     if (c8->sp == 0) {
         C8_EXCEPTION(C8_STACK_UNDERFLOW_EXCEPTION, "Stack underflow at %03x", c8->pc);
         return C8_STACK_UNDERFLOW_EXCEPTION;
+    }
+    if (c8->sp > C8_STACK_SIZE) {
+        C8_EXCEPTION(C8_STACK_OVERFLOW_EXCEPTION, "Stack overflow at %03x", c8->pc);
+        return C8_STACK_OVERFLOW_EXCEPTION;
     }
     c8->sp--;
     c8->pc = c8->stack[c8->sp];
@@ -948,9 +957,9 @@ C8_STATIC C8_INLINE int c8_i_ld_i_nnn(C8* c8, uint16_t nnn) {
  */
 C8_STATIC C8_INLINE int c8_i_jp_v0_nnn(C8* c8, uint16_t nnn) {
     if (c8->flags & C8_FLAG_QUIRK_JUMPING) {
-        c8->pc = nnn + c8->V[(nnn >> 8) & 0xF];
+        c8->pc = C8_ADDR(nnn + c8->V[(nnn >> 8) & 0xF]);
     } else {
-        c8->pc = nnn + c8->V[0];
+        c8->pc = C8_ADDR(nnn + c8->V[0]);
     }
     return 0;
 }
@@ -1019,7 +1028,7 @@ C8_STATIC C8_INLINE int c8_i_drw_vx_vy_b(C8* c8, uint8_t x, uint8_t y, uint8_t b
             display_y %= display_height;
 
             int before = *c8_get_pixel(&c8->display, display_x, display_y);
-            int pix    = c8->mem[c8->I + i];
+            int pix    = c8->mem[C8_ADDR(c8->I + i)];
 
             if (pix & (0x80 >> j)) {
                 if (before) {
@@ -1207,7 +1216,7 @@ C8_STATIC C8_INLINE int c8_i_ld_st_vx(C8* c8, uint8_t x) {
  * @return 2, the number of bytes to increase the program counter by.
  */
 C8_STATIC C8_INLINE int c8_i_add_i_vx(C8* c8, uint8_t x) {
-    c8->I += c8->V[x];
+    c8->I = C8_ADDR(c8->I + c8->V[x]);
     return 2;
 }
 
@@ -1265,9 +1274,9 @@ C8_STATIC C8_INLINE int c8_i_ld_hf_vx(C8* c8, uint8_t x) {
  * @return 2, the number of bytes to increase the program counter by.
  */
 C8_STATIC C8_INLINE int c8_i_ld_b_vx(C8* c8, uint8_t x) {
-    c8->mem[c8->I]     = (c8->V[x] / 100) % 10; // hundreds
-    c8->mem[c8->I + 1] = (c8->V[x] / 10) % 10; // tens
-    c8->mem[c8->I + 2] = c8->V[x] % 10; // ones
+    c8->mem[C8_ADDR(c8->I)]     = (c8->V[x] / 100) % 10; // hundreds
+    c8->mem[C8_ADDR(c8->I + 1)] = (c8->V[x] / 10) % 10; // tens
+    c8->mem[C8_ADDR(c8->I + 2)] = c8->V[x] % 10; // ones
     return 2;
 }
 
@@ -1302,7 +1311,7 @@ C8_STATIC C8_INLINE int c8_i_pit_x(C8* c8, uint8_t x) {
  */
 C8_STATIC C8_INLINE int c8_i_ld_ip_vx(C8* c8, uint8_t x) {
     for (int i = 0; i < x + 1; i++) {
-        c8->mem[c8->I + i] = c8->V[i];
+        c8->mem[C8_ADDR(c8->I + i)] = c8->V[i];
     }
     C8_QUIRK_MEMORY(c8);
     return 2;
@@ -1321,7 +1330,7 @@ C8_STATIC C8_INLINE int c8_i_ld_ip_vx(C8* c8, uint8_t x) {
  */
 C8_STATIC C8_INLINE int c8_i_ld_vx_ip(C8* c8, uint8_t x) {
     for (int i = 0; i < x + 1; i++) {
-        c8->V[i] = c8->mem[c8->I + i];
+        c8->V[i] = c8->mem[C8_ADDR(c8->I + i)];
     }
     C8_QUIRK_MEMORY(c8);
     return 2;

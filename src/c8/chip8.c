@@ -342,7 +342,7 @@ int c8_simulate(C8* c8) {
                 return ret;
             }
 
-            c8->pc += ret;
+            c8->pc = (c8->pc + ret) & (C8_MEMSIZE - 1);
         }
     }
     return 0;
