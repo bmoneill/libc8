@@ -93,6 +93,7 @@ used to build and install the library.
 ### Flags
 
 - `-DTEST=ON` - Build the test suite.
+- `-DSANITIZE=ON` - Build with AddressSanitizer and UndefinedBehaviorSanitizer.
 - `-DTOOLS=OFF` - Do not build the example tools (`chip8`, `chip8as`, and `chip8dis`).
 - `-DSDL2=OFF` - Do not use SDL2 for graphics (required for NCURSES or custom graphics).
 - `-DNCURSES=ON` - Use ncurses for graphics instead of SDL2.
