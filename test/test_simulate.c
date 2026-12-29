@@ -164,9 +164,10 @@ void test_c8_simulate_WhereDebuggerContinues_WithBreakpointWhileWaitingForKey(vo
     TEST_ASSERT_EQUAL_INT(0xB, c8.V[0]);
 }
 
-// clock() returns wall time on Windows
-#ifndef _WIN32
 void test_c8_simulate_WhereWaitingForDraw_DoesNotBusyWait(void) {
+#ifdef _WIN32
+    TEST_IGNORE_MESSAGE("clock() returns wall time on Windows");
+#else
     // DRW V0, V0, 1; JP $200
     const uint8_t rom[] = { 0xD0, 0x01, 0x12, 0x00 };
     load(rom, sizeof(rom));
@@ -182,8 +183,8 @@ void test_c8_simulate_WhereWaitingForDraw_DoesNotBusyWait(void) {
 
     TEST_ASSERT_TRUE(elapsed > 29 * C8_FRAME_PERIOD);
     TEST_ASSERT_TRUE(cpu_time < elapsed / 4);
-}
 #endif
+}
 
 void test_c8_next_deadline_WhereDelayIsShort(void) {
     TEST_ASSERT_TRUE(c8_next_deadline(1.0, 0.5, 1.0) == 1.5);
