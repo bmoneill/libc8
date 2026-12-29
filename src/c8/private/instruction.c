@@ -337,7 +337,7 @@ C8_STATIC C8_INLINE int c8_i_scd_b(C8* c8, uint8_t b) {
     int height
         = (c8->display.mode == C8_DISPLAYMODE_LOW) ? C8_LOW_DISPLAY_HEIGHT : C8_HIGH_DISPLAY_HEIGHT;
 
-    memcpy(c8->display.p + (width * b), c8->display.p, width * height - (width * b));
+    memmove(c8->display.p + (width * b), c8->display.p, width * height - (width * b));
     memset(c8->display.p, 0, width * b);
     return 2;
 }

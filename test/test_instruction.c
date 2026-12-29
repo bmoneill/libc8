@@ -188,12 +188,19 @@ void test_c8_parse_instruction_WhereInstructionIsSCD_InSCHIPMode_InLowDisplayMod
     c8.mode         = C8_MODE_SCHIP;
     c8.display.mode = C8_DISPLAYMODE_LOW;
 
-    memset(c8.display.p, 1, C8_LOW_DISPLAY_WIDTH * C8_LOW_DISPLAY_HEIGHT);
+    /* Give every row a different value */
+    for (int i = 0; i < C8_LOW_DISPLAY_HEIGHT; i++) {
+        memset(c8.display.p + i * C8_LOW_DISPLAY_WIDTH, i + 1, C8_LOW_DISPLAY_WIDTH);
+    }
 
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(2, ret);
 
-    // TODO fix
+    for (int i = 0; i < C8_LOW_DISPLAY_HEIGHT; i++) {
+        TEST_ASSERT_EACH_EQUAL_UINT8(i < b ? 0 : i - b + 1,
+                                     c8.display.p + i * C8_LOW_DISPLAY_WIDTH,
+                                     C8_LOW_DISPLAY_WIDTH);
+    }
 }
 
 void test_c8_parse_instruction_WhereInstructionIsSCD_InSCHIPMode_InHighDisplayMode(void) {
