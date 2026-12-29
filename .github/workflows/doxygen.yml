@@ -17,4 +17,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: gh-pages
           config_file: Doxyfile
-          doxygen_version: 1.9.6
+          doxygen_version: 1.14.0
