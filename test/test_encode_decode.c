@@ -21,7 +21,7 @@ void test_encode_decode(void) {
         bytecode[0] = 0;
         bytecode[1] = 0;
         sprintf(asm, "%s\n", c8_decode_instruction(i, NULL));
-        c8_encode(asm, bytecode, 0);
+        c8_encode(asm, bytecode, sizeof(bytecode), 0);
         output = bytecode[0] << 8 | bytecode[1];
         TEST_ASSERT_EQUAL_UINT16(i, output);
     }
