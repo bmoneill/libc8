@@ -9,6 +9,7 @@ var symbol_8h =
     [ "C8_INSTRUCTION_COUNT", "symbol_8h.html#aeedd46673751a90d246ee61240271cb0", null ],
     [ "C8_LABEL_CEILING", "symbol_8h.html#a62470248ab411d816b5fb82a1ae88fd9", null ],
     [ "C8_LABEL_IDENTIFIER_SIZE", "symbol_8h.html#a2423eb79720a5e564e68f3dece47d695", null ],
+    [ "C8_MAX_PARAMS", "symbol_8h.html#a9cd414d60e84b8ebf5fb2a7b55d10dab", null ],
     [ "C8_S_ADD", "symbol_8h.html#a192cb04163370f92526fef9d8778eaa7", null ],
     [ "C8_S_AND", "symbol_8h.html#a3a80985044e79f7166446d6a08e6a743", null ],
     [ "C8_S_B", "symbol_8h.html#a78501db74b8eb4f623d78d36e3547b97", null ],
@@ -48,6 +49,7 @@ var symbol_8h =
     [ "C8_S_SUBN", "symbol_8h.html#af646227eb05f8f131e44d17446e5c891", null ],
     [ "C8_S_XOR", "symbol_8h.html#a1071b84ffd2cb22f03401371fa4453ac", null ],
     [ "C8_SYMBOL_CEILING", "symbol_8h.html#a9b1ae4c17c33e369ba6219394e3ec562", null ],
+    [ "C8_WORD_DELIMITERS", "symbol_8h.html#a3bcbf04295020e7d35ed9ea8c0a6e211", null ],
     [ "C8_InstructionIdentifier", "symbol_8h.html#a07a28f1ba52034ec968e5a1da7712b5b", [
       [ "C8_I_NULL", "symbol_8h.html#a07a28f1ba52034ec968e5a1da7712b5bac2f45b899616c7e5fb770004c44765b9", null ],
       [ "C8_I_CLS", "symbol_8h.html#a07a28f1ba52034ec968e5a1da7712b5bab0ef4b6a09fc8796ba5e720ea045f651", null ],

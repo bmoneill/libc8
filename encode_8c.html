@@ -117,9 +117,9 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ac3e1d3347742cd4908266fd0fb50c7c9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="encode_8c.html#ac3e1d3347742cd4908266fd0fb50c7c9">c8_encode</a> (const char *s, uint8_t *out, int args)</td></tr>
-<tr class="memdesc:ac3e1d3347742cd4908266fd0fb50c7c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse the given string.  <br /></td></tr>
-<tr class="separator:ac3e1d3347742cd4908266fd0fb50c7c9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab8d91709f63376c3daca7482c3b3a830"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="encode_8c.html#ab8d91709f63376c3daca7482c3b3a830">c8_encode</a> (const char *s, uint8_t *out, size_t outSize, int args)</td></tr>
+<tr class="memdesc:ab8d91709f63376c3daca7482c3b3a830"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse the given string.  <br /></td></tr>
+<tr class="separator:ab8d91709f63376c3daca7482c3b3a830"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeeff9f6ca963924285235b500a1e2054"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="encode_8c.html#aeeff9f6ca963924285235b500a1e2054">c8_remove_comment</a> (char *s)</td></tr>
 <tr class="memdesc:aeeff9f6ca963924285235b500a1e2054"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove comment from string if exists.  <br /></td></tr>
 <tr class="separator:aeeff9f6ca963924285235b500a1e2054"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -150,13 +150,20 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line">    free(scpy);                                                                                    \</div>
+<b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; <a class="code hl_variable" href="encode_8c.html#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a> &amp;&amp; i &lt; <a class="code hl_variable" href="encode_8c.html#af59c773541b0e4272a68600dd0dea514">c8_lineCount</a>; i++) {                                \</div>
+<div class="line">        free(<a class="code hl_variable" href="encode_8c.html#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a>[i]);                                                              \</div>
+<div class="line">    }                                                                                              \</div>
+<div class="line">    free(scpy);                                                                                    \</div>
 <div class="line">    free(symbols.s);                                                                               \</div>
 <div class="line">    free(labels.l);                                                                                \</div>
 <div class="line">    free(<a class="code hl_variable" href="encode_8c.html#a179391db175aa866ebcd9ddbc9c3d212">c8_lines</a>);                                                                                \</div>
-<div class="line">    free(<a class="code hl_variable" href="encode_8c.html#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a>);</div>
-<div class="ttc" id="aencode_8c_html_a179391db175aa866ebcd9ddbc9c3d212"><div class="ttname"><a href="encode_8c.html#a179391db175aa866ebcd9ddbc9c3d212">c8_lines</a></div><div class="ttdeci">char ** c8_lines</div><div class="ttdoc">Source code (will be manipulated when encoding)</div><div class="ttdef"><b>Definition:</b> encode.c:39</div></div>
-<div class="ttc" id="aencode_8c_html_aee4570db439df7f596832d56af34219b"><div class="ttname"><a href="encode_8c.html#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a></div><div class="ttdeci">char ** c8_linesUnformatted</div><div class="ttdoc">Source code (will not be manipulated when encoding)</div><div class="ttdef"><b>Definition:</b> encode.c:40</div></div>
+<div class="line">    free(<a class="code hl_variable" href="encode_8c.html#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a>);                                                                     \</div>
+<div class="line">    <a class="code hl_variable" href="encode_8c.html#a179391db175aa866ebcd9ddbc9c3d212">c8_lines</a>             = NULL;                                                                   \</div>
+<div class="line">    <a class="code hl_variable" href="encode_8c.html#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a>  = NULL;                                                                   \</div>
+<div class="line">    <a class="code hl_variable" href="encode_8c.html#af59c773541b0e4272a68600dd0dea514">c8_lineCount</a>         = 0;</div>
+<div class="ttc" id="aencode_8c_html_a179391db175aa866ebcd9ddbc9c3d212"><div class="ttname"><a href="encode_8c.html#a179391db175aa866ebcd9ddbc9c3d212">c8_lines</a></div><div class="ttdeci">char ** c8_lines</div><div class="ttdoc">Source code (will be manipulated when encoding)</div><div class="ttdef"><b>Definition:</b> encode.c:37</div></div>
+<div class="ttc" id="aencode_8c_html_aee4570db439df7f596832d56af34219b"><div class="ttname"><a href="encode_8c.html#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a></div><div class="ttdeci">char ** c8_linesUnformatted</div><div class="ttdoc">Source code (will not be manipulated when encoding)</div><div class="ttdef"><b>Definition:</b> encode.c:38</div></div>
+<div class="ttc" id="aencode_8c_html_af59c773541b0e4272a68600dd0dea514"><div class="ttname"><a href="encode_8c.html#af59c773541b0e4272a68600dd0dea514">c8_lineCount</a></div><div class="ttdeci">int c8_lineCount</div><div class="ttdoc">Source code line count.</div><div class="ttdef"><b>Definition:</b> encode.c:39</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -188,13 +195,13 @@ Variables</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (a &amp; <a class="code hl_define" href="encode_8h.html#aa46b963447ea2136e5e4f1ef3f44451f">C8_ARG_VERBOSE</a>) {                                                                      \</div>
 <div class="line">        printf(__VA_ARGS__);                                                                       \</div>
 <div class="line">    }</div>
-<div class="ttc" id="aencode_8h_html_aa46b963447ea2136e5e4f1ef3f44451f"><div class="ttname"><a href="encode_8h.html#aa46b963447ea2136e5e4f1ef3f44451f">C8_ARG_VERBOSE</a></div><div class="ttdeci">#define C8_ARG_VERBOSE</div><div class="ttdoc">Print verbose output.</div><div class="ttdef"><b>Definition:</b> encode.h:15</div></div>
+<div class="ttc" id="aencode_8h_html_aa46b963447ea2136e5e4f1ef3f44451f"><div class="ttname"><a href="encode_8h.html#aa46b963447ea2136e5e4f1ef3f44451f">C8_ARG_VERBOSE</a></div><div class="ttdeci">#define C8_ARG_VERBOSE</div><div class="ttdoc">Print verbose output.</div><div class="ttdef"><b>Definition:</b> encode.h:16</div></div>
 </div><!-- fragment -->
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
-<a id="ac3e1d3347742cd4908266fd0fb50c7c9" name="ac3e1d3347742cd4908266fd0fb50c7c9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac3e1d3347742cd4908266fd0fb50c7c9">&#9670;&#160;</a></span>c8_encode()</h2>
+<a id="ab8d91709f63376c3daca7482c3b3a830" name="ab8d91709f63376c3daca7482c3b3a830"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8d91709f63376c3daca7482c3b3a830">&#9670;&#160;</a></span>c8_encode()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -210,6 +217,12 @@ Variables</h2></td></tr>
           <td></td>
           <td class="paramtype">uint8_t *&#160;</td>
           <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>outSize</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -232,11 +245,12 @@ Variables</h2></td></tr>
   <table class="params">
     <tr><td class="paramname">s</td><td>string containing assembly code </td></tr>
     <tr><td class="paramname">out</td><td>pointer to write bytecode to </td></tr>
+    <tr><td class="paramname">outSize</td><td>size of out in bytes </td></tr>
     <tr><td class="paramname">args</td><td>command line arguments</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>length of resulting bytecode. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>length of resulting bytecode, or exception code if failure. </dd></dl>
 
 </div>
 </div>
@@ -257,6 +271,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Remove comment from string if exists. </p>
+<p>A comment starts at the first ';' that is not inside of a double-quoted string. Whitespace before the comment is also removed.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">s</td><td>string to remove comment from </td></tr>

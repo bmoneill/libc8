@@ -161,7 +161,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Parse decimal or hexadecimal integer from <code>s</code> </p>
-<p>Converts string <code>s</code> to an integer. Assumes decimal unless the first character is &lsquo;&rsquo;$'<code>or</code>'x'`.</p>
+<p>Converts string <code>s</code> to an integer. Assumes decimal unless the first character is &lsquo;&rsquo;$'<code>or</code>'x'<code>, or the string starts with</code>0x&lt;tt&gt;(hexadecimal) or 0b` (binary).</p>
+<p>The entire string must be a valid non-negative integer that fits in an <code>int</code>. Whitespace around it is ignored.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">s</td><td>The string to convert.</td></tr>

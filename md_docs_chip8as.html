@@ -113,8 +113,9 @@ Features</h2>
 </ul>
 <h2><a class="anchor" id="autotoc_md10"></a>
 Usage</h2>
-<div class="fragment"><div class="line">chip8as [-vV] [-o outputfile] src</div>
-</div><!-- fragment --><ul>
+<div class="fragment"><div class="line">chip8as [-vV] [-o outputfile] [src]</div>
+</div><!-- fragment --><p>If <code>src</code> is not specified, the source is read from standard input.</p>
+<ul>
 <li><code>-o</code> sets an output file (default is <code>a.c8</code>).</li>
 <li><code>-v</code> prints diagnostic messages and the resulting hex-encoded bytecode to standard output.</li>
 <li><code>-V</code> prints the version number.</li>
@@ -145,9 +146,9 @@ Instructions</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>SCD b</code>   </td><td class="markdownTableBodyNone"><code>00Cb</code>   </td><td class="markdownTableBodyNone">SCHIP instruction    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>CLS</code>   </td><td class="markdownTableBodyNone"><code>00E0</code>   </td><td class="markdownTableBodyNone">SCHIP instruction    </td></tr>
+<td class="markdownTableBodyNone"><code>CLS</code>   </td><td class="markdownTableBodyNone"><code>00E0</code>   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>RET</code>   </td><td class="markdownTableBodyNone"><code>00EE</code>   </td><td class="markdownTableBodyNone">SCHIP instruction    </td></tr>
+<td class="markdownTableBodyNone"><code>RET</code>   </td><td class="markdownTableBodyNone"><code>00EE</code>   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>SCR</code>   </td><td class="markdownTableBodyNone"><code>00FB</code>   </td><td class="markdownTableBodyNone">SCHIP instruction    </td></tr>
 <tr class="markdownTableRowEven">
@@ -165,7 +166,7 @@ Instructions</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>SE Vx, kk</code>   </td><td class="markdownTableBodyNone"><code>3xkk</code>   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>SNE Vx kk</code>   </td><td class="markdownTableBodyNone"><code>4xkk</code>   </td><td class="markdownTableBodyNone"></td></tr>
+<td class="markdownTableBodyNone"><code>SNE Vx, kk</code>   </td><td class="markdownTableBodyNone"><code>4xkk</code>   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>SE Vx, Vy</code>   </td><td class="markdownTableBodyNone"><code>5xy0</code>   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowOdd">
@@ -185,7 +186,7 @@ Instructions</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>SUB Vx, Vy</code>   </td><td class="markdownTableBodyNone"><code>8xy5</code>   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>SHR Vx {, Vy}</code>   </td><td class="markdownTableBodyNone"><code>8xy5</code>   </td><td class="markdownTableBodyNone"><code>Vy</code> is optional - it will be set to 0 in resulting bytecode if undefined    </td></tr>
+<td class="markdownTableBodyNone"><code>SHR Vx {, Vy}</code>   </td><td class="markdownTableBodyNone"><code>8xy6</code>   </td><td class="markdownTableBodyNone"><code>Vy</code> is optional - it will be set to 0 in resulting bytecode if undefined    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>SUBN Vx, Vy</code>   </td><td class="markdownTableBodyNone"><code>8xy7</code>   </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowOdd">
@@ -234,10 +235,16 @@ Notes</h2>
 <ul>
 <li>Hex integers, besides V register identifiers, must be formatted with <code>0x</code>, <code>x</code>, or <code>$</code> prefixes.</li>
 <li>Binary integers must be formatted with a <code>0b</code> prefix.</li>
+<li>Labels are defined at the start of a line, and may be followed by an instruction (<code>loop: JP loop</code>). They may be up to 63 characters long.</li>
+<li>Labels can not have the name of an instruction, register, or other reserved word (e.g. <code>ADD</code>, <code>V0</code>, or <code>DT</code>).</li>
+<li>Labels take precedence over integers. If the label <code>xA</code> is defined, <code>xA</code> refers to the label. Otherwise, it is the integer 10.</li>
+<li><code>.DB</code> and <code>.DW</code> may be followed by multiple values (<code>.DB 1, 2, 3</code>).</li>
+<li>Strings must be on one line and can not contain <code>"</code>.</li>
+<li>A line may contain up to 100 words.</li>
 <li>Data bytes and strings are <b>not</b> padded. If a <code>.DB</code> or <code>.DS</code> contains an odd number of bytes, following bytecode will be offset (the first byte of following instructions will be at odd-numbered addresses).</li>
 <li>Single-line comments start with <code>;</code></li>
 <li>Commas are optional for instruction parameters.</li>
-<li>This assembler is not case sensitive. </li>
+<li>This assembler is not case sensitive. The case of strings is kept. </li>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
