@@ -1,6 +1,7 @@
-200: JP label1
-label4:
-202: .DW 0x807C
+200: JP label4
+202: .DB 0x80
+label1:
+203: .DB 0x7C
 204: .DW 0x016D
 206: .DW 0x0022
 208: CALL $168
@@ -41,8 +42,9 @@ label2:
 24c: CALL $74F
 24e: .DW 0x0012
 250: SNE V5, 0x00
-label5:
-252: .DW 0xEE00
+252: .DB 0xEE
+label3:
+253: .DB 0x00
 254: .DW 0xE06D
 256: .DW 0x006C
 258: .DW 0x058B
@@ -70,11 +72,11 @@ label5:
 284: SNE V5, 0x00
 286: .DW 0xEE00
 288: .DW 0x0000
-label1:
+label4:
 28a: LD VA, 0x14
-28c: CALL label5
-label6:
-28e: CALL label4
+28c: CALL label3
+label5:
+28e: CALL label1
 290: SNE VC, 0x1F
-292: CALL label5
-294: JP label6
+292: CALL label3
+294: JP label5

@@ -12,7 +12,7 @@
 #include <time.h>
 
 #define BYTECODE_SIZE (C8_MEMSIZE - C8_PROG_START)
-#define BUF_SIZE      (BYTECODE_SIZE * C8_ENCODE_MAX_LINE_LENGTH)
+#define BUF_SIZE      (BYTECODE_SIZE * 100)
 
 char          buf[BUF_SIZE];
 uint8_t*      bytecode;
@@ -568,4 +568,22 @@ void test_c8_write_WhereProgramIsTooLarge(void) {
     }
 
     TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_write(bytecode, BYTECODE_SIZE, &symbols));
+}
+
+void test_c8_encode_WhereLineIsLong(void) {
+    char text[301];
+    memset(text, 'A', sizeof(text) - 1);
+    text[sizeof(text) - 1] = '\0';
+    snprintf(buf, BUF_SIZE, ".DS \"%s\"\n", text);
+
+    TEST_ASSERT_EQUAL_INT(300, c8_encode(buf, bytecode, BYTECODE_SIZE, 0));
+    TEST_ASSERT_EQUAL_MEMORY(text, bytecode, 300);
+}
+
+void test_c8_encode_WhereProgramHasManyLines(void) {
+    for (int i = 0; i < BYTECODE_SIZE / 2; i++) {
+        strcpy(&buf[i * 4], "CLS\n");
+    }
+
+    TEST_ASSERT_EQUAL_INT(BYTECODE_SIZE, c8_encode(buf, bytecode, BYTECODE_SIZE, 0));
 }

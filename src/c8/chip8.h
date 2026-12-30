@@ -24,7 +24,7 @@
 #define C8_STACK_SIZE 16
 
 /**
- * @brief CHIP-8 execution mode. SCHIP and XO-CHIP instructions will throw an error.
+ * @brief CHIP-8 execution mode. SCHIP instructions will throw an error.
  */
 #define C8_MODE_CHIP8 0
 
@@ -32,11 +32,6 @@
  * @brief SCHIP execution mode.
  */
 #define C8_MODE_SCHIP 1
-
-/**
- * @brief XO-CHIP execution mode.
- */
-#define C8_MODE_XOCHIP 2
 
 /**
  * @brief Enable debug mode.
@@ -97,13 +92,13 @@ typedef struct {
     int        tickSpeed; //!< Instructions to execute per second
     int        waitingForKey; //!< Waiting for keypress?
     int        waitingForDraw; //!< Waiting for draw? (For `r` quirk)
-    int        running; //!< Interpreter running state
+    int        running; //!< Interpreter running state (set to 0 to stop `c8_simulate`)
     C8_Display display; //!< Graphics display
     int        flags; //!< CLI flags
     int        breakpoints[C8_MEMSIZE]; //!< Debug breakpoint map
     int        colors[2]; //!< 24 bit hex colors, background=[0] foreground=[1]
     int        fonts[2]; //!< Font IDs (see font.c)
-    int        mode; //!< Interpreter mode (C8_MODE_CHIP8, C8_MODE_SCHIP, C8_MODE_XOCHIP)
+    int        mode; //!< Interpreter mode (C8_MODE_CHIP8, C8_MODE_SCHIP)
 } C8;
 
 #ifdef __cplusplus

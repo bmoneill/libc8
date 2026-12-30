@@ -24,8 +24,8 @@
 extern "C" {
 #endif
 
-void     c8_decode(FILE*, FILE*, int);
-char*    c8_decode_instruction(uint16_t, uint8_t*);
+int      c8_decode(FILE*, FILE*, int);
+char*    c8_decode_instruction(uint16_t, uint16_t*);
 uint16_t c8_jump(uint16_t);
 
 #ifdef __cplusplus

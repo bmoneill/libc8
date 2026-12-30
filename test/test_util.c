@@ -65,10 +65,16 @@ void test_c8_parse_int_WhereStringIsBinary(void) {
 }
 
 void test_c8_parse_int_WhereStringIsPartiallyInt(void) {
-    const char* invalid[] = { "12abc", "$12G", "x1Z", "0b12", "1 2", "$", "x", "0x", "0b", "0b2" };
+    const char* invalid[] = { "12abc", "$12G", "x1Z", "0b12",   "1 2",   "$",     "x",
+                              "0x",    "0b",   "0b2", "0x0x12", "$0x12", "x0X12", "0b0b1" };
     for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); i++) {
         TEST_ASSERT_EQUAL_INT_MESSAGE(-1, c8_parse_int(invalid[i]), invalid[i]);
     }
+}
+
+void test_c8_parse_int_WhereHexStartsWithZero(void) {
+    TEST_ASSERT_EQUAL_INT(0x12, c8_parse_int("0x012"));
+    TEST_ASSERT_EQUAL_INT(0xB1, c8_parse_int("$0B1"));
 }
 
 void test_c8_parse_int_WhereIntHasSign(void) {

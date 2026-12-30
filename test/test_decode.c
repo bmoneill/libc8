@@ -1,5 +1,6 @@
 #include "c8/common.h"
 #include "c8/decode.h"
+#include "c8/private/exception.h"
 #include "util.c"
 
 #include "unity.h"
@@ -24,7 +25,7 @@
 #define SHOULD_PARSE(expected, ins)                                                                \
     TEST_ASSERT_EQUAL_STRING(expected, c8_decode_instruction(ins, label_map));
 
-uint8_t     label_map[C8_MEMSIZE];
+uint16_t    label_map[C8_MEMSIZE];
 char        buf[64];
 
 int         x     = 0;
@@ -34,11 +35,14 @@ int         b     = 0;
 int         nnn   = 0;
 const int   label = 1;
 
-extern void c8_find_labels(FILE*, uint8_t*);
+uint8_t     big_rom[C8_MEMSIZE - C8_PROG_START + 1];
+char        text[0x20000];
+
+extern void c8_find_labels(const uint8_t*, int, uint16_t*);
 
 void        setUp(void) {
     srand(time(NULL));
-    memset(label_map, 0, 4096);
+    memset(label_map, 0, sizeof(label_map));
     x   = rand() % 0xF;
     y   = rand() % 0xF;
     kk  = rand() % 0xFF;
@@ -48,19 +52,45 @@ void        setUp(void) {
 
 void tearDown(void) {}
 
+// Assert that both streams have the same contents and end together
+static void assert_streams_equal(FILE* expected, FILE* actual) {
+    int c;
+    do {
+        c = fgetc(expected);
+        TEST_ASSERT_EQUAL_INT(c, fgetc(actual));
+    } while (c != EOF);
+}
+
+// Decode the given bytes and store the output in `text`
+static int decode_bytes(const uint8_t* rom, int size, int args) {
+    FILE* f = fopen("rom.ch8", "wb");
+    fwrite(rom, 1, size, f);
+    fclose(f);
+
+    FILE* input  = fopen("rom.ch8", "rb");
+    FILE* output = fopen("output.txt", "w");
+    int   ret    = c8_decode(input, output, args);
+    fclose(input);
+    fclose(output);
+
+    f                                         = fopen("output.txt", "r");
+    text[fread(text, 1, sizeof(text) - 1, f)] = '\0';
+    fclose(f);
+    return ret;
+}
+
 void test_c8_decode_WithDefineLabels_WithPrintAddresses(void) {
     FILE* input  = fopen(get_path("1dcell.ch8"), "rb");
     FILE* output = fopen("output.txt", "w");
-    c8_decode(input, output, C8_DECODE_DEFINE_LABELS | C8_DECODE_PRINT_ADDRESSES);
+    TEST_ASSERT_EQUAL_INT(
+        0,
+        c8_decode(input, output, C8_DECODE_DEFINE_LABELS | C8_DECODE_PRINT_ADDRESSES));
     fclose(input);
     fclose(output);
 
     FILE* expected = fopen(get_path("1dcell_dis_al.txt"), "r");
     FILE* actual   = fopen("output.txt", "r");
-    int   c;
-    while ((c = fgetc(expected)) != EOF) {
-        TEST_ASSERT_EQUAL_INT(c, fgetc(actual));
-    }
+    assert_streams_equal(expected, actual);
     fclose(expected);
     fclose(actual);
 }
@@ -68,16 +98,13 @@ void test_c8_decode_WithDefineLabels_WithPrintAddresses(void) {
 void test_c8_decode_WithDefineLabels_WithoutPrintAddresses(void) {
     FILE* input  = fopen(get_path("1dcell.ch8"), "rb");
     FILE* output = fopen("output.txt", "w");
-    c8_decode(input, output, C8_DECODE_DEFINE_LABELS);
+    TEST_ASSERT_EQUAL_INT(0, c8_decode(input, output, C8_DECODE_DEFINE_LABELS));
     fclose(input);
     fclose(output);
 
     FILE* expected = fopen(get_path("1dcell_dis_l.txt"), "r");
     FILE* actual   = fopen("output.txt", "r");
-    int   c;
-    while ((c = fgetc(expected)) != EOF) {
-        TEST_ASSERT_EQUAL_INT(c, fgetc(actual));
-    }
+    assert_streams_equal(expected, actual);
     fclose(expected);
     fclose(actual);
 }
@@ -85,16 +112,13 @@ void test_c8_decode_WithDefineLabels_WithoutPrintAddresses(void) {
 void test_c8_decode_WithoutDefineLabels_WithPrintAddresses(void) {
     FILE* input  = fopen(get_path("1dcell.ch8"), "rb");
     FILE* output = fopen("output.txt", "w");
-    c8_decode(input, output, C8_DECODE_PRINT_ADDRESSES);
+    TEST_ASSERT_EQUAL_INT(0, c8_decode(input, output, C8_DECODE_PRINT_ADDRESSES));
     fclose(input);
     fclose(output);
 
     FILE* expected = fopen(get_path("1dcell_dis_a.txt"), "r");
     FILE* actual   = fopen("output.txt", "r");
-    int   c;
-    while ((c = fgetc(expected)) != EOF) {
-        TEST_ASSERT_EQUAL_INT(c, fgetc(actual));
-    }
+    assert_streams_equal(expected, actual);
     fclose(expected);
     fclose(actual);
 }
@@ -102,18 +126,136 @@ void test_c8_decode_WithoutDefineLabels_WithPrintAddresses(void) {
 void test_c8_decode_WithoutDefineLabels_WithoutPrintAddresses(void) {
     FILE* input  = fopen(get_path("1dcell.ch8"), "rb");
     FILE* output = fopen("output.txt", "w");
-    c8_decode(input, output, 0);
+    TEST_ASSERT_EQUAL_INT(0, c8_decode(input, output, 0));
     fclose(input);
     fclose(output);
 
     FILE* expected = fopen(get_path("1dcell_dis.txt"), "r");
     FILE* actual   = fopen("output.txt", "r");
-    int   c;
-    while ((c = fgetc(expected)) != EOF) {
-        TEST_ASSERT_EQUAL_INT(c, fgetc(actual));
-    }
+    assert_streams_equal(expected, actual);
     fclose(expected);
     fclose(actual);
+}
+
+void test_c8_decode_WhereInputIsEmpty(void) {
+    TEST_ASSERT_EQUAL_INT(0, decode_bytes(big_rom, 0, C8_DECODE_DEFINE_LABELS));
+    TEST_ASSERT_EQUAL_STRING("", text);
+}
+
+void test_c8_decode_WhereInputSizeIsOdd(void) {
+    const uint8_t rom[] = { 0x00, 0xE0, 0x12 };
+
+    TEST_ASSERT_EQUAL_INT(0, decode_bytes(rom, sizeof(rom), 0));
+    TEST_ASSERT_EQUAL_STRING("CLS\n.DB 0x12\n", text);
+
+    TEST_ASSERT_EQUAL_INT(0, decode_bytes(rom, sizeof(rom), C8_DECODE_PRINT_ADDRESSES));
+    TEST_ASSERT_EQUAL_STRING("200: CLS\n202: .DB 0x12\n", text);
+}
+
+void test_c8_decode_WhereTargetIsOdd(void) {
+    const uint8_t rom[] = { 0x12, 0x03, 0x00, 0xE0, 0x12, 0x02 };
+
+    TEST_ASSERT_EQUAL_INT(
+        0,
+        decode_bytes(rom, sizeof(rom), C8_DECODE_DEFINE_LABELS | C8_DECODE_PRINT_ADDRESSES));
+    TEST_ASSERT_EQUAL_STRING("200: JP label2\n"
+                             "label1:\n"
+                             "202: .DB 0x00\n"
+                             "label2:\n"
+                             "203: .DB 0xE0\n"
+                             "204: JP label1\n",
+                             text);
+}
+
+void test_c8_decode_WhereTargetIsProgramStart(void) {
+    const uint8_t rom[] = { 0x00, 0xE0, 0x12, 0x00 };
+
+    TEST_ASSERT_EQUAL_INT(0, decode_bytes(rom, sizeof(rom), C8_DECODE_DEFINE_LABELS));
+    TEST_ASSERT_EQUAL_STRING("label1:\nCLS\nJP label1\n", text);
+}
+
+void test_c8_decode_WhereTargetIsOutsideRom(void) {
+    // Before the start, at the end, past the end
+    const uint8_t rom[] = { 0x11, 0xFF, 0x22, 0x06, 0xAF, 0xFF };
+
+    TEST_ASSERT_EQUAL_INT(0, decode_bytes(rom, sizeof(rom), C8_DECODE_DEFINE_LABELS));
+    TEST_ASSERT_EQUAL_STRING("JP $1FF\nCALL $206\nLD I, $FFF\n", text);
+}
+
+void test_c8_decode_WhereInputDoesNotStartAtBeginningOfFile(void) {
+    const uint8_t rom[] = { 0xFF, 0xFF, 0xFF, 0x00, 0xE0, 0x12, 0x00 };
+
+    FILE*         f     = fopen("rom.ch8", "wb");
+    fwrite(rom, 1, sizeof(rom), f);
+    fclose(f);
+
+    FILE* input  = fopen("rom.ch8", "rb");
+    FILE* output = fopen("output.txt", "w");
+    fseek(input, 3, SEEK_SET);
+    TEST_ASSERT_EQUAL_INT(0, c8_decode(input, output, C8_DECODE_DEFINE_LABELS));
+    fclose(input);
+    fclose(output);
+
+    f                                         = fopen("output.txt", "r");
+    text[fread(text, 1, sizeof(text) - 1, f)] = '\0';
+    fclose(f);
+    TEST_ASSERT_EQUAL_STRING("label1:\nCLS\nJP label1\n", text);
+}
+
+void test_c8_decode_WhereInputIsMaximumSize(void) {
+    int size = C8_MEMSIZE - C8_PROG_START;
+
+    // Every instruction jumps to the last byte
+    for (int i = 0; i < size; i += 2) {
+        big_rom[i]     = 0x1F;
+        big_rom[i + 1] = 0xFF;
+    }
+
+    TEST_ASSERT_EQUAL_INT(0, decode_bytes(big_rom, size, C8_DECODE_DEFINE_LABELS));
+
+    const char* end = "JP label1\n.DB 0x1F\nlabel1:\n.DB 0xFF\n";
+    TEST_ASSERT_EQUAL_STRING(end, text + strlen(text) - strlen(end));
+}
+
+void test_c8_decode_WhereInputIsTooBig(void) {
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_PARAMETER_EXCEPTION,
+                          decode_bytes(big_rom, sizeof(big_rom), C8_DECODE_DEFINE_LABELS));
+    TEST_ASSERT_EQUAL_STRING("", text);
+
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_PARAMETER_EXCEPTION,
+                          decode_bytes(big_rom, sizeof(big_rom), 0));
+    TEST_ASSERT_EQUAL_STRING("", text);
+}
+
+void test_c8_decode_WhereOutputIsNotWritable(void) {
+    FILE* input  = fopen(get_path("1dcell.ch8"), "rb");
+    FILE* output = fopen(get_path("1dcell_dis.txt"), "r");
+    TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, c8_decode(input, output, 0));
+    fclose(input);
+    fclose(output);
+}
+
+void test_c8_find_labels_WhereMoreThan255Labels(void) {
+    // Jumps in reverse order, each target is used twice
+    const int count = 300;
+    for (int i = 0; i < 2 * count; i++) {
+        int to             = C8_PROG_START + 2 * (count - 1 - i % count);
+        big_rom[2 * i]     = 0x10 | (to >> 8);
+        big_rom[2 * i + 1] = to & 0xFF;
+    }
+
+    c8_find_labels(big_rom, 4 * count, label_map);
+
+    for (int i = 0; i < C8_MEMSIZE; i++) {
+        int idx      = i - C8_PROG_START;
+        int expected = idx >= 0 && idx < 2 * count && idx % 2 == 0 ? idx / 2 + 1 : 0;
+        TEST_ASSERT_EQUAL_INT(expected, label_map[i]);
+    }
+
+    // The labels are also written with their full number
+    TEST_ASSERT_EQUAL_INT(0, decode_bytes(big_rom, 4 * count, C8_DECODE_DEFINE_LABELS));
+    TEST_ASSERT_NOT_NULL(strstr(text, "label1:\nJP label300\nlabel2:\nJP label299\n"));
+    TEST_ASSERT_NOT_NULL(strstr(text, "label300:\nJP label1\nJP label300\n"));
 }
 
 void test_c8_decode_instruction_WhereInstructionIsCLS(void) { SHOULD_PARSE("CLS", 0x00E0); }

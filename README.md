@@ -155,19 +155,30 @@ handling.
 > **all keyboard input** throughout your X11 session will have an
 > **unusably high repeat rate for normal keyboard use**.
 
-If you would like to use a different graphics library, run `cmake` with `-DSDL2=OFF`
-and modify `Graphics_Required` in [CMakeLists.txt](CMakeLists.txt). If
-`c8_simulate()` is ever called in your code, you must implement these functions
-with your preferred graphics library:
+If you would like to use a different graphics library, run `cmake` with
+`-DSDL2=OFF -DTOOLS=OFF` and link your program with the static library (in
+`build/src`). The shared library may use its own placeholder functions instead of
+yours. You must implement all of these functions with your
+preferred graphics library, or your program may not link. They are declared in
+[c8/graphics.h](https://bmoneill.github.io/libc8/graphics_8h.html):
 
-- [`void c8_deinit_graphics(void)`](https://bmoneill.github.io/libc8/graphics_8h.html#a2e8bbd8d2fd84b5deada3dd3bdc03ab5)
-- [`int c8_init_graphics(void)`](https://bmoneill.github.io/libc8/graphics_8h.html#a10c02b36be48214fec64cc6a9d4f20e4)
-- [`void c8_render(c8_display_t *, int *)`](https://bmoneill.github.io/libc8/graphics_8h.html#a57897d69496a19a080b3af70ce26c010)
-- [`void c8_sound_play(void)`](https://bmoneill.github.io/libc8/graphics_8c.html#aeabec1bbe4ff6953cbd3ad4eb0ef069e)
-- [`void c8_sound_stop(void)`](https://bmoneill.github.io/libc8/graphics_8c.html#ab4a5d4072d61da0f397cf9e8cac3d7c0)
-- [`int c8_tick(int *, int)`](https://bmoneill.github.io/libc8/graphics_8h.html#a020c1df5341d906fb19266b94235f884)
+- `int c8_init_graphics(void)` - Initialize graphics. `c8_simulate()` does not
+  call this, so call it yourself first.
+- `int c8_deinit_graphics(void)` - Deinitialize graphics. This is called by
+  `c8_deinit()`.
+- `int c8_render(C8_Display *, int *)` - Draw the display using the given
+  background and foreground colors (24-bit RGB).
+- `int c8_tick(int *)` - Set the state (1 if pressed, 0 if not) of each of the 18
+  keys. The first 16 are the CHIP-8 keys, and the last two enable and disable debug
+  mode.
+- `int c8_sound_play(void)` - Play sound until `c8_sound_stop()` is called.
+- `int c8_sound_stop(void)` - Stop the sound.
 
-**Note**: the `all` and `tools` targets require `SDL2` to be `ON`.
+`c8_tick()` must return `-2` to quit, `-1` if no CHIP-8 key was released, or the
+value of the key that was released (`0` to `15`). All of the other functions must
+return `0` on success and a negative value on failure.
+
+**Note**: the example tools can not be built without SDL2 or ncurses.
 
 ## Testing
 
