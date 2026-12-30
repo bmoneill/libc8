@@ -194,6 +194,13 @@ void test_c8_is_register_WhereStringIsNotRegister(void) {
     TEST_ASSERT_EQUAL_INT(-1, c8_is_register(s));
 }
 
+void test_c8_is_register_WhereStringOnlyStartsWithRegister(void) {
+    TEST_ASSERT_EQUAL_INT(-1, c8_is_register("V"));
+    TEST_ASSERT_EQUAL_INT(-1, c8_is_register("V10"));
+    TEST_ASSERT_EQUAL_INT(-1, c8_is_register("VZ"));
+    TEST_ASSERT_EQUAL_INT(-1, c8_is_register("VEL"));
+}
+
 void test_c8_is_register_WhereStringIsEmpty(void) {
     TEST_ASSERT_EQUAL_INT(-1, c8_is_register(empty));
 }
@@ -251,6 +258,35 @@ void test_c8_next_symbol_WhereSymbolListIsFull(void) {
     TEST_ASSERT_EQUAL_INT(C8_SYMBOL_CEILING + 1, symbols.len);
     TEST_ASSERT_EQUAL_INT(C8_SYMBOL_CEILING * 2, symbols.ceil);
     TEST_ASSERT_EQUAL_PTR(&symbols.s[C8_SYMBOL_CEILING], symbol);
+    for (int i = C8_SYMBOL_CEILING; i < symbols.ceil; i++) {
+        TEST_ASSERT_EQUAL_INT(C8_SYM_NULL, symbols.s[i].type);
+    }
+}
+
+void test_c8_build_instruction_WhereInstructionIsValid(void) {
+    c8_next_symbol(&symbols)->type = C8_SYM_INSTRUCTION;
+    symbols.s[0].value             = C8_I_DRW;
+    for (int i = 1; i <= 3; i++) {
+        C8_Symbol* sym = c8_next_symbol(&symbols);
+        sym->type      = i == 3 ? C8_SYM_INT4 : C8_SYM_V;
+        sym->value     = i;
+    }
+
+    TEST_ASSERT_EQUAL_INT(0xD123, c8_build_instruction(&ins, &symbols, 0));
+    TEST_ASSERT_EQUAL_INT(3, ins.pcount);
+}
+
+void test_c8_build_instruction_WhereInstructionHasTooManyArguments(void) {
+    c8_next_symbol(&symbols)->type = C8_SYM_INSTRUCTION;
+    symbols.s[0].value             = C8_I_DRW;
+    symbols.s[0].ln                = 1;
+    for (int i = 0; i < 5; i++) {
+        C8_Symbol* sym = c8_next_symbol(&symbols);
+        sym->type      = i < 2 ? C8_SYM_V : C8_SYM_INT4;
+        sym->ln        = 1;
+    }
+
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_build_instruction(&ins, &symbols, 0));
 }
 
 void test_c8_populate_labels_WhereLinesIsEmpty(void) {
@@ -288,6 +324,58 @@ void test_c8_populate_labels_WhereLinesHasMultipleLabelDefinitions(void) {
     TEST_ASSERT_EQUAL_INT(2, labels.len);
     TEST_ASSERT_EQUAL_STRING("LABEL", labels.l[0].identifier);
     TEST_ASSERT_EQUAL_STRING("OTHERLABEL", labels.l[1].identifier);
+}
+
+void test_c8_populate_labels_WhereLabelIsFollowedByInstruction(void) {
+    sprintf(c8_lines[0], "%s", "  first: second:\tCLS");
+    sprintf(c8_lines[1], "%s", "JP third:");
+    c8_lineCount = 2;
+
+    int r        = c8_populate_labels(&labels);
+
+    TEST_ASSERT_EQUAL_INT(1, r);
+    TEST_ASSERT_EQUAL_INT(2, labels.len);
+    TEST_ASSERT_EQUAL_STRING("FIRST", labels.l[0].identifier);
+    TEST_ASSERT_EQUAL_STRING("SECOND", labels.l[1].identifier);
+}
+
+void test_c8_populate_labels_WhereLabelIsDuplicate(void) {
+    sprintf(c8_lines[0], "%s", "loop:");
+    sprintf(c8_lines[1], "%s", "LOOP:");
+    c8_lineCount = 2;
+
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_populate_labels(&labels));
+}
+
+void test_c8_populate_labels_WhereLabelIsReserved(void) {
+    const char* reserved[] = { "add:", "v1:", "VF:", "dt:", ".DB:" };
+    c8_lineCount           = 1;
+
+    for (size_t i = 0; i < sizeof(reserved) / sizeof(reserved[0]); i++) {
+        sprintf(c8_lines[0], "%s", reserved[i]);
+        TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_populate_labels(&labels));
+    }
+}
+
+void test_c8_populate_labels_WhereLabelIsLong(void) {
+    char  line[C8_LABEL_IDENTIFIER_SIZE + 2];
+    char* oldLine = c8_lines[0];
+    c8_lineCount  = 1;
+    c8_lines[0]   = line;
+
+    // Longest allowed label
+    memset(line, 'A', sizeof(line));
+    strcpy(line + C8_LABEL_IDENTIFIER_SIZE - 1, ":");
+    TEST_ASSERT_EQUAL_INT(1, c8_populate_labels(&labels));
+    TEST_ASSERT_EQUAL_INT(1, labels.len);
+    TEST_ASSERT_EQUAL_INT(C8_LABEL_IDENTIFIER_SIZE - 1, strlen(labels.l[0].identifier));
+
+    // One character too long
+    memset(line, 'B', sizeof(line));
+    strcpy(line + C8_LABEL_IDENTIFIER_SIZE, ":");
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_populate_labels(&labels));
+
+    c8_lines[0] = oldLine;
 }
 
 void test_c8_resolve_labels_WhereLabelListHasOneLabel_WhereSymbolListHasLabelDefinition(void) {
@@ -403,6 +491,8 @@ void test_c8_substitute_labels_WhereLabelListIsMissingLabels(void) {
     symbols.s[5].type  = C8_SYM_INSTRUCTION;
     symbols.s[6].type  = C8_SYM_LABEL;
     symbols.s[6].value = 0;
+
+    symbols.s[1].ln    = 1;
 
     labels.len         = 1;
     labels.l[0].byte   = 0x202;

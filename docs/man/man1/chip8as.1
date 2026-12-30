@@ -1,7 +1,7 @@
 .TH CHIP8AS 1 "January 2026" "libc8" "User Commands"
 .SH SYNOPSIS
 .B chip8as
-[-vV] [-o outputfile] file
+[-vV] [-o outputfile] [file]
 .SH DESCRIPTION
 This is an assembler for the CHIP-8 and SCHIP. It must be called with a
 specified output file (default is \fBa.c8\fP)\. If an input file is not
@@ -24,9 +24,11 @@ Hex integers must be formatted with \fB0x\fP, \fBx\fP, or \fB$\fP prefixes\.
 .TP
 Binary integers must be formatted with a \fB0b\fP prefix\.
 .TP
-Data bytes may be defined using the \fB.DB\fP symbol\.
+Labels may be up to 63 characters long, and can not have the name of an instruction, register, or other reserved word\. They take precedence over integers\.
 .TP
-16-bit data words may be defined using the \fB.DW\fP symbol\.
+Data bytes may be defined using the \fB.DB\fP symbol\. It may be followed by multiple values\.
+.TP
+16-bit data words may be defined using the \fB.DW\fP symbol\. It may be followed by multiple values\.
 .TP
 Strings may be defined using the \fB.DS\fP symbol\.
 .TP

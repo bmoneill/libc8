@@ -9,6 +9,7 @@
 
 #include "error.h"
 
+#include <stddef.h>
 #include <stdint.h>
 
 /**
@@ -50,7 +51,7 @@ extern char** c8_linesUnformatted;
  */
 extern int c8_lineCount;
 
-int        c8_encode(const char*, uint8_t*, int);
+int        c8_encode(const char*, uint8_t*, size_t, int);
 char*      c8_remove_comment(char*);
 
 #ifdef __cplusplus

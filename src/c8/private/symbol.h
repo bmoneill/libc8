@@ -21,14 +21,24 @@
 #define C8_LABEL_CEILING 64
 
 /**
- * @brief Maximum size of label identifier
+ * @brief Maximum size of label identifier (including the terminating `NULL` character)
  */
-#define C8_LABEL_IDENTIFIER_SIZE 20
+#define C8_LABEL_IDENTIFIER_SIZE 64
 
 /**
  * @brief Initial symbol list ceiling
  */
 #define C8_SYMBOL_CEILING 64
+
+/**
+ * @brief Characters that separate words in a line
+ */
+#define C8_WORD_DELIMITERS " \t\r\v\f,"
+
+/**
+ * @brief Maximum number of instruction parameters
+ */
+#define C8_MAX_PARAMS 3
 
 /* --- Instruction strings --- */
 #define C8_S_CLS   "CLS"
@@ -155,8 +165,8 @@ typedef struct {
     C8_InstructionIdentifier cmd; //!< Instruction command
     uint16_t                 base; //!< Base hex value of command (without parameters)
     int                      pcount; //!< Parameter count
-    C8_SymbolIdentifier      ptype[3]; //!< Parameter types
-    uint16_t                 pmask[3]; //!< Parameter masks (where to OR parameters to)
+    C8_SymbolIdentifier      ptype[C8_MAX_PARAMS]; //!< Parameter types
+    uint16_t                 pmask[C8_MAX_PARAMS]; //!< Parameter masks (where to OR parameters to)
 } C8_InstructionFormat;
 
 /**
@@ -170,8 +180,8 @@ typedef struct {
     int                      line; //!< Line number
     C8_InstructionIdentifier cmd; //!< Instruction command
     int                      pcount; //!< Parameter count
-    C8_SymbolIdentifier      ptype[3]; //!< Parameter types
-    int                      p[3]; //!< Parameter values
+    C8_SymbolIdentifier      ptype[C8_MAX_PARAMS]; //!< Parameter types
+    int                      p[C8_MAX_PARAMS]; //!< Parameter values
     C8_InstructionFormat*    format; //!< Corresponding instruction format
 } C8_Instruction;
 
