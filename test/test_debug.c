@@ -244,7 +244,7 @@ void test_c8_load_state(void) {
     result = c8_load_state(&c8, get_path("flags.bin"));
     TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, result);
 
-    result = c8_load_state(&c8, get_path("foo"));
+    result = c8_load_state(&c8, "non_existent.bin");
     TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, result);
 }
 
@@ -484,7 +484,7 @@ void test_c8_save_flags_WhereOutputFileIsInvalid(void) {
     int result = c8_save_flags(&c8, "");
     TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, result);
 
-    result = c8_save_flags(&c8, NULL);
+    result = c8_save_flags(&c8, "non_existent/flags.bin");
     TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, result);
 }
 
@@ -546,7 +546,7 @@ void test_c8_save_state_WhereOutputFileIsInvalid(void) {
     int result = c8_save_state(&c8, "");
     TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, result);
 
-    result = c8_save_state(&c8, NULL);
+    result = c8_save_state(&c8, "non_existent/state.bin");
     TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, result);
 }
 

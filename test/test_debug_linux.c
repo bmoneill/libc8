@@ -366,13 +366,14 @@ void test_c8_run_command_WhereCommandIsSave(void) {
 void test_c8_run_command_WhereCommandIsSave_WhereFileIsInvalid(void) {
     cmd.id          = C8_CMD_SAVE;
     cmd.arg.type    = C8_ARG_FILE;
-    cmd.arg.value.s = "/foo.bin";
+    cmd.arg.value.s = "non_existent/foo.bin";
 
     REDIRECT_STDOUT;
     int result = c8_run_command(&c8, &cmd);
     RESTORE_STDOUT;
     TEST_ASSERT_EQUAL_INT(0, result);
-    TEST_ASSERT_EQUAL_STRING("Invalid file\nFailed to save state to /foo.bin\n", stdio_buffer);
+    TEST_ASSERT_EQUAL_STRING("Invalid file\nFailed to save state to non_existent/foo.bin\n",
+                             stdio_buffer);
 }
 
 void test_c8_run_command_WhereCommandIsLoadFlags(void) {
@@ -410,13 +411,14 @@ void test_c8_run_command_WhereCommandIsSaveFlags(void) {
 void test_c8_run_command_WhereCommandIsSaveFlags_WhereFileIsInvalid(void) {
     cmd.id          = C8_CMD_SAVEFLAGS;
     cmd.arg.type    = C8_ARG_FILE;
-    cmd.arg.value.s = "/foo.bin";
+    cmd.arg.value.s = "non_existent/foo.bin";
 
     REDIRECT_STDOUT;
     int result = c8_run_command(&c8, &cmd);
     RESTORE_STDOUT;
     TEST_ASSERT_EQUAL_INT(0, result);
-    TEST_ASSERT_EQUAL_STRING("Invalid file\nFailed to save flags to /foo.bin\n", stdio_buffer);
+    TEST_ASSERT_EQUAL_STRING("Invalid file\nFailed to save flags to non_existent/foo.bin\n",
+                             stdio_buffer);
 }
 
 void test_c8_set_value_WhereValueIsST_WhereSoundChanges(void) {

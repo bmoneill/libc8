@@ -40,6 +40,7 @@ void test_c8_init_WithInvalidPath(void) {
 void test_c8_init_WithNullPath(void) {
     C8* c8_allocd = c8_init(NULL, 0);
     TEST_ASSERT_NOT_NULL(c8_allocd);
+    c8_deinit(c8_allocd);
 }
 
 void test_c8_init_DoesNotChangeInterruptHandler(void) {
@@ -203,7 +204,7 @@ void test_c8_load_rom_WhereFileIsTooBig(void) {
 }
 
 void test_c8_load_rom_WhereFileDoesNotExist(void) {
-    char* path   = get_path("non_existent.txt");
+    char* path   = "non_existent.txt";
     int   result = c8_load_rom(&c8, path);
     TEST_ASSERT_EQUAL_INT(C8_IO_EXCEPTION, result);
 }

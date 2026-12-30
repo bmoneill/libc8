@@ -9,7 +9,7 @@
     <a href="https://github.com/bmoneill/libc8/actions/workflows/ci-windows.yml"><img src="https://github.com/bmoneill/libc8/actions/workflows/ci-windows.yml/badge.svg?branch=main" alt="Windows CI status" /></a>
     <a href="https://bmoneill.github.io/libc8"><img src="https://github.com/bmoneill/libc8/actions/workflows/doxygen.yml/badge.svg?branch=main" alt="Doxygen Status"></a>
     <a href="https://github.com/bmoneill/libc8/actions/workflows/clang-format.yml"><img src="https://github.com/bmoneill/libc8/actions/workflows/clang-format.yml/badge.svg?branch=main" alt="Clang-format status"></a>
-    <a href="https://github.com/bmoneill/libc8/actions/workflows/cmake-single-platform.yml"><img src="https://oneill.sh/coverage/libc8" alt="Coverage"></a>
+    <a href="https://github.com/bmoneill/libc8/actions/workflows/ci-linux.yml"><img src="https://oneill.sh/coverage/libc8" alt="Coverage"></a>
 </div>
 
 ## Table of contents
@@ -100,6 +100,7 @@ build and install the library.
 ### Flags
 
 - `-DTEST=ON` - Build the test suite.
+- `-DSANITIZE=ON` - Build with AddressSanitizer and UndefinedBehaviorSanitizer.
 - `-DTOOLS=OFF` - Do not build the example tools (`chip8`, `chip8as`, and `chip8dis`).
 - `-DSDL2=OFF` - Do not use SDL2 for graphics (required for NCURSES or custom graphics).
   The tools need a graphics library, so this must be used with either

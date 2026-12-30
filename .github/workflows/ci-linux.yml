@@ -4,7 +4,9 @@ on:
   push:
     branches: ["main", "testing"]
   pull_request:
-    branches: ["main", "testing"]
+
+permissions:
+  contents: read
 
 env:
   BUILD_TYPE: Debug
@@ -19,7 +21,7 @@ jobs:
           submodules: true
 
       - name: Configure CMake
-        run: cmake -B ${{github.workspace}}/build -DTEST=ON -DTOOLS=OFF -DSDL2=OFF
+        run: cmake -B ${{github.workspace}}/build -DTEST=ON -DTOOLS=OFF -DSDL2=OFF -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
 
       - name: Build
         run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
@@ -60,7 +62,7 @@ jobs:
 
       - name: Update coverage badge
         if: github.ref == 'refs/heads/main'
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: oneill.sh
           username: www
@@ -69,3 +71,47 @@ jobs:
           port: 22
           script: |
             sudo update-coverage libc8 ${{ steps.coverage.outputs.percentage }}
+
+  sdl2:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install SDL2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev libsdl2-mixer-dev
+
+      - name: Configure CMake
+        run: cmake -B ${{github.workspace}}/build -DTEST=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+
+      - name: Build
+        run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+
+      - name: Run tests
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: ctest --test-dir ${{github.workspace}}/build --output-on-failure --verbose
+
+  sanitize:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Configure CMake
+        run: cmake -B ${{github.workspace}}/build -DTEST=ON -DTOOLS=OFF -DSDL2=OFF -DSANITIZE=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+
+      - name: Build
+        run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+
+      - name: Run tests
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: ctest --test-dir ${{github.workspace}}/build --output-on-failure --verbose
