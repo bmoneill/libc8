@@ -1,8 +1,12 @@
 var searchData=
 [
-  ['v_0',['V',['../structC8.html#a7212d8d49da04eaad9ce0feb0d001b4d',1,'C8']]],
-  ['value_1',['value',['../structC8__Arg.html#a442f454b9b129e12594227f2d13b7691',1,'C8_Arg::value()'],['../structC8__Symbol.html#a900b69af7d674b8db3bceae754b4955a',1,'C8_Symbol::value()']]],
-  ['verbose_5fprint_2',['VERBOSE_PRINT',['../encode_8c.html#a16e027ed946c00a879920dabaf8e8058',1,'encode.c']]],
-  ['vip_5fs_3',['VIP_S',['../font_8c.html#a71e77f0df1f95d5dd9afe6623a5cef94',1,'font.c']]],
-  ['vk_4',['VK',['../structC8.html#a57f26dfd93ea63cc775a320ec0811a10',1,'C8']]]
+  ['s_0',['s',['../unionC8__ArgValue.html#ab51cd24d34f6509eafb5e059f4c7d10e',1,'C8_ArgValue::s'],['../structC8__SymbolList.html#ac75272ac37fb194348287bc0d3eb22b7',1,'C8_SymbolList::s']]],
+  ['schip_5fs_1',['SCHIP_S',['../font_8c.html#a1e6dd636151039ea0039ccbab42e360a',1,'font.c']]],
+  ['setvalue_2',['setValue',['../structC8__Command.html#a1d47142663b11051af2efd6c907dbf31',1,'C8_Command']]],
+  ['showcase_3',['Showcase',['../index.html#showcase',1,'']]],
+  ['sp_4',['sp',['../structC8.html#aed2a8d366be7f4f805ec99d8f41acbe0',1,'C8']]],
+  ['st_5',['st',['../structC8.html#af5ecc467f3c2db2a077f48ef477e956f',1,'C8']]],
+  ['stack_6',['stack',['../structC8.html#a0004a78051dbbf272e3fdbefa09412c5',1,'C8']]],
+  ['symbol_2ec_7',['symbol.c',['../symbol_8c.html',1,'']]],
+  ['symbol_2eh_8',['symbol.h',['../symbol_8h.html',1,'']]]
 ];

@@ -1,11 +1,8 @@
 var searchData=
 [
-  ['s_0',['s',['../unionC8__ArgValue.html#ab51cd24d34f6509eafb5e059f4c7d10e',1,'C8_ArgValue::s()'],['../structC8__SymbolList.html#ac75272ac37fb194348287bc0d3eb22b7',1,'C8_SymbolList::s()']]],
-  ['schip_5fs_1',['SCHIP_S',['../font_8c.html#a1e6dd636151039ea0039ccbab42e360a',1,'font.c']]],
-  ['setvalue_2',['setValue',['../structC8__Command.html#a1d47142663b11051af2efd6c907dbf31',1,'C8_Command']]],
-  ['sp_3',['sp',['../structC8.html#aed2a8d366be7f4f805ec99d8f41acbe0',1,'C8']]],
-  ['st_4',['st',['../structC8.html#af5ecc467f3c2db2a077f48ef477e956f',1,'C8']]],
-  ['stack_5',['stack',['../structC8.html#a0004a78051dbbf272e3fdbefa09412c5',1,'C8']]],
-  ['symbol_2ec_6',['symbol.c',['../symbol_8c.html',1,'']]],
-  ['symbol_2eh_7',['symbol.h',['../symbol_8h.html',1,'']]]
+  ['p_0',['p',['../structC8__Display.html#abceacc2fb5b65ccd725cbc4cc7845f4b',1,'C8_Display::p'],['../structC8__Instruction.html#a7f7dd4c072eb554e8c14ce29d2ca7e6d',1,'C8_Instruction::p']]],
+  ['pc_1',['pc',['../structC8.html#af21633fb74a6aa87c93baf3caaa58864',1,'C8']]],
+  ['pcount_2',['pcount',['../structC8__InstructionFormat.html#a747fe457bac32c34b78b69f9bfefd6f3',1,'C8_InstructionFormat::pcount'],['../structC8__Instruction.html#a747fe457bac32c34b78b69f9bfefd6f3',1,'C8_Instruction::pcount']]],
+  ['pmask_3',['pmask',['../structC8__InstructionFormat.html#ab47bcc908fcad9122ec7d5aa4f9630d5',1,'C8_InstructionFormat']]],
+  ['ptype_4',['ptype',['../structC8__InstructionFormat.html#a68911e16317263355bae9e1341d53689',1,'C8_InstructionFormat::ptype'],['../structC8__Instruction.html#a68911e16317263355bae9e1341d53689',1,'C8_Instruction::ptype']]]
 ];

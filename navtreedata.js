@@ -25,32 +25,32 @@
 var NAVTREE =
 [
   [ "libc8", "index.html", [
-    [ "chip8 (CHIP-8 Interpreter)", "md_docs_chip8.html", [
-      [ "Table of contents", "index.html#autotoc_md16", null ],
-      [ "Overview", "index.html#autotoc_md17", null ],
-      [ "Terminology", "index.html#autotoc_md18", null ],
-      [ "Building", "index.html#autotoc_md19", [
-        [ "Flags", "index.html#autotoc_md20", null ],
-        [ "Linux / macOS Build Instructions", "index.html#autotoc_md21", null ],
-        [ "Using the library", "index.html#autotoc_md22", null ],
-        [ "Graphics", "index.html#autotoc_md23", null ]
+    [ "chip8 (CHIP-8 Interpreter)", "md_docs_2chip8.html", [
+      [ "Table of contents", "index.html#table-of-contents-2", null ],
+      [ "Overview", "index.html#overview", null ],
+      [ "Terminology", "index.html#terminology", null ],
+      [ "Building", "index.html#building", [
+        [ "Flags", "index.html#flags", null ],
+        [ "Linux / macOS Build Instructions", "index.html#linux--macos-build-instructions", null ],
+        [ "Using the library", "index.html#using-the-library", null ],
+        [ "Graphics", "index.html#graphics", null ]
       ] ],
-      [ "Testing", "index.html#autotoc_md24", null ],
-      [ "Showcase", "index.html#autotoc_md25", null ],
-      [ "Further Reading", "index.html#autotoc_md26", null ],
-      [ "Bugs", "index.html#autotoc_md27", null ],
-      [ "License", "index.html#autotoc_md28", null ],
-      [ "Table of Contents", "md_docs_chip8.html#autotoc_md1", null ],
-      [ "Usage", "md_docs_chip8.html#autotoc_md2", [
-        [ "Options", "md_docs_chip8.html#autotoc_md3", null ]
+      [ "Testing", "index.html#testing", null ],
+      [ "Showcase", "index.html#showcase", null ],
+      [ "Further Reading", "index.html#further-reading", null ],
+      [ "Bugs", "index.html#bugs", null ],
+      [ "License", "index.html#license", null ],
+      [ "Table of Contents", "md_docs_2chip8.html#table-of-contents", null ],
+      [ "Usage", "md_docs_2chip8.html#usage", [
+        [ "Options", "md_docs_2chip8.html#options", null ]
       ] ],
-      [ "Keyboard Layout", "md_docs_chip8.html#autotoc_md4", null ],
-      [ "Fonts", "md_docs_chip8.html#autotoc_md5", null ],
-      [ "Quirks", "md_docs_chip8.html#autotoc_md6", null ],
-      [ "Debug mode", "md_docs_chip8.html#autotoc_md7", null ]
+      [ "Keyboard Layout", "md_docs_2chip8.html#keyboard-layout", null ],
+      [ "Fonts", "md_docs_2chip8.html#fonts", null ],
+      [ "Quirks", "md_docs_2chip8.html#quirks", null ],
+      [ "Debug mode", "md_docs_2chip8.html#debug-mode", null ]
     ] ],
-    [ "chip8as", "md_docs_chip8as.html", null ],
-    [ "chip8dis", "md_docs_chip8dis.html", null ],
+    [ "chip8as", "md_docs_2chip8as.html", null ],
+    [ "chip8dis", "md_docs_2chip8dis.html", null ],
     [ "Data Structures", "annotated.html", [
       [ "Data Structures", "annotated.html", "annotated_dup" ],
       [ "Data Structure Index", "classes.html", null ],
@@ -76,8 +76,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"index.html#autotoc_md17"
+"index.html"
 ];
 
-var SYNCONMSG = 'click to disable panel synchronisation';
-var SYNCOFFMSG = 'click to enable panel synchronisation';
+var SYNCONMSG = 'click to disable panel synchronization';
+var SYNCOFFMSG = 'click to enable panel synchronization';
+var LISTOFALLMEMBERS = 'List of all members';

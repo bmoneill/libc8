@@ -1,9 +1,10 @@
 var searchData=
 [
-  ['fish_5fs_0',['FISH_S',['../font_8c.html#a0860433035e5b12c2418a57a9d664b5b',1,'font.c']]],
-  ['flags_1',['flags',['../structC8.html#ac8bf36fe0577cba66bccda3a6f7e80a4',1,'C8']]],
-  ['font_2ec_2',['font.c',['../font_8c.html',1,'']]],
-  ['font_2eh_3',['font.h',['../font_8h.html',1,'']]],
-  ['fonts_4',['fonts',['../structC8.html#a24f62be0e5cb2b7cefd163ec59032090',1,'C8']]],
-  ['format_5',['format',['../structC8__Instruction.html#aea8b0e1c081d4be855f5055adbab4e8b',1,'C8_Instruction']]]
+  ['encode_2ec_0',['encode.c',['../encode_8c.html',1,'']]],
+  ['encode_2eh_1',['encode.h',['../encode_8h.html',1,'']]],
+  ['error_2eh_2',['error.h',['../error_8h.html',1,'']]],
+  ['eti660_5fs_3',['ETI660_S',['../font_8c.html#a1515e6d65b0058a114e4131a91863d36',1,'font.c']]],
+  ['example_20code_4',['Example Code',['../md_docs_2chip8as.html#example-code',1,'']]],
+  ['exception_2ec_5',['exception.c',['../exception_8c.html',1,'']]],
+  ['exception_2eh_6',['exception.h',['../exception_8h.html',1,'']]]
 ];
