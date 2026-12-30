@@ -11,6 +11,5 @@ var exception_8c =
     [ "C8_SYNTAX_ERROR_EXCEPTION_MESSAGE", "exception_8c.html#a840d982213bed3b22cbfddcf26c7ceff", null ],
     [ "c8_handle_exception", "exception_8c.html#ac0b1dd47826fe873e66fc467f5a46738", null ],
     [ "c8_exception", "exception_8c.html#a220454f62a07328378e890bf6f2488b0", null ],
-    [ "c8_exceptionHook", "exception_8c.html#a690026181bb9dc8ab7fb0909e49078f4", null ],
     [ "c8_exceptions", "exception_8c.html#a01a182af7759f1fb977e2d3140fd80d8", null ]
 ];

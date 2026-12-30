@@ -1,7 +1,5 @@
 var NAVTREEINDEX1 =
 {
-"index.html":[],
-"index.html#autotoc_md16":[0],
 "index.html#autotoc_md17":[1],
 "index.html#autotoc_md18":[2],
 "index.html#autotoc_md19":[3],
