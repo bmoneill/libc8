@@ -24,8 +24,10 @@
 ## Usage
 
 ```bash
-chip8as [-vV] [-o outputfile] src
+chip8as [-vV] [-o outputfile] [src]
 ```
+
+If `src` is not specified, the source is read from standard input.
 
 - `-o` sets an output file (default is `a.c8`).
 - `-v` prints diagnostic messages and the resulting hex-encoded bytecode to
@@ -55,8 +57,8 @@ main:
 | `.DW axyb`      | `axyb`    | Special instruction                                                       |
 | `.DS "string"`  | `axyb`... | Special instruction. String will be stored as ASCII-encoded bytes.        |
 | `SCD b`         | `00Cb`    | SCHIP instruction                                                         |
-| `CLS`           | `00E0`    | SCHIP instruction                                                         |
-| `RET`           | `00EE`    | SCHIP instruction                                                         |
+| `CLS`           | `00E0`    |                                                                           |
+| `RET`           | `00EE`    |                                                                           |
 | `SCR`           | `00FB`    | SCHIP instruction                                                         |
 | `SCL`           | `00FC`    | SCHIP instruction                                                         |
 | `EXIT`          | `00FD`    | SCHIP instruction                                                         |
@@ -65,7 +67,7 @@ main:
 | `JP nnn`        | `1nnn`    |                                                                           |
 | `CALL nnn`      | `2nnn`    |                                                                           |
 | `SE Vx, kk`     | `3xkk`    |                                                                           |
-| `SNE Vx kk`     | `4xkk`    |                                                                           |
+| `SNE Vx, kk`    | `4xkk`    |                                                                           |
 | `SE Vx, Vy`     | `5xy0`    |                                                                           |
 | `LD Vx, kk`     | `6xkk`    |                                                                           |
 | `ADD Vx, kk`    | `7xkk`    |                                                                           |
@@ -75,7 +77,7 @@ main:
 | `XOR Vx, Vy`    | `8xy3`    |                                                                           |
 | `ADD Vx, Vy`    | `8xy4`    |                                                                           |
 | `SUB Vx, Vy`    | `8xy5`    |                                                                           |
-| `SHR Vx {, Vy}` | `8xy5`    | `Vy` is optional - it will be set to 0 in resulting bytecode if undefined |
+| `SHR Vx {, Vy}` | `8xy6`    | `Vy` is optional - it will be set to 0 in resulting bytecode if undefined |
 | `SUBN Vx, Vy`   | `8xy7`    |                                                                           |
 | `SHL Vx {, Vy}` | `8xyE`    | `Vy` is optional - it will be set to 0 in resulting bytecode if undefined |
 | `SNE Vx, Vy`    | `9xy0`    |                                                                           |
@@ -103,9 +105,18 @@ main:
 - Hex integers, besides V register identifiers, must be formatted with `0x`,
   `x`, or `$` prefixes.
 - Binary integers must be formatted with a `0b` prefix.
+- Labels are defined at the start of a line, and may be followed by an
+  instruction (`loop: JP loop`). They may be up to 63 characters long.
+- Labels can not have the name of an instruction, register, or other reserved
+  word (e.g. `ADD`, `V0`, or `DT`).
+- Labels take precedence over integers. If the label `xA` is defined, `xA` refers
+  to the label. Otherwise, it is the integer 10.
+- `.DB` and `.DW` may be followed by multiple values (`.DB 1, 2, 3`).
+- Strings must be on one line and can not contain `"`.
+- A line may contain up to 100 words.
 - Data bytes and strings are **not** padded. If a `.DB` or `.DS` contains an odd
   number of bytes, following bytecode will be offset (the first byte of
   following instructions will be at odd-numbered addresses).
 - Single-line comments start with `;`
 - Commas are optional for instruction parameters.
-- This assembler is not case sensitive.
+- This assembler is not case sensitive. The case of strings is kept.
