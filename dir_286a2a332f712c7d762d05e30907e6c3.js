@@ -8,6 +8,7 @@ var dir_286a2a332f712c7d762d05e30907e6c3 =
     [ "decode.h", "decode_8h.html", "decode_8h" ],
     [ "encode.c", "encode_8c.html", "encode_8c" ],
     [ "encode.h", "encode_8h.html", "encode_8h" ],
+    [ "error.h", "error_8h.html", "error_8h" ],
     [ "font.c", "font_8c.html", "font_8c" ],
     [ "font.h", "font_8h.html", "font_8h" ],
     [ "graphics.c", "graphics_8c.html", "graphics_8c" ],

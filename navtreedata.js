@@ -32,13 +32,14 @@ var NAVTREE =
       [ "Building", "index.html#autotoc_md19", [
         [ "Flags", "index.html#autotoc_md20", null ],
         [ "Linux / macOS Build Instructions", "index.html#autotoc_md21", null ],
-        [ "Graphics", "index.html#autotoc_md22", null ]
+        [ "Using the library", "index.html#autotoc_md22", null ],
+        [ "Graphics", "index.html#autotoc_md23", null ]
       ] ],
-      [ "Testing", "index.html#autotoc_md23", null ],
-      [ "Showcase", "index.html#autotoc_md24", null ],
-      [ "Further Reading", "index.html#autotoc_md25", null ],
-      [ "Bugs", "index.html#autotoc_md26", null ],
-      [ "License", "index.html#autotoc_md27", null ],
+      [ "Testing", "index.html#autotoc_md24", null ],
+      [ "Showcase", "index.html#autotoc_md25", null ],
+      [ "Further Reading", "index.html#autotoc_md26", null ],
+      [ "Bugs", "index.html#autotoc_md27", null ],
+      [ "License", "index.html#autotoc_md28", null ],
       [ "Table of Contents", "md_docs_chip8.html#autotoc_md1", null ],
       [ "Usage", "md_docs_chip8.html#autotoc_md2", [
         [ "Options", "md_docs_chip8.html#autotoc_md3", null ]
@@ -75,8 +76,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"graphics__none_8c.html#a5db679b42f3f7ce5aec081ae83fa8005",
-"unionC8__ArgValue.html#acb559820d9ca11295b4500f179ef6392"
+"index.html#autotoc_md17"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

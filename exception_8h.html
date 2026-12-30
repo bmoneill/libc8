@@ -92,13 +92,13 @@ $(document).ready(function(){initNavTree('exception_8h.html',''); initResizable(
 <div class="header">
   <div class="summary">
 <a href="#define-members">Macros</a> &#124;
-<a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">exception.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;stdio.h&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="error_8h_source.html">../error.h</a>&quot;</code><br />
+<code>#include &lt;stdio.h&gt;</code><br />
 </div>
 <p><a href="exception_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -111,26 +111,9 @@ Macros</h2></td></tr>
 <tr class="memdesc:a3049a797967abc96f1861c63dbef01f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exception handling macro.  <br /></td></tr>
 <tr class="separator:a3049a797967abc96f1861c63dbef01f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
-Enumerations</h2></td></tr>
-<tr class="memitem:a7c3781ed13680e20a5bf0907e4223480"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480">C8_ExceptionCode</a> { <br />
-&#160;&#160;<a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8">C8_SYNTAX_ERROR_EXCEPTION</a> = -3
-, <a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480a7a4e9149a0f517bfb220a4b37d7f5627">C8_STACK_OVERFLOW_EXCEPTION</a> = -4
-, <a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480ab6f587eefcc47cdb4cc6a12775661880">C8_STACK_UNDERFLOW_EXCEPTION</a> = -5
-, <a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480a1ec38c66296de28fda68a7444e4a6b35">C8_IO_EXCEPTION</a> = -6
-, <br />
-&#160;&#160;<a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714">C8_INVALID_STATE_EXCEPTION</a> = -7
-, <a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480ad9b280a6e9931243eb9725175fd2bed5">C8_INVALID_PARAMETER_EXCEPTION</a> = -8
-, <a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480a500b085601a623c03df828509099651c">C8_GRAPHICS_EXCEPTION</a> = -9
-, <a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480a6c49d1e64c7f97e4e90be6b109019ba5">C8_AUDIO_EXCEPTION</a> = -10
-<br />
- }</td></tr>
-<tr class="memdesc:a7c3781ed13680e20a5bf0907e4223480"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exception code enum.  <a href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480">More...</a><br /></td></tr>
-<tr class="separator:a7c3781ed13680e20a5bf0907e4223480"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:aea5e356b64a2e9b93342fb3b130b084f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="exception_8h.html#aea5e356b64a2e9b93342fb3b130b084f">c8_handle_exception</a> (<a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480">C8_ExceptionCode</a>)</td></tr>
+<tr class="memitem:aea5e356b64a2e9b93342fb3b130b084f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="exception_8h.html#aea5e356b64a2e9b93342fb3b130b084f">c8_handle_exception</a> (<a class="el" href="error_8h.html#a7c3781ed13680e20a5bf0907e4223480">C8_ExceptionCode</a>)</td></tr>
 <tr class="memdesc:aea5e356b64a2e9b93342fb3b130b084f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles an exception by printing the corresponding error message to stderr.  <br /></td></tr>
 <tr class="separator:aea5e356b64a2e9b93342fb3b130b084f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -174,7 +157,7 @@ Variables</h2></td></tr>
 <div class="line">        c8_handle_exception(code);                                                                 \</div>
 <div class="line">    }</div>
 <div class="ttc" id="aexception_8h_html_a220454f62a07328378e890bf6f2488b0"><div class="ttname"><a href="exception_8h.html#a220454f62a07328378e890bf6f2488b0">c8_exception</a></div><div class="ttdeci">char c8_exception[BUFSIZ]</div><div class="ttdoc">Message to print when calling c8_handle_exception with a non-zero code.</div><div class="ttdef"><b>Definition:</b> exception.c:46</div></div>
-<div class="ttc" id="aexception_8h_html_abed01c912860e11b613187b5a801fd26"><div class="ttname"><a href="exception_8h.html#abed01c912860e11b613187b5a801fd26">C8_EXCEPTION_MESSAGE_SIZE</a></div><div class="ttdeci">#define C8_EXCEPTION_MESSAGE_SIZE</div><div class="ttdoc">Maximum size of exception message.</div><div class="ttdef"><b>Definition:</b> exception.h:16</div></div>
+<div class="ttc" id="aexception_8h_html_abed01c912860e11b613187b5a801fd26"><div class="ttname"><a href="exception_8h.html#abed01c912860e11b613187b5a801fd26">C8_EXCEPTION_MESSAGE_SIZE</a></div><div class="ttdeci">#define C8_EXCEPTION_MESSAGE_SIZE</div><div class="ttdoc">Maximum size of exception message.</div><div class="ttdef"><b>Definition:</b> exception.h:18</div></div>
 </div><!-- fragment -->
 <p>Exception handling macro. </p>
 
@@ -196,33 +179,6 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<h2 class="groupheader">Enumeration Type Documentation</h2>
-<a id="a7c3781ed13680e20a5bf0907e4223480" name="a7c3781ed13680e20a5bf0907e4223480"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7c3781ed13680e20a5bf0907e4223480">&#9670;&#160;</a></span>C8_ExceptionCode</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum <a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480">C8_ExceptionCode</a></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Exception code enum. </p>
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8" name="a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8"></a>C8_SYNTAX_ERROR_EXCEPTION&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a7c3781ed13680e20a5bf0907e4223480a7a4e9149a0f517bfb220a4b37d7f5627" name="a7c3781ed13680e20a5bf0907e4223480a7a4e9149a0f517bfb220a4b37d7f5627"></a>C8_STACK_OVERFLOW_EXCEPTION&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a7c3781ed13680e20a5bf0907e4223480ab6f587eefcc47cdb4cc6a12775661880" name="a7c3781ed13680e20a5bf0907e4223480ab6f587eefcc47cdb4cc6a12775661880"></a>C8_STACK_UNDERFLOW_EXCEPTION&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a7c3781ed13680e20a5bf0907e4223480a1ec38c66296de28fda68a7444e4a6b35" name="a7c3781ed13680e20a5bf0907e4223480a1ec38c66296de28fda68a7444e4a6b35"></a>C8_IO_EXCEPTION&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714" name="a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714"></a>C8_INVALID_STATE_EXCEPTION&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a7c3781ed13680e20a5bf0907e4223480ad9b280a6e9931243eb9725175fd2bed5" name="a7c3781ed13680e20a5bf0907e4223480ad9b280a6e9931243eb9725175fd2bed5"></a>C8_INVALID_PARAMETER_EXCEPTION&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a7c3781ed13680e20a5bf0907e4223480a500b085601a623c03df828509099651c" name="a7c3781ed13680e20a5bf0907e4223480a500b085601a623c03df828509099651c"></a>C8_GRAPHICS_EXCEPTION&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a7c3781ed13680e20a5bf0907e4223480a6c49d1e64c7f97e4e90be6b109019ba5" name="a7c3781ed13680e20a5bf0907e4223480a6c49d1e64c7f97e4e90be6b109019ba5"></a>C8_AUDIO_EXCEPTION&#160;</td><td class="fielddoc"></td></tr>
-</table>
-
-</div>
-</div>
 <h2 class="groupheader">Function Documentation</h2>
 <a id="aea5e356b64a2e9b93342fb3b130b084f" name="aea5e356b64a2e9b93342fb3b130b084f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aea5e356b64a2e9b93342fb3b130b084f">&#9670;&#160;</a></span>c8_handle_exception()</h2>
@@ -233,7 +189,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">void c8_handle_exception </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480">C8_ExceptionCode</a>&#160;</td>
+          <td class="paramtype"><a class="el" href="error_8h.html#a7c3781ed13680e20a5bf0907e4223480">C8_ExceptionCode</a>&#160;</td>
           <td class="paramname"><em>code</em></td><td>)</td>
           <td></td>
         </tr>

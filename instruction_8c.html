@@ -169,7 +169,7 @@ Functions</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (c-&gt;flags &amp; <a class="code hl_define" href="chip8_8h.html#a5a21857f2319a25aa004c7222eb27ee2">C8_FLAG_QUIRK_MEMORY</a>) {                                                         \</div>
 <div class="line">        c8-&gt;I = <a class="code hl_define" href="instruction_8c.html#a65bc65a3def5b0460dacd1e409c7341b">C8_ADDR</a>(c8-&gt;I + x + 1);                                                            \</div>
 <div class="line">    }</div>
-<div class="ttc" id="achip8_8h_html_a5a21857f2319a25aa004c7222eb27ee2"><div class="ttname"><a href="chip8_8h.html#a5a21857f2319a25aa004c7222eb27ee2">C8_FLAG_QUIRK_MEMORY</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_MEMORY</div><div class="ttdoc">Enable the 'm' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:53</div></div>
+<div class="ttc" id="achip8_8h_html_a5a21857f2319a25aa004c7222eb27ee2"><div class="ttname"><a href="chip8_8h.html#a5a21857f2319a25aa004c7222eb27ee2">C8_FLAG_QUIRK_MEMORY</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_MEMORY</div><div class="ttdoc">Enable the 'm' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:54</div></div>
 <div class="ttc" id="ainstruction_8c_html_a65bc65a3def5b0460dacd1e409c7341b"><div class="ttname"><a href="instruction_8c.html#a65bc65a3def5b0460dacd1e409c7341b">C8_ADDR</a></div><div class="ttdeci">#define C8_ADDR(a)</div><div class="ttdef"><b>Definition:</b> instruction.c:23</div></div>
 </div><!-- fragment -->
 </div>
@@ -192,7 +192,7 @@ Functions</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (c-&gt;flags &amp; <a class="code hl_define" href="chip8_8h.html#a35280fbd38e5b62aeaf45896ac2b625f">C8_FLAG_QUIRK_SHIFTING</a>) {                                                       \</div>
 <div class="line">        y = x;                                                                                     \</div>
 <div class="line">    }</div>
-<div class="ttc" id="achip8_8h_html_a35280fbd38e5b62aeaf45896ac2b625f"><div class="ttname"><a href="chip8_8h.html#a35280fbd38e5b62aeaf45896ac2b625f">C8_FLAG_QUIRK_SHIFTING</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_SHIFTING</div><div class="ttdoc">Enable the 's' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:63</div></div>
+<div class="ttc" id="achip8_8h_html_a35280fbd38e5b62aeaf45896ac2b625f"><div class="ttname"><a href="chip8_8h.html#a35280fbd38e5b62aeaf45896ac2b625f">C8_FLAG_QUIRK_SHIFTING</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_SHIFTING</div><div class="ttdoc">Enable the 's' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:64</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -214,7 +214,7 @@ Functions</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (c-&gt;flags &amp; <a class="code hl_define" href="chip8_8h.html#a4cbe79c0edb36b0ca83712c3e6fba4e2">C8_FLAG_QUIRK_VF_RESET</a>) {                                                       \</div>
 <div class="line">        c-&gt;V[0xF] = 0;                                                                             \</div>
 <div class="line">    }</div>
-<div class="ttc" id="achip8_8h_html_a4cbe79c0edb36b0ca83712c3e6fba4e2"><div class="ttname"><a href="chip8_8h.html#a4cbe79c0edb36b0ca83712c3e6fba4e2">C8_FLAG_QUIRK_VF_RESET</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_VF_RESET</div><div class="ttdoc">Enable the 'v' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:48</div></div>
+<div class="ttc" id="achip8_8h_html_a4cbe79c0edb36b0ca83712c3e6fba4e2"><div class="ttname"><a href="chip8_8h.html#a4cbe79c0edb36b0ca83712c3e6fba4e2">C8_FLAG_QUIRK_VF_RESET</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_VF_RESET</div><div class="ttdoc">Enable the 'v' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:49</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -235,10 +235,10 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (c-&gt;mode == <a class="code hl_define" href="chip8_8h.html#ace5f100e8d06164b3cb3b0b04e5297f5">C8_MODE_CHIP8</a>) {                                                                \</div>
 <div class="line">        fprintf(stderr, <span class="stringliteral">&quot;SCHIP instruction detected in CHIP-8 mode.\n&quot;</span>);                           \</div>
-<div class="line">        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714">C8_INVALID_STATE_EXCEPTION</a>;                                                         \</div>
+<div class="line">        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="error_8h.html#a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714">C8_INVALID_STATE_EXCEPTION</a>;                                                         \</div>
 <div class="line">    }</div>
-<div class="ttc" id="achip8_8h_html_ace5f100e8d06164b3cb3b0b04e5297f5"><div class="ttname"><a href="chip8_8h.html#ace5f100e8d06164b3cb3b0b04e5297f5">C8_MODE_CHIP8</a></div><div class="ttdeci">#define C8_MODE_CHIP8</div><div class="ttdoc">CHIP-8 execution mode. SCHIP instructions will throw an error.</div><div class="ttdef"><b>Definition:</b> chip8.h:28</div></div>
-<div class="ttc" id="aexception_8h_html_a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714"><div class="ttname"><a href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714">C8_INVALID_STATE_EXCEPTION</a></div><div class="ttdeci">@ C8_INVALID_STATE_EXCEPTION</div><div class="ttdef"><b>Definition:</b> exception.h:35</div></div>
+<div class="ttc" id="achip8_8h_html_ace5f100e8d06164b3cb3b0b04e5297f5"><div class="ttname"><a href="chip8_8h.html#ace5f100e8d06164b3cb3b0b04e5297f5">C8_MODE_CHIP8</a></div><div class="ttdeci">#define C8_MODE_CHIP8</div><div class="ttdoc">CHIP-8 execution mode. SCHIP instructions will throw an error.</div><div class="ttdef"><b>Definition:</b> chip8.h:29</div></div>
+<div class="ttc" id="aerror_8h_html_a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714"><div class="ttname"><a href="error_8h.html#a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714">C8_INVALID_STATE_EXCEPTION</a></div><div class="ttdeci">@ C8_INVALID_STATE_EXCEPTION</div><div class="ttdoc">The C8 is in an invalid state (see c8_validate)</div><div class="ttdef"><b>Definition:</b> error.h:23</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -268,10 +268,10 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (x &gt;= <span class="keyword">sizeof</span>(c-&gt;R)) {                                                                       \</div>
-<div class="line">        C8_EXCEPTION(<a class="code hl_enumvalue" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8">C8_SYNTAX_ERROR_EXCEPTION</a>, <span class="stringliteral">&quot;Invalid flag register: R%X&quot;</span>, x);                  \</div>
-<div class="line">        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8">C8_SYNTAX_ERROR_EXCEPTION</a>;                                                          \</div>
+<div class="line">        C8_EXCEPTION(<a class="code hl_enumvalue" href="error_8h.html#a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8">C8_SYNTAX_ERROR_EXCEPTION</a>, <span class="stringliteral">&quot;Invalid flag register: R%X&quot;</span>, x);                  \</div>
+<div class="line">        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="error_8h.html#a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8">C8_SYNTAX_ERROR_EXCEPTION</a>;                                                          \</div>
 <div class="line">    }</div>
-<div class="ttc" id="aexception_8h_html_a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8"><div class="ttname"><a href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8">C8_SYNTAX_ERROR_EXCEPTION</a></div><div class="ttdeci">@ C8_SYNTAX_ERROR_EXCEPTION</div><div class="ttdef"><b>Definition:</b> exception.h:31</div></div>
+<div class="ttc" id="aerror_8h_html_a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8"><div class="ttname"><a href="error_8h.html#a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8">C8_SYNTAX_ERROR_EXCEPTION</a></div><div class="ttdeci">@ C8_SYNTAX_ERROR_EXCEPTION</div><div class="ttdoc">Invalid assembly code or instruction.</div><div class="ttdef"><b>Definition:</b> error.h:19</div></div>
 </div><!-- fragment -->
 </div>
 </div>

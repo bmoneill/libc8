@@ -97,7 +97,8 @@ $(document).ready(function(){initNavTree('graphics_8h.html',''); initResizable()
   <div class="headertitle"><div class="title">graphics.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;stdint.h&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="error_8h_source.html">error.h</a>&quot;</code><br />
+<code>#include &lt;stdint.h&gt;</code><br />
 </div>
 <p><a href="graphics_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -169,7 +170,7 @@ Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Function declarations for graphics display are here.</p>
-<p>Only <code>c8_get_pixel</code> is defined in <a class="el" href="graphics_8c.html">graphics.c</a>. The other functions are defined by the graphics backend (see <a class="el" href="graphics__sdl2_8c.html">graphics_sdl2.c</a>, <a class="el" href="graphics__ncurses_8c.html">graphics_ncurses.c</a>, and <a class="el" href="graphics__none_8c.html">graphics_none.c</a>). Declarations are library agnostic so a different graphics backend can be used. </p>
+<p>Only <code>c8_get_pixel</code> is defined in <a class="el" href="graphics_8c.html">graphics.c</a>. The other functions are defined by the graphics backend (see graphics_sdl2.c, graphics_ncurses.c, and <a class="el" href="graphics__none_8c.html">graphics_none.c</a>). Declarations are library agnostic so a different graphics backend can be used. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="a86e1f0d52149e286b68944652beab113" name="a86e1f0d52149e286b68944652beab113"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a86e1f0d52149e286b68944652beab113">&#9670;&#160;</a></span>C8_DEFAULT_WINDOW_HEIGHT</h2>
@@ -444,9 +445,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Initialize the graphics library. </p>
-<dl class="section return"><dt>Returns</dt><dd>0 if successful, a negative value otherwise. Always fails here.</dd></dl>
-<p>If the audio cannot be initialized, an error is printed and there will be no sound, but this is not considered a failure.</p>
-<dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0 if successful, a negative value otherwise. Always fails here. </dd></dl>
 
 </div>
 </div>
@@ -477,15 +476,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Render the given display. </p>
-<p>Render the given display to the ncurses window.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">display</td><td><code><a class="el" href="structC8__Display.html" title="Represents a graphics display.">C8_Display</a></code> to render </td></tr>
-    <tr><td class="paramname">colors</td><td>colors to render (UNUSED) </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, non-zero on failure</dd></dl>
 <p><code>c8_simulate</code> stops if this returns a negative value.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -494,16 +484,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>0 if successful, a negative value otherwise. Always fails here.</dd></dl>
-<p>Render the given display to the SDL2 window.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">display</td><td><code><a class="el" href="structC8__Display.html" title="Represents a graphics display.">C8_Display</a></code> to render </td></tr>
-    <tr><td class="paramname">colors</td><td>colors to render </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, non-zero on failure </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0 if successful, a negative value otherwise. Always fails here. </dd></dl>
 
 </div>
 </div>
@@ -524,11 +505,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Start playing the sound. </p>
-<dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise.</dd></dl>
 <p>Implementations should play the sound until <code>c8_sound_stop</code> is called, and do nothing if it is already playing.</p>
-<dl class="section return"><dt>Returns</dt><dd>0 if successful, a negative value otherwise. Always fails here.</dd></dl>
-<p>The sound loops until <code>c8_sound_stop</code> is called. This does nothing if the sound is already playing or if there is no audio device.</p>
-<dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0 if successful, a negative value otherwise. Always fails here. </dd></dl>
 
 </div>
 </div>
@@ -549,11 +527,8 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Stop the sound playing. </p>
-<dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise.</dd></dl>
 <p>Implementations should do nothing if the sound is not playing.</p>
-<dl class="section return"><dt>Returns</dt><dd>0 if successful, a negative value otherwise. Always fails here.</dd></dl>
-<p>This does nothing if the sound is not playing.</p>
-<dl class="section return"><dt>Returns</dt><dd>0 if successful, error code otherwise. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0 if successful, a negative value otherwise. Always fails here. </dd></dl>
 
 </div>
 </div>
@@ -574,14 +549,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Process keypresses. </p>
-<p>If a relevant key is pressed or released (see <code>c8_keyMap</code> in this file), this function will update <code>keys</code> accordingly.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">keys</td><td>pointer to int arr of keys</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>-1 if no CHIP-8 key was released, else returns value of key released.</dd></dl>
 <p>Implementations should set <code>key[k]</code> to 1 when key <code>k</code> is pressed and to 0 when it is released. <code>key[0]</code> to <code>key[15]</code> are the CHIP-8 keys, <code>key[16]</code> enables debug mode, and <code>key[17]</code> disables it.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -589,15 +556,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>-2 if quitting, -1 if no CHIP-8 key was released, else returns value of key released (0-15). Always fails here.</dd></dl>
-<p>If a relevant key is pressed or released (see <code>c8_keyMap</code> in this file), this function will update <code>key</code> accordingly.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">key</td><td>pointer to int arr of keys</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>-2 if quitting, -1 if no CHIP-8 key was released, else returns value of the first key released. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>-2 if quitting, -1 if no CHIP-8 key was released, else returns value of key released (0-15). Always fails here. </dd></dl>
 
 </div>
 </div>
