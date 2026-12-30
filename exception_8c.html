@@ -141,6 +141,9 @@ Variables</h2></td></tr>
 <tr class="memitem:a220454f62a07328378e890bf6f2488b0"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="exception_8c.html#a220454f62a07328378e890bf6f2488b0">c8_exception</a> [BUFSIZ]</td></tr>
 <tr class="memdesc:a220454f62a07328378e890bf6f2488b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Message to print when calling <code>c8_handle_exception</code> with a non-zero code.  <br /></td></tr>
 <tr class="separator:a220454f62a07328378e890bf6f2488b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a690026181bb9dc8ab7fb0909e49078f4"><td class="memItemLeft" align="right" valign="top">void(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="exception_8c.html#a690026181bb9dc8ab7fb0909e49078f4">c8_exceptionHook</a> )(void) = NULL</td></tr>
+<tr class="memdesc:a690026181bb9dc8ab7fb0909e49078f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Function to call before printing an exception, or <code>NULL</code>  <br /></td></tr>
+<tr class="separator:a690026181bb9dc8ab7fb0909e49078f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><dl class="section note"><dt>Note</dt><dd>NOT EXPORTED</dd></dl>
@@ -299,6 +302,27 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Message to print when calling <code>c8_handle_exception</code> with a non-zero code. </p>
+
+</div>
+</div>
+<a id="a690026181bb9dc8ab7fb0909e49078f4" name="a690026181bb9dc8ab7fb0909e49078f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a690026181bb9dc8ab7fb0909e49078f4">&#9670;&#160;</a></span>c8_exceptionHook</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void(* c8_exceptionHook) (void) </td>
+          <td>(</td>
+          <td class="paramtype">void&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td> = NULL</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Function to call before printing an exception, or <code>NULL</code> </p>
+<p>Graphics backends that take over the terminal set this to a function that restores it. </p>
 
 </div>
 </div>

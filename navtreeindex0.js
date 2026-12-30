@@ -151,12 +151,13 @@ var NAVTREEINDEX0 =
 "error_8h.html#a7c3781ed13680e20a5bf0907e4223480ad9b280a6e9931243eb9725175fd2bed5":[4,0,1,0,8,0,5],
 "error_8h_source.html":[4,0,1,0,8],
 "exception_8c.html":[4,0,1,0,0,2],
-"exception_8c.html#a01a182af7759f1fb977e2d3140fd80d8":[4,0,1,0,0,2,11],
+"exception_8c.html#a01a182af7759f1fb977e2d3140fd80d8":[4,0,1,0,0,2,12],
 "exception_8c.html#a220454f62a07328378e890bf6f2488b0":[4,0,1,0,0,2,10],
 "exception_8c.html#a33614b30cf35a9a999f34f3056fbe3fb":[4,0,1,0,0,2,4],
 "exception_8c.html#a403ffac146be66c1fe6ba938d22b026b":[4,0,1,0,0,2,6],
 "exception_8c.html#a4e30c6790bf346117e337e97fdc6c9b9":[4,0,1,0,0,2,3],
 "exception_8c.html#a565150c296ad9c9b25da8eb21d6375c4":[4,0,1,0,0,2,2],
+"exception_8c.html#a690026181bb9dc8ab7fb0909e49078f4":[4,0,1,0,0,2,11],
 "exception_8c.html#a6ad8387fe8a609bf54872342f7a024a3":[4,0,1,0,0,2,1],
 "exception_8c.html#a840d982213bed3b22cbfddcf26c7ceff":[4,0,1,0,0,2,8],
 "exception_8c.html#abe9ff3e16df954c93e8e38ce43c692c3":[4,0,1,0,0,2,7],
@@ -165,6 +166,7 @@ var NAVTREEINDEX0 =
 "exception_8h.html":[4,0,1,0,0,3],
 "exception_8h.html#a220454f62a07328378e890bf6f2488b0":[4,0,1,0,0,3,3],
 "exception_8h.html#a3049a797967abc96f1861c63dbef01f3":[4,0,1,0,0,3,0],
+"exception_8h.html#a690026181bb9dc8ab7fb0909e49078f4":[4,0,1,0,0,3,4],
 "exception_8h.html#abed01c912860e11b613187b5a801fd26":[4,0,1,0,0,3,1],
 "exception_8h.html#aea5e356b64a2e9b93342fb3b130b084f":[4,0,1,0,0,3,2],
 "exception_8h_source.html":[4,0,1,0,0,3],
@@ -247,7 +249,5 @@ var NAVTREEINDEX0 =
 "graphics__none_8c.html#a2df22abf4cee9582afea9418393599ee":[4,0,1,0,0,4,3],
 "graphics__none_8c.html#a5db679b42f3f7ce5aec081ae83fa8005":[4,0,1,0,0,4,1],
 "graphics__none_8c.html#ae41efafd2113eaa0fc49d126930c1b1a":[4,0,1,0,0,4,2],
-"graphics__none_8c.html#af589590e575cd12250c33c39fc22b1f5":[4,0,1,0,0,4,5],
-"index.html":[],
-"index.html#autotoc_md16":[0]
+"graphics__none_8c.html#af589590e575cd12250c33c39fc22b1f5":[4,0,1,0,0,4,5]
 };
