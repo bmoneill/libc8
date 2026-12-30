@@ -1,6 +1,7 @@
 #include "c8/private/util.h"
 #include "unity.h"
 
+#include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,9 +55,37 @@ void test_c8_parse_int_WhereStringIsHexWithXPrefix(void) {
 }
 
 void test_c8_parse_int_WhereStringIsHexWithVPrefix(void) {
-    int n = rand();
-    sprintf(buf, "V%x", n);
-    TEST_ASSERT_EQUAL_INT(n, c8_parse_int(buf));
+    sprintf(buf, "V1");
+    TEST_ASSERT_EQUAL_INT(-1, c8_parse_int(buf));
+}
+
+void test_c8_parse_int_WhereStringIsBinary(void) {
+    sprintf(buf, "0b1010");
+    TEST_ASSERT_EQUAL_INT(10, c8_parse_int(buf));
+}
+
+void test_c8_parse_int_WhereStringIsPartiallyInt(void) {
+    const char* invalid[] = { "12abc", "$12G", "x1Z", "0b12", "1 2", "$", "x", "0x", "0b", "0b2" };
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); i++) {
+        TEST_ASSERT_EQUAL_INT_MESSAGE(-1, c8_parse_int(invalid[i]), invalid[i]);
+    }
+}
+
+void test_c8_parse_int_WhereIntHasSign(void) {
+    TEST_ASSERT_EQUAL_INT(-1, c8_parse_int("-5"));
+    TEST_ASSERT_EQUAL_INT(-1, c8_parse_int("+5"));
+    TEST_ASSERT_EQUAL_INT(-1, c8_parse_int("$-5"));
+}
+
+void test_c8_parse_int_WhereIntOverflows(void) {
+    TEST_ASSERT_EQUAL_INT(INT_MAX, c8_parse_int("$7FFFFFFF"));
+    TEST_ASSERT_EQUAL_INT(-1, c8_parse_int("$80000000"));
+    TEST_ASSERT_EQUAL_INT(-1, c8_parse_int("4294967297"));
+    TEST_ASSERT_EQUAL_INT(-1, c8_parse_int("99999999999999999999999"));
+}
+
+void test_c8_parse_int_WhereStringHasSurroundingWhitespace(void) {
+    TEST_ASSERT_EQUAL_INT(0x12, c8_parse_int(" 0x12\r\n"));
 }
 
 void test_c8_parse_int_WhereStringIsEmpty(void) { TEST_ASSERT_EQUAL_INT(-1, c8_parse_int(buf)); }
@@ -75,6 +104,10 @@ void test_c8_parse_int_WhereStringDoesNotContainInt(void) {
 void test_c8_trim_WhereStringIsOnlyWhitespace(void) {
     sprintf(buf, "      \t\t");
     TEST_ASSERT_EQUAL_INT(0, strlen(c8_trim(buf)));
+
+    // Nothing after the end of the string should be returned
+    memcpy(buf, " \0next", 7);
+    TEST_ASSERT_EQUAL_PTR(buf + 1, c8_trim(buf));
 }
 
 void test_c8_trim_WhereStringHasLeadingWhitespace(void) {
