@@ -119,6 +119,16 @@ INSTALL (
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
+# C8_VERSION is only defined on the command line when building libc8, so the
+# installed common.h has to contain the version
+set(C8_COMMON_H "${CMAKE_CURRENT_SOURCE_DIR}/c8/common.h")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${C8_COMMON_H}")
+file(READ "${C8_COMMON_H}" C8_COMMON_H_CONTENT)
+string(REPLACE "#define C8_VERSION \"unknown\"" "#define C8_VERSION \"${C8_VERSION}\""
+       C8_COMMON_H_CONTENT "${C8_COMMON_H_CONTENT}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/c8/common.h" "${C8_COMMON_H_CONTENT}")
+list(TRANSFORM LIBRARY_PUBLIC_HEADERS REPLACE "^.*/common\\.h$" "${CMAKE_CURRENT_BINARY_DIR}/c8/common.h")
+
 foreach(header IN LISTS LIBRARY_PUBLIC_HEADERS)
   get_filename_component(header_name ${header} NAME)
   install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/c8 RENAME ${header_name})
