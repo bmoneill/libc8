@@ -1,7 +1,5 @@
 var NAVTREEINDEX2 =
 {
-"unionC8__ArgValue.html":[3,0,2],
-"unionC8__ArgValue.html#ab51cd24d34f6509eafb5e059f4c7d10e":[3,0,2,1],
 "unionC8__ArgValue.html#acb559820d9ca11295b4500f179ef6392":[3,0,2,0],
 "util_8c.html":[4,0,1,0,0,11],
 "util_8c.html#a16ff0557197523227c41c191a09b2d2c":[4,0,1,0,0,11,1],
