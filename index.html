@@ -210,16 +210,17 @@ Graphics</h3>
 <blockquote class="doxtable">
 <p>&zwj;[!CAUTION] The X11 flag will change the keyboard delay rate for your <b>entire desktop</b>. This means that, while <code>chip8</code> is running (and after if it exits improperly), <b>all keyboard input</b> throughout your X11 session will have an <b>unusably high repeat rate for normal keyboard use</b>. </p>
 </blockquote>
-<p>If you would like to use a different graphics library, run <code>cmake</code> with <code>-DSDL2=OFF</code> and modify <code>Graphics_Required</code> in <a href="CMakeLists.txt">CMakeLists.txt</a>. If <code><a class="el" href="chip8_8c.html#a7fa8311797eec907da9f1ae1a770fa00" title="Main interpreter simulation loop. Exits when c8-&gt;running is 0.">c8_simulate()</a></code> is ever called in your code, you must implement these functions with your preferred graphics library:</p>
+<p>If you would like to use a different graphics library, run <code>cmake</code> with <code>-DSDL2=OFF -DTOOLS=OFF</code> and link your program with the static library (in <code>build/src</code>). The shared library may use its own placeholder functions instead of yours. You must implement all of these functions with your preferred graphics library, or your program may not link. They are declared in <a href="https://bmoneill.github.io/libc8/graphics_8h.html">c8/graphics.h</a>:</p>
 <ul>
-<li><a href="https://bmoneill.github.io/libc8/graphics_8h.html#a2e8bbd8d2fd84b5deada3dd3bdc03ab5"><code>void c8_deinit_graphics(void)</code></a></li>
-<li><a href="https://bmoneill.github.io/libc8/graphics_8h.html#a10c02b36be48214fec64cc6a9d4f20e4"><code>int c8_init_graphics(void)</code></a></li>
-<li><a href="https://bmoneill.github.io/libc8/graphics_8h.html#a57897d69496a19a080b3af70ce26c010"><code>void c8_render(c8_display_t *, int *)</code></a></li>
-<li><a href="https://bmoneill.github.io/libc8/graphics_8c.html#aeabec1bbe4ff6953cbd3ad4eb0ef069e"><code>void c8_sound_play(void)</code></a></li>
-<li><a href="https://bmoneill.github.io/libc8/graphics_8c.html#ab4a5d4072d61da0f397cf9e8cac3d7c0"><code>void c8_sound_stop(void)</code></a></li>
-<li><a href="https://bmoneill.github.io/libc8/graphics_8h.html#a020c1df5341d906fb19266b94235f884"><code>int c8_tick(int *, int)</code></a></li>
+<li><code>int <a class="el" href="graphics_8h.html#a5db679b42f3f7ce5aec081ae83fa8005" title="Initialize the graphics library.">c8_init_graphics(void)</a></code> - Initialize graphics. <code><a class="el" href="chip8_8c.html#a7fa8311797eec907da9f1ae1a770fa00" title="Main interpreter simulation loop. Exits when c8-&gt;running is 0.">c8_simulate()</a></code> does not call this, so call it yourself first.</li>
+<li><code>int <a class="el" href="graphics_8h.html#a1895f5efe875cbdbf9a61259e26f9ad5" title="Deinitialize the graphics library.">c8_deinit_graphics(void)</a></code> - Deinitialize graphics. This is called by <code><a class="el" href="chip8_8c.html#a52762f8a3c940953b944fe5e2a25a740" title="Deinitialize graphics and free c8.">c8_deinit()</a></code>.</li>
+<li><code>int <a class="el" href="graphics_8h.html#a16f26311ec06affdc694b5759771aa7a" title="Render the given display.">c8_render(C8_Display *, int *)</a></code> - Draw the display using the given background and foreground colors (24-bit RGB).</li>
+<li><code>int <a class="el" href="graphics_8h.html#a020c1df5341d906fb19266b94235f884" title="Process keypresses.">c8_tick(int *)</a></code> - Set the state (1 if pressed, 0 if not) of each of the 18 keys. The first 16 are the CHIP-8 keys, and the last two enable and disable debug mode.</li>
+<li><code>int <a class="el" href="graphics_8h.html#a2df22abf4cee9582afea9418393599ee" title="Start playing the sound.">c8_sound_play(void)</a></code> - Play sound until <code><a class="el" href="graphics_8h.html#a07b609f534f35057634cae29876f0836" title="Stop the sound playing.">c8_sound_stop()</a></code> is called.</li>
+<li><code>int <a class="el" href="graphics_8h.html#a07b609f534f35057634cae29876f0836" title="Stop the sound playing.">c8_sound_stop(void)</a></code> - Stop the sound.</li>
 </ul>
-<p><b>Note</b>: the <code>all</code> and <code>tools</code> targets require <code>SDL2</code> to be <code>ON</code>.</p>
+<p><code><a class="el" href="graphics_8h.html#a020c1df5341d906fb19266b94235f884" title="Process keypresses.">c8_tick()</a></code> must return <code>-2</code> to quit, <code>-1</code> if no CHIP-8 key was released, or the value of the key that was released (<code>0</code> to <code>15</code>). All of the other functions must return <code>0</code> on success and a negative value on failure.</p>
+<p><b>Note</b>: the example tools can not be built without SDL2 or ncurses.</p>
 <h2><a class="anchor" id="autotoc_md23"></a>
 Testing</h2>
 <p>Testing is done using <a href="https://cmake.org/cmake/help/latest/manual/ctest.1.html">ctest</a> and <a href="https://github.com/ThrowTheSwitch/Unity">Unity</a>.</p>

@@ -122,7 +122,7 @@ Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><dl class="section note"><dt>Note</dt><dd>NOT EXPORTED</dd></dl>
-<p>ncurses graphics implementation. When <code>NCURSES</code> is defined, overrides weak graphics utility function definitions in <code><a class="el" href="graphics_8c.html">graphics.c</a></code>. </p>
+<p>ncurses graphics implementation. This is only compiled when <code>SDL2</code> is off and <code>NCURSES</code> is on. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
 <a id="a1895f5efe875cbdbf9a61259e26f9ad5" name="a1895f5efe875cbdbf9a61259e26f9ad5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1895f5efe875cbdbf9a61259e26f9ad5">&#9670;&#160;</a></span>c8_deinit_graphics()</h2>
@@ -265,7 +265,7 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>-2 if quitting, -1 if no key was released, else returns value of key released. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>-1 if no CHIP-8 key was released, else returns value of key released. </dd></dl>
 
 </div>
 </div>
