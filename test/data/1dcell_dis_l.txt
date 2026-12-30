@@ -1,6 +1,7 @@
-JP label1
-label4:
-.DW 0x807C
+JP label4
+.DB 0x80
+label1:
+.DB 0x7C
 .DW 0x016D
 .DW 0x0022
 CALL $168
@@ -41,8 +42,9 @@ AND VE, V7
 CALL $74F
 .DW 0x0012
 SNE V5, 0x00
-label5:
-.DW 0xEE00
+.DB 0xEE
+label3:
+.DB 0x00
 .DW 0xE06D
 .DW 0x006C
 .DW 0x058B
@@ -70,11 +72,11 @@ CALL $973
 SNE V5, 0x00
 .DW 0xEE00
 .DW 0x0000
-label1:
+label4:
 LD VA, 0x14
-CALL label5
-label6:
-CALL label4
+CALL label3
+label5:
+CALL label1
 SNE VC, 0x1F
-CALL label5
-JP label6
+CALL label3
+JP label5

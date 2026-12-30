@@ -16,19 +16,9 @@
 #define C8_ARG_VERBOSE 1
 
 /**
- * @brief Maximum line length
- */
-#define C8_ENCODE_MAX_LINE_LENGTH 100
-
-/**
  * @brief Maximum number of words per line
  */
 #define C8_ENCODE_MAX_WORDS 100
-
-/**
- * @brief Maximum number of lines
- */
-#define C8_ENCODE_MAX_LINES 500
 
 /**
  * @brief Source code (will be manipulated when encoding)

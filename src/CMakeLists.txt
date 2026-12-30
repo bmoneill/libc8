@@ -56,6 +56,8 @@ elseif(NCURSES)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DX11")
   endif()
   list(APPEND LIBRARY_PRIVATE_SRC "${LIBRARY_BASE_PATH}/c8/private/graphics_ncurses.c")
+else()
+  list(APPEND LIBRARY_PRIVATE_SRC "${LIBRARY_BASE_PATH}/c8/private/graphics_none.c")
 endif()
 
 

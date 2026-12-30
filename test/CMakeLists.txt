@@ -35,6 +35,13 @@ add_libc8_test(simulate)
 add_libc8_test(symbol)
 add_libc8_test(util)
 
+if(SDL2)
+  find_package(SDL2 REQUIRED)
+  find_package(SDL2_mixer REQUIRED)
+  add_libc8_test(graphics_sdl2)
+  target_link_libraries(graphics_sdl2_tests SDL2::SDL2 SDL2_mixer::SDL2_mixer)
+endif()
+
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_libc8_test(debug_linux)
   add_libc8_test(exception)

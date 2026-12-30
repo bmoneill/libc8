@@ -2,8 +2,8 @@
  * @file c8/private/graphics_ncurses.c
  * @note NOT EXPORTED
  *
- * ncurses graphics implementation. When `NCURSES` is defined, overrides weak
- * graphics utility function definitions in `graphics.c`.
+ * ncurses graphics implementation. This is only compiled when `SDL2` is off and
+ * `NCURSES` is on.
  */
 
 #include "../common.h"
@@ -45,8 +45,8 @@ int           c8_init_graphics(void) {
 #ifdef X11
     x11display = XOpenDisplay(NULL);
     if (!x11display) {
-        C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Failed to open X11 display");
         endwin();
+        C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Failed to open X11 display");
         return C8_GRAPHICS_EXCEPTION;
     }
 
@@ -54,8 +54,10 @@ int           c8_init_graphics(void) {
     Status s = XkbSetAutoRepeatRate(x11display, XkbUseCoreKbd, 10, 10);
 
     if (s != True) {
-        C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Failed to set X11 auto-repeat rate");
+        XCloseDisplay(x11display);
+        x11display = NULL;
         endwin();
+        C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Failed to set X11 auto-repeat rate");
         return C8_GRAPHICS_EXCEPTION;
     }
     XFlush(x11display);
@@ -94,9 +96,12 @@ int c8_sound_stop(void) {
  */
 int c8_deinit_graphics(void) {
 #ifdef X11
-    XkbSetAutoRepeatRate(x11display, XkbUseCoreKbd, c8_old_xkb_rate, c8_old_xkb_delay);
-    XFlush(x11display);
-    XCloseDisplay(x11display);
+    if (x11display) {
+        XkbSetAutoRepeatRate(x11display, XkbUseCoreKbd, c8_old_xkb_rate, c8_old_xkb_delay);
+        XFlush(x11display);
+        XCloseDisplay(x11display);
+        x11display = NULL;
+    }
 #endif
 
     if (cursor_visibility == ERR) {
@@ -127,9 +132,14 @@ int c8_render(C8_Display* display, int* colors) {
     getmaxyx(stdscr, rows, cols);
 
     if (rows < display_height || cols < display_width) {
+        // Leave the ncurses screen, or the message will disappear along with it
+        endwin();
         C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Window too small.")
         return C8_GRAPHICS_EXCEPTION;
     }
+
+    // Remove what is left from high-resolution mode
+    erase();
 
     for (int y = 0; y < display_height; y++) {
         for (int x = 0; x < display_width; x++) {
@@ -155,8 +165,7 @@ int c8_render(C8_Display* display, int* colors) {
  *
  * @param keys pointer to int arr of keys
  *
- * @return -2 if quitting, -1 if no key was released, else returns value
- * of key released.
+ * @return -1 if no CHIP-8 key was released, else returns value of key released.
  */
 int c8_tick(int* keys) {
     int released = -1;
@@ -177,7 +186,7 @@ int c8_tick(int* keys) {
         }
     }
 
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < 16; i++) {
         if (!current_keys[i] && keys[i]) {
             released = i;
         }
