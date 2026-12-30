@@ -65,8 +65,10 @@ int c8_parse_int(const char* s) {
         s += 2;
     }
 
-    // strtoll would also accept a sign or more whitespace here
-    if (!isxdigit((unsigned char) s[0])) {
+    // strtoll would also accept a sign, more whitespace, or another prefix here
+    c = toupper((unsigned char) s[0]);
+    if (!isxdigit((unsigned char) c)
+        || (c == '0' && base == 16 && toupper((unsigned char) s[1]) == 'X')) {
         return -1;
     }
 
