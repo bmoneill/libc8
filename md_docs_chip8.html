@@ -106,34 +106,31 @@ Table of Contents</h1>
 </ul>
 <h1><a class="anchor" id="autotoc_md2"></a>
 Usage</h1>
-<div class="fragment"><div class="line">chip8 [-dhsvV] [-c clockspeed] [-f small,big] [-p file] [-P colors] [-q quirks] file</div>
+<div class="fragment"><div class="line">chip8 [-dsvV] [-c tickspeed] [-f small,big] [-p file] [-P colors] [-q quirks] file</div>
 </div><!-- fragment --><h2><a class="anchor" id="autotoc_md3"></a>
 Options</h2>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Option   </th><th class="markdownTableHeadNone">Description    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>-c</code>   </td><td class="markdownTableBodyNone">Sets the number of instructions to be executed per second (<b>default: 720</b>).    </td></tr>
+<td class="markdownTableBodyNone"><code>-c</code>   </td><td class="markdownTableBodyNone">Sets the number of instructions to be executed per second (<b>default: 1000</b>).    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>-d</code>   </td><td class="markdownTableBodyNone">Enables debug mode. This can be used to add breakpoints, display the current memory, and step through instructions individually.    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>-f</code>   </td><td class="markdownTableBodyNone">Loads the specified comma-separated fonts. Big font is optional.    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>-h</code>   </td><td class="markdownTableBodyNone">Prints the usage string.    </td></tr>
+<td class="markdownTableBodyNone"><code>-p</code>   </td><td class="markdownTableBodyNone">Loads a color palette from a file containing two newline-separated 24-bit hex codes (prefixed by <code>0x</code> or <code>x</code>).    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>-p</code>   </td><td class="markdownTableBodyNone">Loads a color palette from a file containing two newline-separated 24-bit hex codes (optionally prefixed by <code>0x</code>, <code>x</code>, or <code>$</code>).    </td></tr>
+<td class="markdownTableBodyNone"><code>-P</code>   </td><td class="markdownTableBodyNone">Sets the color palette from a string containing two comma-separated 24-bit hex codes (prefixed by <code>0x</code> or <code>x</code>).    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>-P</code>   </td><td class="markdownTableBodyNone">Sets the color palette from a string containing two comma-separated 24-bit hex codes (optionally prefixed like for <code>-p</code>).    </td></tr>
+<td class="markdownTableBodyNone"><code>-q</code>   </td><td class="markdownTableBodyNone">Sets the quirks to enable from string with non-separated quirk identifiers    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>-q</code>   </td><td class="markdownTableBodyNone">Sets the quirks to enable from string with non-separated quirk identifiers. All other quirks are disabled.    </td></tr>
-<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>-s</code>   </td><td class="markdownTableBodyNone">Enables SCHIP mode.    </td></tr>
-<tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>-v</code>   </td><td class="markdownTableBodyNone">Enables verbose mode. This will print each instruction that is executed.    </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>-v</code>   </td><td class="markdownTableBodyNone">Enables verbose mode. This will print each instruction that is executed.    </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>-V</code>   </td><td class="markdownTableBodyNone">Prints the version number.   </td></tr>
 </table>
-<p><code>chip8</code> exits with status 0 when the program ends or is quit (including with Ctrl-C), and with a non-zero status if an error occurs.</p>
 <h1><a class="anchor" id="autotoc_md4"></a>
 Keyboard Layout</h1>
 <div class="fragment"><div class="line">  Key       CHIP-8 keycode</div>
@@ -150,7 +147,7 @@ Fonts</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">octo   </td><td class="markdownTableBodyCenter">☑   </td><td class="markdownTableBodyCenter">☑    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">schip   </td><td class="markdownTableBodyCenter">❌   </td><td class="markdownTableBodyCenter">☑    </td></tr>
+<td class="markdownTableBodyNone">schip   </td><td class="markdownTableBodyCenter">☑   </td><td class="markdownTableBodyCenter">☑    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">fish   </td><td class="markdownTableBodyCenter">☑   </td><td class="markdownTableBodyCenter">☑    </td></tr>
 <tr class="markdownTableRowEven">
@@ -179,7 +176,6 @@ Quirks</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>v</code>   </td><td class="markdownTableBodyNone">After <code>AND</code>, <code>OR</code>, and <code>XOR</code>: Clear <code>VF</code>.   </td><td class="markdownTableBodyCenter">☑   </td><td class="markdownTableBodyCenter">❌   </td></tr>
 </table>
-<p>The defaults are not used if <code>-q</code> is given. For example, <code>-q vm</code> enables <code>v</code> and <code>m</code>, and disables all other quirks. <code>set quirks</code> in debug mode works the same way.</p>
 <h1><a class="anchor" id="autotoc_md7"></a>
 Debug mode</h1>
 <p>Debug mode can be enabled via the <code>-d</code> command-line argument or by pressing P at any time during execution. It can also be disabled at any time by pressing M.</p>
