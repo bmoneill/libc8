@@ -92,13 +92,13 @@ $(document).ready(function(){initNavTree('decode_8c.html',''); initResizable(); 
 <div class="header">
   <div class="summary">
 <a href="#define-members">Macros</a> &#124;
-<a href="#func-members">Functions</a> &#124;
-<a href="#var-members">Variables</a>  </div>
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">decode.c File Reference</div></div>
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="decode_8h_source.html">decode.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="common_8h_source.html">common.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="exception_8h_source.html">private/exception.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="symbol_8h_source.html">private/symbol.h</a>&quot;</code><br />
 <code>#include &lt;stdio.h&gt;</code><br />
 <code>#include &lt;stdlib.h&gt;</code><br />
@@ -112,23 +112,20 @@ Macros</h2></td></tr>
 <tr class="separator:acf260c821a4bd65200b578f40e3aad2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a20cabb10640e3bdee1b092584a3ffb13"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="decode_8c.html#a20cabb10640e3bdee1b092584a3ffb13">C8_RESULT_SIZE</a>&#160;&#160;&#160;32</td></tr>
 <tr class="separator:a20cabb10640e3bdee1b092584a3ffb13"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a325c198b0c7934d817eb8a1810686aa4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="decode_8c.html#a325c198b0c7934d817eb8a1810686aa4">C8_ROM_SIZE_MAX</a>&#160;&#160;&#160;(<a class="el" href="common_8h.html#a9225090846dc1403ea45590bb45804b3">C8_MEMSIZE</a> - <a class="el" href="common_8h.html#ad31055032e613d8a21356ece8394773d">C8_PROG_START</a>)</td></tr>
+<tr class="separator:a325c198b0c7934d817eb8a1810686aa4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a1a9370d74377ee6f6d2cb3a3bae0664b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="decode_8c.html#a1a9370d74377ee6f6d2cb3a3bae0664b">c8_decode</a> (FILE *input, FILE *output, int args)</td></tr>
-<tr class="memdesc:a1a9370d74377ee6f6d2cb3a3bae0664b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert bytecode from <code>input</code> to assembly and writes it to <code>output</code>.  <br /></td></tr>
-<tr class="separator:a1a9370d74377ee6f6d2cb3a3bae0664b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2169032c4c6eeca3d68a5e90d332d68e"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="decode_8c.html#a2169032c4c6eeca3d68a5e90d332d68e">c8_decode_instruction</a> (uint16_t in, uint8_t *label_map)</td></tr>
-<tr class="memdesc:a2169032c4c6eeca3d68a5e90d332d68e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decode <code>in</code> and return its assembly value.  <br /></td></tr>
-<tr class="separator:a2169032c4c6eeca3d68a5e90d332d68e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a17fe8f9d345dff9f77dfa61151f36bd4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="decode_8c.html#a17fe8f9d345dff9f77dfa61151f36bd4">c8_decode</a> (FILE *input, FILE *output, int args)</td></tr>
+<tr class="memdesc:a17fe8f9d345dff9f77dfa61151f36bd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert bytecode from <code>input</code> to assembly and writes it to <code>output</code>.  <br /></td></tr>
+<tr class="separator:a17fe8f9d345dff9f77dfa61151f36bd4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a718caea4830c5538a17cbfb3c534a461"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="decode_8c.html#a718caea4830c5538a17cbfb3c534a461">c8_decode_instruction</a> (uint16_t in, uint16_t *label_map)</td></tr>
+<tr class="memdesc:a718caea4830c5538a17cbfb3c534a461"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decode <code>in</code> and return its assembly value.  <br /></td></tr>
+<tr class="separator:a718caea4830c5538a17cbfb3c534a461"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acc7695f2a22ad4ef0f7028c1ce57b532"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="decode_8c.html#acc7695f2a22ad4ef0f7028c1ce57b532">c8_jump</a> (uint16_t in)</td></tr>
 <tr class="memdesc:acc7695f2a22ad4ef0f7028c1ce57b532"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the value to jump to if <code>n</code> is a jump instruction, or 0.  <br /></td></tr>
 <tr class="separator:acc7695f2a22ad4ef0f7028c1ce57b532"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:af76b23c9cb471f971acded59d2d08f3e"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="decode_8c.html#af76b23c9cb471f971acded59d2d08f3e">result</a> [32]</td></tr>
-<tr class="separator:af76b23c9cb471f971acded59d2d08f3e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Stuff for disassembling bytecode. </p>
@@ -175,15 +172,29 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<h2 class="groupheader">Function Documentation</h2>
-<a id="a1a9370d74377ee6f6d2cb3a3bae0664b" name="a1a9370d74377ee6f6d2cb3a3bae0664b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1a9370d74377ee6f6d2cb3a3bae0664b">&#9670;&#160;</a></span>c8_decode()</h2>
+<a id="a325c198b0c7934d817eb8a1810686aa4" name="a325c198b0c7934d817eb8a1810686aa4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a325c198b0c7934d817eb8a1810686aa4">&#9670;&#160;</a></span>C8_ROM_SIZE_MAX</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void c8_decode </td>
+          <td class="memname">#define C8_ROM_SIZE_MAX&#160;&#160;&#160;(<a class="el" href="common_8h.html#a9225090846dc1403ea45590bb45804b3">C8_MEMSIZE</a> - <a class="el" href="common_8h.html#ad31055032e613d8a21356ece8394773d">C8_PROG_START</a>)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="a17fe8f9d345dff9f77dfa61151f36bd4" name="a17fe8f9d345dff9f77dfa61151f36bd4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17fe8f9d345dff9f77dfa61151f36bd4">&#9670;&#160;</a></span>c8_decode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int c8_decode </td>
           <td>(</td>
           <td class="paramtype">FILE *&#160;</td>
           <td class="paramname"><em>input</em>, </td>
@@ -209,21 +220,24 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Convert bytecode from <code>input</code> to assembly and writes it to <code>output</code>. </p>
-<p><code>C8_DECODE_PRINT_ADDRESSES</code> should be AND'd to args to print addresses before each assembly instruction.</p>
-<p><code>C8_DECODE_DEFINE_LABELS</code> should be AND'd to args to define labels.</p>
+<p><code>C8_DECODE_PRINT_ADDRESSES</code> should be OR'd to args to print addresses before each assembly instruction.</p>
+<p><code>C8_DECODE_DEFINE_LABELS</code> should be OR'd to args to define labels.</p>
+<p><code>input</code> is read from its current position and does not have to be seekable. Nothing is written to <code>output</code> if it can not be read or is larger than the memory available to a ROM.</p>
+<p>Bytes which are not part of a whole instruction are written as <code>.DB</code>. These are the last byte of a ROM with an odd size, and both bytes of an instruction with a label pointing to its second byte.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">input</td><td>the CHIP-8 ROM file to disassemble </td></tr>
     <tr><td class="paramname">output</td><td>the file to write the assembly to </td></tr>
-    <tr><td class="paramname">args</td><td>0 with <code>C8_DECODE_PRINT_ADDRESSES</code> and/or <code>C8_DECODE_DEFINE_LABELS</code> optionally OR'd </td></tr>
+    <tr><td class="paramname">args</td><td>0 with <code>C8_DECODE_PRINT_ADDRESSES</code> and/or <code>C8_DECODE_DEFINE_LABELS</code> optionally OR'd</td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>0 if success, C8_IO_EXCEPTION or C8_INVALID_PARAMETER_EXCEPTION on error. </dd></dl>
 
 </div>
 </div>
-<a id="a2169032c4c6eeca3d68a5e90d332d68e" name="a2169032c4c6eeca3d68a5e90d332d68e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2169032c4c6eeca3d68a5e90d332d68e">&#9670;&#160;</a></span>c8_decode_instruction()</h2>
+<a id="a718caea4830c5538a17cbfb3c534a461" name="a718caea4830c5538a17cbfb3c534a461"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a718caea4830c5538a17cbfb3c534a461">&#9670;&#160;</a></span>c8_decode_instruction()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -237,7 +251,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">uint8_t *&#160;</td>
+          <td class="paramtype">uint16_t *&#160;</td>
           <td class="paramname"><em>label_map</em>&#160;</td>
         </tr>
         <tr>
@@ -249,7 +263,7 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Decode <code>in</code> and return its assembly value. </p>
-<p>Gets the assembly value of instruction <code>in</code>, stores it in the global variable <code>result</code>, and returns <code>result</code>.</p>
+<p>Gets the assembly value of instruction <code>in</code>, stores it in the static variable <code>result</code>, and returns <code>result</code>. The next call overwrites it.</p>
 <p>If <code>label_map</code> is not <code>NULL</code>, it should point to an aray of size <code>MEMSIZE</code>, with all "labeled" elements set to a unique, non-zero integer. All other elements should be zero.</p>
 <p>If <code>label_map</code> is not <code>NULL</code>, <code>label_map[nnn]</code> is greater than 0, and the instruction contains a nnn argument, a label name will be generated and used in the resulting string.</p>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -287,21 +301,6 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><code>in</code>'s <code>nnn</code> value if it exists, 0 otherwise. </dd></dl>
-
-</div>
-</div>
-<h2 class="groupheader">Variable Documentation</h2>
-<a id="af76b23c9cb471f971acded59d2d08f3e" name="af76b23c9cb471f971acded59d2d08f3e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af76b23c9cb471f971acded59d2d08f3e">&#9670;&#160;</a></span>result</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">char result[32]</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
 
 </div>
 </div>

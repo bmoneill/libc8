@@ -104,7 +104,14 @@ Usage</h2>
 <li><code>-o</code> writes the output to <code>outputfile</code>.</li>
 <li><code>-V</code> prints the version number.</li>
 </ul>
-<p>By default, <code>c8dis</code> will write to <code>stdout</code>. </p>
+<p>By default, <code>chip8dis</code> will write to <code>stdout</code>.</p>
+<h2><a class="anchor" id="autotoc_md15"></a>
+Notes</h2>
+<ul>
+<li>Labels are numbered in address order. Addresses outside of the ROM are not labeled.</li>
+<li>Bytes that are not part of a whole instruction are written as <code>.DB</code>. These are the last byte of a ROM with an odd size, and both bytes of an instruction with a label pointing to its second byte.</li>
+<li>ROMs larger than 3584 bytes do not fit in memory and are rejected. </li>
+</ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

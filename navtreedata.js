@@ -26,19 +26,19 @@ var NAVTREE =
 [
   [ "libc8", "index.html", [
     [ "chip8 (CHIP-8 Interpreter)", "md_docs_chip8.html", [
-      [ "Table of contents", "index.html#autotoc_md15", null ],
-      [ "Overview", "index.html#autotoc_md16", null ],
-      [ "Terminology", "index.html#autotoc_md17", null ],
-      [ "Building", "index.html#autotoc_md18", [
-        [ "Flags", "index.html#autotoc_md19", null ],
-        [ "Linux / macOS Build Instructions", "index.html#autotoc_md20", null ],
-        [ "Graphics", "index.html#autotoc_md21", null ]
+      [ "Table of contents", "index.html#autotoc_md16", null ],
+      [ "Overview", "index.html#autotoc_md17", null ],
+      [ "Terminology", "index.html#autotoc_md18", null ],
+      [ "Building", "index.html#autotoc_md19", [
+        [ "Flags", "index.html#autotoc_md20", null ],
+        [ "Linux / macOS Build Instructions", "index.html#autotoc_md21", null ],
+        [ "Graphics", "index.html#autotoc_md22", null ]
       ] ],
-      [ "Testing", "index.html#autotoc_md22", null ],
-      [ "Showcase", "index.html#autotoc_md23", null ],
-      [ "Further Reading", "index.html#autotoc_md24", null ],
-      [ "Bugs", "index.html#autotoc_md25", null ],
-      [ "License", "index.html#autotoc_md26", null ],
+      [ "Testing", "index.html#autotoc_md23", null ],
+      [ "Showcase", "index.html#autotoc_md24", null ],
+      [ "Further Reading", "index.html#autotoc_md25", null ],
+      [ "Bugs", "index.html#autotoc_md26", null ],
+      [ "License", "index.html#autotoc_md27", null ],
       [ "Table of Contents", "md_docs_chip8.html#autotoc_md1", null ],
       [ "Usage", "md_docs_chip8.html#autotoc_md2", [
         [ "Options", "md_docs_chip8.html#autotoc_md3", null ]
@@ -75,8 +75,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"graphics__sdl2_8c.html#a864fb458f70b70ba9072fcedfcccedaf",
-"util_8h.html#afed85962255262f3da3eaa60e66ec744"
+"graphics__sdl2_8c.html#a5db679b42f3f7ce5aec081ae83fa8005",
+"util_8h.html#aca82f40ee5a3c5e68502c2194b32140a"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

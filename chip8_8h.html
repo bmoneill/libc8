@@ -485,6 +485,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Load palette from the given path into <code>colors</code>. </p>
+<p>The first two lines of the file must each contain a 24-bit hex code, optionally prefixed by <code>0x</code>, <code>x</code>, or <code>$</code>. <code>colors</code> is not changed on failure.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">c8</td><td>where to store the color codes </td></tr>
@@ -523,6 +524,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Load palette from the given string into <code>colors</code>. </p>
+<p>The string must contain two comma-separated 24-bit hex codes, optionally prefixed by <code>0x</code>, <code>x</code>, or <code>$</code>. <code>colors</code> is not changed on failure.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">c8</td><td>where to store the color codes </td></tr>
@@ -562,12 +564,14 @@ Functions</h2></td></tr>
 
 <p>Load quirk flags from string. </p>
 <p>Quirk flags are specified as a string of characters, where each character represents a flag:</p><ul>
-<li><code>b</code>: bitwise quirks</li>
-<li><code>d</code>: draw quirks</li>
-<li><code>j</code>: jump quirks</li>
-<li><code>l</code>: load/store quirks</li>
-<li><code>s</code>: shift quirks</li>
+<li><code>c</code>: clipping quirk</li>
+<li><code>j</code>: jumping quirk</li>
+<li><code>m</code>: memory quirk</li>
+<li><code>r</code>: vertical blank (display wait) quirk</li>
+<li><code>s</code>: shifting quirk</li>
+<li><code>v</code>: VF reset quirk</li>
 </ul>
+<p>The given quirks are enabled and all others are disabled, so an empty string disables every quirk. <code>flags</code> is not changed on failure.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">c8</td><td>where to store flags </td></tr>
@@ -634,6 +638,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Main interpreter simulation loop. Exits when <code>c8-&gt;running</code> is 0. </p>
+<p><code>c8-&gt;running</code> is set to 1 when the loop starts. It may be set to 0 from a signal handler to stop the loop.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">c8</td><td>the <code><a class="el" href="structC8.html" title="Represents current state of the CHIP-8 interpreter.">C8</a></code> to simulate </td></tr>
