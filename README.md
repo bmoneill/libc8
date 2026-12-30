@@ -17,6 +17,7 @@
 - [Overview](#overview)
 - [Terminology](#terminology)
 - [Building](#building)
+  - [Using the library](#using-the-library)
   - [Graphics](#graphics)
 - [Testing](#testing)
 - [Showcase](#showcase)
@@ -86,15 +87,23 @@ for quirk identifiers and what they mean.
 Building is only officially supported on Linux and macOS, but it should be
 possible to build on Windows with minimal difficulty.
 
-You must have CMake installed with a minimum version of 3.31.6, SDL2, and
-a C99-compatible C compiler (e.g. GCC or Clang). On Windows, WSL or MinGW may be
-used to build and install the library.
+You must have the following installed. On Windows, WSL or MinGW may be used to
+build and install the library.
+
+- CMake 3.16 or newer
+- A C99-compatible C compiler (e.g. GCC or Clang)
+- SDL2 and SDL2_mixer 2.6 or newer (unless using `-DSDL2=OFF`)
+- ncurses (only for `-DNCURSES=ON`)
+- Xlib (only for `-DX11=ON`)
+- Ruby (only for `-DTEST=ON`)
 
 ### Flags
 
 - `-DTEST=ON` - Build the test suite.
 - `-DTOOLS=OFF` - Do not build the example tools (`chip8`, `chip8as`, and `chip8dis`).
 - `-DSDL2=OFF` - Do not use SDL2 for graphics (required for NCURSES or custom graphics).
+  The tools need a graphics library, so this must be used with either
+  `-DNCURSES=ON` or `-DTOOLS=OFF`.
 - `-DNCURSES=ON` - Use ncurses for graphics instead of SDL2.
 - `-DX11=ON` - Use X11 for keyboard event handling (used alongside NCURSES).
   This will change the keyboard delay rate for your entire desktop, so use with
@@ -110,7 +119,24 @@ cmake --build build
 sudo cmake --install build
 ```
 
-This will build and install libc8 as well as the example tools.
+This will build and install libc8 as well as the example tools. To install
+somewhere other than `/usr/local`, add `--prefix <directory>` to the last command.
+
+On Linux, run `sudo ldconfig` after installing to `/usr/local` for the first time.
+Otherwise, programs that link to libc8 may fail to find the shared library.
+
+### Using the library
+
+A [pkg-config](https://www.freedesktop.org/wiki/Software/pkg-config/) file is
+installed along with the shared and static libraries:
+
+```bash
+cc example.c $(pkg-config --cflags --libs libc8)
+```
+
+Add `--static` when linking to the static library. The headers may be included
+from both C and C++. Functions that can fail return one of the error codes in
+[error.h](src/c8/error.h).
 
 ### Graphics
 
@@ -158,10 +184,11 @@ return `0` on success and a negative value on failure.
 
 Testing is done using
 [ctest](https://cmake.org/cmake/help/latest/manual/ctest.1.html) and
-[Unity](https://github.com/ThrowTheSwitch/Unity).
+[Unity](https://github.com/ThrowTheSwitch/Unity), which is included as a
+submodule. Ruby is required to generate the test runners.
 
 ```bash
-git submodule update
+git submodule update --init
 cmake -S . -B build -DTEST=ON
 cmake --build build
 cd build

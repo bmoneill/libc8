@@ -1,11 +1,7 @@
-project("libc8" C)
-
 # Global Parameters
 
 set(PROJECT_NAME "libc8")
 set(LIBRARY_NAME "c8")
-
-include(GNUInstallDirs)
 
 
 set(LIBRARY_BASE_PATH ".")
@@ -35,6 +31,7 @@ set(LIBRARY_PUBLIC_HEADERS
  "${LIBRARY_BASE_PATH}/c8/common.h"
  "${LIBRARY_BASE_PATH}/c8/decode.h"
  "${LIBRARY_BASE_PATH}/c8/encode.h"
+ "${LIBRARY_BASE_PATH}/c8/error.h"
  "${LIBRARY_BASE_PATH}/c8/font.h"
  "${LIBRARY_BASE_PATH}/c8/graphics.h"
 )
@@ -69,7 +66,15 @@ add_library (
  ${LIBRARY_NAME}_static STATIC ${LIBRARY_PUBLIC_SRC} ${LIBRARY_PRIVATE_SRC}
 )
 
-if(SDL2 AND HOMEBREW)
+# Install as c8 rather than c8_static so that -lc8 finds either library
+set_target_properties(${LIBRARY_NAME}_static PROPERTIES OUTPUT_NAME ${LIBRARY_NAME})
+
+set_target_properties(${LIBRARY_NAME} PROPERTIES
+  VERSION ${PROJECT_VERSION}
+  SOVERSION ${PROJECT_VERSION_MAJOR}
+)
+
+if(APPLE AND SDL2 AND HOMEBREW)
   target_include_directories(${LIBRARY_NAME} PRIVATE "/opt/homebrew/include")
   target_include_directories(${LIBRARY_NAME}_static PRIVATE "/opt/homebrew/include")
 endif()
@@ -90,13 +95,16 @@ endif()
 if(SDL2)
   target_link_libraries(${LIBRARY_NAME} PRIVATE SDL2::SDL2 SDL2_mixer::SDL2_mixer)
   target_link_libraries(${LIBRARY_NAME}_static PRIVATE SDL2::SDL2 SDL2_mixer::SDL2_mixer)
+  set(C8_PC_REQUIRES_PRIVATE "sdl2 SDL2_mixer")
 elseif(NCURSES)
   target_link_libraries(${LIBRARY_NAME} PRIVATE ncurses)
   target_link_libraries(${LIBRARY_NAME}_static PRIVATE ncurses)
+  set(C8_PC_LIBS_PRIVATE "-lncurses")
 
   if(X11)
     target_link_libraries(${LIBRARY_NAME} PRIVATE X11)
     target_link_libraries(${LIBRARY_NAME}_static PRIVATE X11)
+    string(APPEND C8_PC_LIBS_PRIVATE " -lX11")
   endif()
 endif()
 
@@ -105,11 +113,22 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g")
 
 # Library installation directives
 INSTALL (
-    TARGETS ${LIBRARY_NAME}
+    TARGETS ${LIBRARY_NAME} ${LIBRARY_NAME}_static
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
 foreach(header IN LISTS LIBRARY_PUBLIC_HEADERS)
   get_filename_component(header_name ${header} NAME)
   install(FILES ${header} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/c8 RENAME ${header_name})
 endforeach()
+
+# pkg-config file, with paths relative to its own location so that
+# `cmake --install --prefix` works
+file(RELATIVE_PATH C8_PC_PREFIX "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig" "${CMAKE_INSTALL_PREFIX}")
+file(RELATIVE_PATH C8_PC_LIBDIR "${CMAKE_INSTALL_PREFIX}" "${CMAKE_INSTALL_FULL_LIBDIR}")
+file(RELATIVE_PATH C8_PC_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}" "${CMAKE_INSTALL_FULL_INCLUDEDIR}")
+string(REGEX REPLACE "/$" "" C8_PC_PREFIX "${C8_PC_PREFIX}")
+configure_file(libc8.pc.in libc8.pc @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libc8.pc" DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

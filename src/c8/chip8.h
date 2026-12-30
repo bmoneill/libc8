@@ -8,6 +8,7 @@
 #define C8_CHIP8_H
 
 #include "common.h"
+#include "error.h"
 #include "graphics.h"
 
 #include <stdint.h>
@@ -100,6 +101,10 @@ typedef struct {
     int        mode; //!< Interpreter mode (C8_MODE_CHIP8, C8_MODE_SCHIP)
 } C8;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void        c8_deinit(C8*);
 C8*         c8_init(const char*, int);
 int         c8_load_palette_s(C8*, char*);
@@ -109,5 +114,9 @@ int         c8_load_rom(C8*, const char*);
 int         c8_simulate(C8*);
 int         c8_validate(const C8*);
 const char* c8_version(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
