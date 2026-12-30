@@ -65,7 +65,7 @@ The following quirks are available:
 
 | Quirk | Definition                                                              | CHIP-8 Default | SCHIP Default |
 | ----- | ----------------------------------------------------------------------- | :------------: | :-----------: |
-| `c`   | Clip sprites at bottom edge of screen instead of wrapping.              |       ☑       |      ☑       |
+| `c`   | Clip sprites at bottom and right edges of screen instead of wrapping.   |       ☑       |      ☑       |
 | `j`   | For `JP V0, nnn`: Jump to `nnn + V[(nnn>>8)&0xF]` instead.              |       ❌       |      ☑       |
 | `m`   | After `LD [I], Vx` and `LD Vx, [I]`: Set `I` to address `I + x + 1`.    |       ☑       |      ❌       |
 | `r`   | `DRW` halts execution until the next frame.                             |       ☑       |      ☑       |
