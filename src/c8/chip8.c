@@ -14,7 +14,7 @@
 #include "private/instruction.h"
 #include "private/util.h"
 
-#include <signal.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,14 +22,31 @@
 
 #ifdef _WIN32
 #include <windows.h>
-#else
-#include <unistd.h>
 #endif
 
 #define C8_DEBUG(c) (c->flags & C8_FLAG_DEBUG)
 
+/**
+ * @brief Mask of all quirk flags
+ */
+#define C8_QUIRKS                                                                                  \
+    (C8_FLAG_QUIRK_VF_RESET | C8_FLAG_QUIRK_MEMORY | C8_FLAG_QUIRK_CLIPPING                        \
+     | C8_FLAG_QUIRK_SHIFTING | C8_FLAG_QUIRK_JUMPING | C8_FLAG_QUIRK_VBLANK)
+
+/**
+ * @brief Seconds between frames
+ */
+#define C8_FRAME_PERIOD (1.0 / 60.0)
+
+/**
+ * @brief Maximum number of seconds that `c8_simulate` may be behind and still catch up
+ */
+#define C8_MAX_LAG 0.1
+
 C8_STATIC double c8_get_time(void);
-C8_STATIC void   c8_handle_signal(int);
+C8_STATIC double c8_next_deadline(double, double, double);
+C8_STATIC int    c8_parse_color(const char*, size_t);
+C8_STATIC void   c8_sleep(double);
 
 /**
  * @brief Deinitialize graphics and free c8
@@ -54,11 +71,12 @@ void c8_deinit(C8* c8) {
  * @return pointer to initialized `C8`, or NULL on failure.
  */
 C8* c8_init(const char* path, int flags) {
-    int res;
+    C8* c8 = (C8*) calloc(1, sizeof(C8));
+    if (!c8) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Could not allocate memory for C8.");
+        return NULL;
+    }
 
-    signal(SIGINT, c8_handle_signal);
-
-    C8* c8           = (C8*) calloc(1, sizeof(C8));
     c8->flags        = flags;
     c8->tickSpeed    = C8_TICK_SPEED;
     c8->colors[1]    = 0xFFFFFF;
@@ -78,40 +96,39 @@ C8* c8_init(const char* path, int flags) {
 /**
  * @brief Load palette from the given string into `colors`.
  *
+ * The string must contain two comma-separated 24-bit hex codes, optionally
+ * prefixed by `0x`, `x`, or `$`. `colors` is not changed on failure.
+ *
  * @param c8 where to store the color codes
  * @param s string to load
  *
  * @return 0 if success, C8_INVALID_PARAMETER_EXCEPTION if failure
  */
 int c8_load_palette_s(C8* c8, char* s) {
-    char* c[2] = { NULL, NULL };
-    int   len  = strlen(s);
+    int         bg    = -1;
+    int         fg    = -1;
+    const char* comma = strchr(s, ',');
 
-    c[0]       = s;
-    for (int i = 0; i < len; i++) {
-        if (s[i] == ',') {
-            s[i] = '\0';
-            c[1] = &s[i + 1];
-        }
+    if (comma) {
+        bg = c8_parse_color(s, comma - s);
+        fg = c8_parse_color(comma + 1, strlen(comma + 1));
     }
 
-    if (!c[1]) {
+    if (bg == -1 || fg == -1) {
         C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid color palette: %s", s);
         return C8_INVALID_PARAMETER_EXCEPTION;
     }
 
-    for (int i = 0; i < 2; i++) {
-        if ((c8->colors[i] = c8_parse_int(c[i])) == -1) {
-            C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid color palette: %s", s);
-            return C8_INVALID_PARAMETER_EXCEPTION;
-        }
-    }
-
+    c8->colors[0] = bg;
+    c8->colors[1] = fg;
     return 0;
 }
 
 /**
  * @brief Load palette from the given path into `colors`.
+ *
+ * The first two lines of the file must each contain a 24-bit hex code,
+ * optionally prefixed by `0x`, `x`, or `$`. `colors` is not changed on failure.
  *
  * @param c8 where to store the color codes
  * @param path palette file location
@@ -119,28 +136,32 @@ int c8_load_palette_s(C8* c8, char* s) {
  * @return 0 if success, C8_IO_EXCEPTION or C8_INVALID_PARAMETER_EXCEPTION if failure
  */
 int c8_load_palette_f(C8* c8, const char* path) {
-    char buf[64];
-    buf[0]  = '$';
+    char  buf[64];
+    int   colors[2];
     FILE* f = fopen(path, "r");
     if (!f) {
         C8_EXCEPTION(C8_IO_EXCEPTION, "Could not open color palette file: %s", path);
         return C8_IO_EXCEPTION;
     }
+
     for (int i = 0; i < 2; i++) {
-        int   c;
-        char* s = fgets(buf + 1, 64 - 1, f);
-        if (!s) {
+        if (!fgets(buf, sizeof(buf), f)) {
             C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid color palette.");
+            fclose(f);
             return C8_INVALID_PARAMETER_EXCEPTION;
         }
-        if ((c = c8_parse_int(buf)) == -1 || c > 0xFFFFFF) {
+
+        buf[strcspn(buf, "\r\n")] = '\0';
+        if ((colors[i] = c8_parse_color(buf, strlen(buf))) == -1) {
             C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid color palette: %s", buf);
+            fclose(f);
             return C8_INVALID_PARAMETER_EXCEPTION;
         }
-        c8->colors[i] = c;
     }
 
     fclose(f);
+    c8->colors[0] = colors[0];
+    c8->colors[1] = colors[1];
     return 0;
 }
 
@@ -148,42 +169,50 @@ int c8_load_palette_f(C8* c8, const char* path) {
  * @brief Load quirk flags from string
  *
  * Quirk flags are specified as a string of characters, where each character represents a flag:
- * - `b`: bitwise quirks
- * - `d`: draw quirks
- * - `j`: jump quirks
- * - `l`: load/store quirks
- * - `s`: shift quirks
+ * - `c`: clipping quirk
+ * - `j`: jumping quirk
+ * - `m`: memory quirk
+ * - `r`: vertical blank (display wait) quirk
+ * - `s`: shifting quirk
+ * - `v`: VF reset quirk
+ *
+ * The given quirks are enabled and all others are disabled, so an empty string
+ * disables every quirk. `flags` is not changed on failure.
  *
  * @param c8 where to store flags
  * @param s string to get quirks from
  * @return 0 if success, C8_INVALID_PARAMETER_EXCEPTION if failure
  */
 int c8_load_quirks(C8* c8, const char* s) {
+    int quirks = 0;
+
     for (size_t i = 0; i < strlen(s); i++) {
         switch (s[i]) {
         case 'v':
-            c8->flags ^= C8_FLAG_QUIRK_VF_RESET;
+            quirks |= C8_FLAG_QUIRK_VF_RESET;
             break;
         case 'm':
-            c8->flags ^= C8_FLAG_QUIRK_MEMORY;
+            quirks |= C8_FLAG_QUIRK_MEMORY;
             break;
         case 'c':
-            c8->flags ^= C8_FLAG_QUIRK_CLIPPING;
+            quirks |= C8_FLAG_QUIRK_CLIPPING;
             break;
         case 's':
-            c8->flags ^= C8_FLAG_QUIRK_SHIFTING;
+            quirks |= C8_FLAG_QUIRK_SHIFTING;
             break;
         case 'j':
-            c8->flags ^= C8_FLAG_QUIRK_JUMPING;
+            quirks |= C8_FLAG_QUIRK_JUMPING;
             break;
         case 'r':
-            c8->flags ^= C8_FLAG_QUIRK_VBLANK;
+            quirks |= C8_FLAG_QUIRK_VBLANK;
             break;
         default:
             C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid quirk: %c", s[i]);
             return C8_INVALID_PARAMETER_EXCEPTION;
         }
     }
+
+    c8->flags = (c8->flags & ~C8_QUIRKS) | quirks;
     return 0;
 }
 
@@ -196,21 +225,25 @@ int c8_load_quirks(C8* c8, const char* s) {
  * @return 0 if success, C8_IO_EXCEPTION or C8_INVALID_PARAMETER_EXCEPTION on error.
  */
 int c8_load_rom(C8* c8, const char* addr) {
-    FILE*         f;
-    unsigned long size;
+    FILE* f;
+    long  size;
 
-    f = fopen(addr, "r");
+    f = fopen(addr, "rb");
     if (!f) {
         C8_EXCEPTION(C8_IO_EXCEPTION, "Could not open ROM file: %s", addr);
         return C8_IO_EXCEPTION;
     }
 
     /* Get file size */
-    fseek(f, 0, SEEK_END);
-    size = ftell(f);
-    if (ftell(f) > (0x1000 - 0x200)) {
+    if (fseek(f, 0, SEEK_END) != 0 || (size = ftell(f)) < 0) {
+        C8_EXCEPTION(C8_IO_EXCEPTION, "Could not get size of ROM file: %s", addr);
+        fclose(f);
+        return C8_IO_EXCEPTION;
+    }
+    if (size > (0x1000 - 0x200)) {
         /* File is too big, failure */
         C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "ROM file too big: %s", addr);
+        fclose(f);
         return C8_INVALID_PARAMETER_EXCEPTION;
     }
     rewind(f);
@@ -219,6 +252,7 @@ int c8_load_rom(C8* c8, const char* addr) {
     unsigned long l = fread(c8->mem + C8_PROG_START, size, 1, f);
     if (l != 1) {
         C8_EXCEPTION(C8_IO_EXCEPTION, "Error occurred while reading ROM file.");
+        fclose(f);
         return C8_IO_EXCEPTION;
     }
     fclose(f);
@@ -228,13 +262,18 @@ int c8_load_rom(C8* c8, const char* addr) {
 /**
  * @brief Main interpreter simulation loop. Exits when `c8->running` is 0.
  *
+ * `c8->running` is set to 1 when the loop starts. It may be set to 0 from a
+ * signal handler to stop the loop.
+ *
  * @param c8 the `C8` to simulate
  * @return 0 if success, exception code on failure
  */
 int c8_simulate(C8* c8) {
     int debugRet;
     int ret;
-    int step = 1;
+    int result  = 0;
+    int step    = 1; // Stop at the next instruction?
+    int resumed = 0; // Already stopped at the next instruction?
 
     srand(time(NULL));
 
@@ -245,31 +284,18 @@ int c8_simulate(C8* c8) {
         return ret;
     }
 
-    const double refresh_rate          = 1.0 / 60.0;
-    double       last                  = c8_get_time();
-    double       acc                   = 0.0;
-    int          instructions_executed = 0;
-    int          new_frame             = 0;
+    double nextTick  = c8_get_time();
+    double nextFrame = nextTick + C8_FRAME_PERIOD;
 
     while (c8->running) {
-        double current = c8_get_time();
-        acc += current - last;
-        last = current;
+        /* Sleep until the next instruction or frame is due, whichever is first */
+        double now      = c8_get_time();
+        double deadline = (c8->waitingForDraw || nextFrame < nextTick) ? nextFrame : nextTick;
 
-        if (acc >= refresh_rate) {
-            new_frame = 1;
-            acc -= refresh_rate;
+        if (now < deadline) {
+            c8_sleep(deadline - now);
+            now = c8_get_time();
         }
-
-        if (c8->waitingForDraw && !new_frame) {
-            continue;
-        }
-
-#ifdef _WIN32
-        Sleep(1000 / c8->tickSpeed);
-#else
-        usleep(1000000 / c8->tickSpeed);
-#endif
 
         int t = c8_tick(c8->key);
 
@@ -279,7 +305,19 @@ int c8_simulate(C8* c8) {
             continue;
         }
 
-        if (new_frame) {
+        if (t < -2) {
+            /* Failed to get keys */
+            result = t;
+            break;
+        }
+
+        if (c8->waitingForKey && t >= 0) {
+            /* Waiting for key and a key was released */
+            c8->V[c8->VK]     = t;
+            c8->waitingForKey = 0;
+        }
+
+        if (now >= nextFrame) {
             /* Update timers and draw */
             if (c8->dt > 0) {
                 c8->dt--;
@@ -294,11 +332,16 @@ int c8_simulate(C8* c8) {
             }
 
             if (c8_render(&c8->display, c8->colors) < 0) {
-                return C8_GRAPHICS_EXCEPTION;
+                result = C8_GRAPHICS_EXCEPTION;
+                break;
             }
 
-            c8->waitingForDraw = 0;
-            new_frame          = 0;
+            if (c8->waitingForDraw) {
+                c8->waitingForDraw = 0;
+                nextTick           = now;
+            }
+
+            nextFrame = c8_next_deadline(nextFrame, C8_FRAME_PERIOD, now);
         }
 
         if (c8->key[16]) {
@@ -314,38 +357,58 @@ int c8_simulate(C8* c8) {
             }
         }
 
-        if (C8_DEBUG(c8) && (c8_has_breakpoint(c8, c8->pc) || step)) {
-            /* Call debug REPL and process return value */
+        if (c8->waitingForDraw || now < nextTick) {
+            /* No instruction is due yet */
+            continue;
+        }
+
+        nextTick = c8_next_deadline(nextTick, 1.0 / c8->tickSpeed, now);
+
+        if (C8_DEBUG(c8) && (step || (!resumed && c8_has_breakpoint(c8, c8->pc)))) {
+            /* Call debug REPL and process return value. The timers are stopped until it returns */
+            if (c8->st > 0) {
+                c8_sound_stop();
+            }
+
             debugRet = c8_debug_repl(c8);
+
+            if (c8->st > 0 && debugRet != C8_DEBUG_QUIT) {
+                c8_sound_play();
+            }
 
             switch (debugRet) {
             case C8_DEBUG_QUIT:
                 c8->running = 0;
                 continue;
+            case C8_DEBUG_CONTINUE:
+                step = 0;
+                break;
             case C8_DEBUG_STEP:
                 step = 1;
                 break;
             }
-        }
 
-        if (c8->waitingForKey && t >= 0) {
-            /* Waiting for key and a key was released */
-            c8->V[c8->VK]     = t;
-            c8->waitingForKey = 0;
+            resumed = 1;
         }
 
         if (!c8->waitingForKey) {
             /* Not waiting for key, parse next instruction */
-            ret = c8_parse_instruction(c8);
+            resumed = 0;
+            ret     = c8_parse_instruction(c8);
 
             if (ret < 0) {
-                return ret;
+                result = ret;
+                break;
             }
 
-            c8->pc += ret;
+            c8->pc = (c8->pc + ret) & (C8_MEMSIZE - 1);
         }
     }
-    return 0;
+
+    if (c8->st > 0) {
+        c8_sound_stop();
+    }
+    return result;
 }
 
 /**
@@ -360,12 +423,36 @@ int c8_validate(const C8* c8) {
         return C8_INVALID_STATE_EXCEPTION;
     }
 
-    if (c8->pc > C8_MEMSIZE) {
+    if (c8->pc > C8_MEMSIZE - 2) {
+        /* Instructions are 2 bytes, so the last byte is not a valid address either */
         C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION,
                      "PC out of bounds: 0x%04X > 0x%04X",
                      c8->pc,
-                     C8_MEMSIZE)
+                     C8_MEMSIZE - 2)
         return C8_INVALID_STATE_EXCEPTION;
+    }
+
+    if (c8->I >= C8_MEMSIZE) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION,
+                     "I out of bounds: 0x%04X > 0x%04X",
+                     c8->I,
+                     C8_MEMSIZE - 1)
+        return C8_INVALID_STATE_EXCEPTION;
+    }
+
+    if (c8->sp > C8_STACK_SIZE) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "SP out of bounds: %d > %d", c8->sp, C8_STACK_SIZE)
+        return C8_INVALID_STATE_EXCEPTION;
+    }
+
+    for (int i = 0; i < C8_STACK_SIZE; i++) {
+        if (c8->stack[i] > C8_MEMSIZE - 2) {
+            C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION,
+                         "Stack address out of bounds: 0x%04X > 0x%04X",
+                         c8->stack[i],
+                         C8_MEMSIZE - 2)
+            return C8_INVALID_STATE_EXCEPTION;
+        }
     }
 
     if (c8->tickSpeed <= 0) {
@@ -380,7 +467,7 @@ int c8_validate(const C8* c8) {
         return C8_INVALID_STATE_EXCEPTION;
     }
 
-    if (c8->mode < C8_MODE_CHIP8 || c8->mode > C8_MODE_XOCHIP) {
+    if (c8->mode < C8_MODE_CHIP8 || c8->mode > C8_MODE_SCHIP) {
         C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Invalid mode: mode=%d", c8->mode)
         return C8_INVALID_STATE_EXCEPTION;
     }
@@ -389,6 +476,16 @@ int c8_validate(const C8* c8) {
         C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Invalid display mode: mode=%d", c8->display.mode)
         return C8_INVALID_STATE_EXCEPTION;
     }
+
+    if (c8->fonts[0] < C8_SMALLFONT_OCTO || c8->fonts[0] > C8_SMALLFONT_FISH
+        || c8->fonts[1] < C8_BIGFONT_OCTO || c8->fonts[1] > C8_BIGFONT_FISH) {
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION,
+                     "Invalid fonts: small=%d big=%d",
+                     c8->fonts[0],
+                     c8->fonts[1])
+        return C8_INVALID_STATE_EXCEPTION;
+    }
+
     return 0;
 }
 
@@ -407,12 +504,84 @@ C8_STATIC double c8_get_time(void) {
     return (double) count.QuadPart / (double) freq.QuadPart;
 #else
     struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
+    clock_gettime(CLOCK_MONOTONIC, &ts);
     return ts.tv_sec + ts.tv_nsec * 1e-9;
 #endif
 }
 
-C8_STATIC void c8_handle_signal(int sig) {
-    c8_deinit_graphics();
-    exit(0);
+/**
+ * @brief Get the time at which the next instruction or frame is due.
+ *
+ * Short delays are caught up with. After a longer one (e.g. when stopped in the
+ * debugger), the missed time is dropped.
+ *
+ * @param deadline time at which the current instruction or frame was due
+ * @param period seconds between instructions or frames
+ * @param now current time
+ *
+ * @return time at which the next instruction or frame is due
+ */
+C8_STATIC double c8_next_deadline(double deadline, double period, double now) {
+    deadline += period;
+    return now - deadline > C8_MAX_LAG ? now + period : deadline;
+}
+
+/**
+ * @brief Parse a 24-bit hex color code.
+ *
+ * The code may be prefixed by `0x`, `x`, or `$`, and surrounded by whitespace.
+ *
+ * @param s string to parse
+ * @param len length of `s`
+ *
+ * @return the color (0-0xFFFFFF), or -1 if `s` is not a valid color code
+ */
+C8_STATIC int c8_parse_color(const char* s, size_t len) {
+    int color = 0;
+
+    while (len > 0 && isspace((unsigned char) s[len - 1])) {
+        len--;
+    }
+    while (len > 0 && isspace((unsigned char) *s)) {
+        s++;
+        len--;
+    }
+
+    if (len > 1 && s[0] == '0' && toupper((unsigned char) s[1]) == 'X') {
+        s += 2;
+        len -= 2;
+    } else if (len > 0 && (*s == '$' || toupper((unsigned char) *s) == 'X')) {
+        s++;
+        len--;
+    }
+
+    if (len == 0) {
+        return -1;
+    }
+
+    for (size_t i = 0; i < len; i++) {
+        int digit = c8_hex_to_int(s[i]);
+        if (digit == -1 || (color = (color << 4) | digit) > 0xFFFFFF) {
+            return -1;
+        }
+    }
+
+    return color;
+}
+
+/**
+ * @brief Sleep for the given number of seconds, or until a signal is received.
+ *
+ * @param seconds seconds to sleep for
+ */
+C8_STATIC void c8_sleep(double seconds) {
+#ifdef _WIN32
+    // Round up, because Sleep(0) does not sleep
+    Sleep((DWORD) (seconds * 1000.0) + 1);
+#else
+    struct timespec ts;
+    ts.tv_sec  = (time_t) seconds;
+    ts.tv_nsec = (long) ((seconds - ts.tv_sec) * 1e9);
+    nanosleep(&ts, NULL);
+#endif
 }

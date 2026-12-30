@@ -1,34 +1,44 @@
 # See https://honeytreelabs.com/posts/cmake-unity-integration
 
-cmake_minimum_required(VERSION 3.31.6)
-project("libc8" C)
+cmake_minimum_required(VERSION 3.16)
+project("libc8" VERSION 0.1.0 LANGUAGES C)
 include(CTest)
+include(GNUInstallDirs)
 
 add_subdirectory(docs/man)
 
 # defaults
 option(SDL2 "Enable SDL2 support" ON)
+option(NCURSES "Enable ncurses support (requires SDL2=OFF)" OFF)
+option(X11 "Use X11 for keyboard event handling (requires NCURSES=ON)" OFF)
 option(TEST "Build tests" OFF)
 option(TOOLS "Build tools" ON)
 option(SANITIZE "Build with ASan and UBSan" OFF)
 option(HOMEBREW "(if on macOS) SDL2 installed using Homebrew" ON)
 
-# Store git commit hash in GIT_COMMIT_HASH
-execute_process(
-    COMMAND git rev-parse --short HEAD
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    OUTPUT_VARIABLE GIT_COMMIT_HASH
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
+# Store git commit hash in GIT_COMMIT_HASH (empty when not built from a git checkout)
+if(EXISTS "${PROJECT_SOURCE_DIR}/.git")
+  execute_process(
+      COMMAND git rev-parse --short HEAD
+      WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+      OUTPUT_VARIABLE GIT_COMMIT_HASH
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET
+  )
+endif()
 
 # Version
-add_compile_definitions("C8_VERSION=\"${GIT_COMMIT_HASH}\"")
+set(C8_VERSION "${PROJECT_VERSION}")
+if(GIT_COMMIT_HASH)
+  string(APPEND C8_VERSION "+${GIT_COMMIT_HASH}")
+endif()
+add_compile_definitions("C8_VERSION=\"${C8_VERSION}\"")
 
 # C Standard
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -pedantic -D_DEFAULT_SOURCE -D_BSD_SOURCE -D_XOPEN_SOURCE=700 -D_FILE_OFFSET_BITS=64 -D_POSIX_C_SOURCE=200809L")
 
 # Warnings
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Werror -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable -Wno-missing-field-initializers")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable -Wno-missing-field-initializers")
 
 # Optimization
 #set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O3 -ffast-math")

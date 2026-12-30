@@ -2,8 +2,8 @@
  * @file c8/private/graphics_ncurses.c
  * @note NOT EXPORTED
  *
- * ncurses graphics implementation. When `NCURSES` is defined, overrides weak
- * graphics utility function definitions in `graphics.c`.
+ * ncurses graphics implementation. This is only compiled when `SDL2` is off and
+ * `NCURSES` is on.
  */
 
 #include "../common.h"
@@ -33,10 +33,12 @@ unsigned c8_old_xkb_delay;
 unsigned c8_old_xkb_rate;
 #endif
 
-C8_STATIC int c8_get_key(char k);
+C8_STATIC int  c8_get_key(char k);
+C8_STATIC void c8_leave_screen(void);
 
-int           c8_init_graphics(void) {
+int            c8_init_graphics(void) {
     initscr();
+    c8_exceptionHook = c8_leave_screen;
     cbreak();
     noecho();
     noqiflush();
@@ -46,7 +48,6 @@ int           c8_init_graphics(void) {
     x11display = XOpenDisplay(NULL);
     if (!x11display) {
         C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Failed to open X11 display");
-        endwin();
         return C8_GRAPHICS_EXCEPTION;
     }
 
@@ -54,8 +55,9 @@ int           c8_init_graphics(void) {
     Status s = XkbSetAutoRepeatRate(x11display, XkbUseCoreKbd, 10, 10);
 
     if (s != True) {
+        XCloseDisplay(x11display);
+        x11display = NULL;
         C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Failed to set X11 auto-repeat rate");
-        endwin();
         return C8_GRAPHICS_EXCEPTION;
     }
     XFlush(x11display);
@@ -94,19 +96,26 @@ int c8_sound_stop(void) {
  */
 int c8_deinit_graphics(void) {
 #ifdef X11
-    XkbSetAutoRepeatRate(x11display, XkbUseCoreKbd, c8_old_xkb_rate, c8_old_xkb_delay);
-    XFlush(x11display);
-    XCloseDisplay(x11display);
+    if (x11display) {
+        XkbSetAutoRepeatRate(x11display, XkbUseCoreKbd, c8_old_xkb_rate, c8_old_xkb_delay);
+        XFlush(x11display);
+        XCloseDisplay(x11display);
+        x11display = NULL;
+    }
 #endif
 
-    if (cursor_visibility == ERR) {
-        curs_set(1);
-    } else {
-        curs_set(cursor_visibility);
+    // The terminal is already restored if an exception was printed
+    if (!isendwin()) {
+        if (cursor_visibility == ERR) {
+            curs_set(1);
+        } else {
+            curs_set(cursor_visibility);
+        }
+        echo();
+        qiflush();
+        endwin();
     }
-    echo();
-    qiflush();
-    endwin();
+    c8_exceptionHook = NULL;
     return 0;
 }
 
@@ -130,6 +139,9 @@ int c8_render(C8_Display* display, int* colors) {
         C8_EXCEPTION(C8_GRAPHICS_EXCEPTION, "Window too small.")
         return C8_GRAPHICS_EXCEPTION;
     }
+
+    // Remove what is left from high-resolution mode
+    erase();
 
     for (int y = 0; y < display_height; y++) {
         for (int x = 0; x < display_width; x++) {
@@ -155,8 +167,7 @@ int c8_render(C8_Display* display, int* colors) {
  *
  * @param keys pointer to int arr of keys
  *
- * @return -2 if quitting, -1 if no key was released, else returns value
- * of key released.
+ * @return -1 if no CHIP-8 key was released, else returns value of key released.
  */
 int c8_tick(int* keys) {
     int released = -1;
@@ -177,7 +188,7 @@ int c8_tick(int* keys) {
         }
     }
 
-    for (int i = 0; i < 18; i++) {
+    for (int i = 0; i < 16; i++) {
         if (!current_keys[i] && keys[i]) {
             released = i;
         }
@@ -202,4 +213,16 @@ C8_STATIC int c8_get_key(char c) {
         }
     }
     return -1;
+}
+
+/**
+ * @brief Leave the ncurses screen if it is active.
+ *
+ * Anything printed on the ncurses screen disappears along with it. ncurses goes
+ * back to its screen the next time it is refreshed.
+ */
+C8_STATIC void c8_leave_screen(void) {
+    if (!isendwin()) {
+        endwin();
+    }
 }

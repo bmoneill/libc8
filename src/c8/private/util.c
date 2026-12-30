@@ -9,6 +9,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -36,37 +37,53 @@ int c8_hex_to_int(char c) {
  * @brief Parse decimal or hexadecimal integer from `s`
  *
  * Converts string `s` to an integer. Assumes decimal unless the first
- * character is `'$'` or `'x'`.
+ * character is `'$'` or `'x'`, or the string starts with `0x` (hexadecimal) or
+ * `0b` (binary).
+ *
+ * The entire string must be a valid non-negative integer that fits in an `int`.
+ * Whitespace around it is ignored.
  *
  * @param s The string to convert.
  *
  * @return -1 if failed, otherwise whatever the value is
  */
 int c8_parse_int(const char* s) {
-    int len = strlen(s);
-    if (len == 0) {
+    while (isspace((unsigned char) *s)) {
+        s++;
+    }
+
+    int  base = 10;
+    char c    = toupper((unsigned char) s[0]);
+    if (c == '$' || c == 'X') {
+        base = 16;
+        s += 1;
+    } else if (c == '0' && toupper((unsigned char) s[1]) == 'X') {
+        base = 16;
+        s += 2;
+    } else if (c == '0' && toupper((unsigned char) s[1]) == 'B') {
+        base = 2;
+        s += 2;
+    }
+
+    // strtoll would also accept a sign, more whitespace, or another prefix here
+    c = toupper((unsigned char) s[0]);
+    if (!isxdigit((unsigned char) c)
+        || (c == '0' && base == 16 && toupper((unsigned char) s[1]) == 'X')) {
         return -1;
     }
 
-    int   result = -1;
-    char* endptr = NULL;
-    errno        = 0;
-    char c       = toupper(s[0]);
-    if (c == '$' || c == 'X' || c == 'V' || c == 'V') {
-        result = strtol(s + 1, &endptr, 16);
-    } else if (len > 2 && c == '0' && toupper(s[1]) == 'X') {
-        result = strtol(s + 2, &endptr, 16);
-    } else if (len > 2 && c == '0' && toupper(s[1]) == 'B') {
-        result = strtol(s + 2, &endptr, 2);
-    } else {
-        result = strtol(s, &endptr, 10);
-    }
-
-    if (s == endptr || errno) {
+    char* endptr     = NULL;
+    errno            = 0;
+    long long result = strtoll(s, &endptr, base);
+    if (s == endptr || errno || result > INT_MAX) {
         return -1;
     }
 
-    return result;
+    while (isspace((unsigned char) *endptr)) {
+        endptr++;
+    }
+
+    return *endptr == '\0' ? (int) result : -1;
 }
 
 /**
@@ -76,7 +93,7 @@ int c8_parse_int(const char* s) {
  */
 int c8_to_upper(char* s) {
     while (*s) {
-        *s = toupper(*s);
+        *s = toupper((unsigned char) *s);
         s++;
     }
     return 1;
@@ -100,14 +117,14 @@ char* c8_trim(char* s) {
     int startIdx = 0;
     int endIdx   = len - 1;
 
-    while (startIdx < len && isspace(s[startIdx])) {
+    while (startIdx < len && isspace((unsigned char) s[startIdx])) {
         startIdx++;
     }
 
     if (startIdx == len) {
-        return &s[len + 1]; // empty string
+        return &s[len]; // empty string
     }
-    while (endIdx > 0 && isspace(s[endIdx])) {
+    while (endIdx > 0 && isspace((unsigned char) s[endIdx])) {
         endIdx--;
     }
 

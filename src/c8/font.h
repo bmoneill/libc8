@@ -39,6 +39,10 @@ typedef enum {
     C8_BIGFONT_FISH  = 2,
 } C8_BigFont;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * @brief Font names
  */
@@ -49,5 +53,9 @@ void               c8_set_fonts(C8*, C8_SmallFont, C8_BigFont);
 int                c8_set_fonts_s(C8*, char*);
 int                c8_set_small_font(C8*, const char*);
 int                c8_set_big_font(C8*, const char*);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

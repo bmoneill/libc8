@@ -7,6 +7,7 @@
 #include "decode.h"
 
 #include "common.h"
+#include "private/exception.h"
 #include "private/symbol.h"
 
 #include <stdio.h>
@@ -16,65 +17,90 @@
 #define C8_DEFINE_LABELS   (args & C8_DECODE_DEFINE_LABELS)
 #define C8_PRINT_ADDRESSES (args & C8_DECODE_PRINT_ADDRESSES)
 #define C8_RESULT_SIZE     32
+#define C8_ROM_SIZE_MAX    (C8_MEMSIZE - C8_PROG_START)
 
-C8_STATIC void c8_find_labels(FILE*, uint8_t*);
+C8_STATIC void c8_find_labels(const uint8_t*, int, uint16_t*);
 
-char           result[C8_RESULT_SIZE];
+static char    result[C8_RESULT_SIZE];
 
 /**
  * @brief Convert bytecode from `input` to assembly and writes it to `output`.
  *
- * `C8_DECODE_PRINT_ADDRESSES` should be AND'd to args to print addresses before each
+ * `C8_DECODE_PRINT_ADDRESSES` should be OR'd to args to print addresses before each
  * assembly instruction.
  *
- * `C8_DECODE_DEFINE_LABELS` should be AND'd to args to define labels.
+ * `C8_DECODE_DEFINE_LABELS` should be OR'd to args to define labels.
+ *
+ * `input` is read from its current position and does not have to be seekable.
+ * Nothing is written to `output` if it can not be read or is larger than the
+ * memory available to a ROM.
+ *
+ * Bytes which are not part of a whole instruction are written as `.DB`. These are
+ * the last byte of a ROM with an odd size, and both bytes of an instruction with
+ * a label pointing to its second byte.
  *
  * @param input the CHIP-8 ROM file to disassemble
  * @param output the file to write the assembly to
  * @param args 0 with `C8_DECODE_PRINT_ADDRESSES` and/or `C8_DECODE_DEFINE_LABELS`
  * optionally OR'd
+ *
+ * @return 0 if success, C8_IO_EXCEPTION or C8_INVALID_PARAMETER_EXCEPTION on error.
  */
-void c8_decode(FILE* input, FILE* output, int args) {
-    int      c;
-    uint8_t* labelMap = NULL;
-    uint16_t addr     = C8_PROG_START;
-    uint16_t ins      = 0;
+int c8_decode(FILE* input, FILE* output, int args) {
+    uint8_t  rom[C8_ROM_SIZE_MAX + 1]; // Extra byte to detect ROMs that are too big
+    uint16_t labelMap[C8_MEMSIZE] = { 0 };
+    int      size                 = fread(rom, 1, sizeof(rom), input);
+
+    if (ferror(input)) {
+        C8_EXCEPTION(C8_IO_EXCEPTION, "Error occurred while reading ROM file.");
+        return C8_IO_EXCEPTION;
+    }
+
+    if (size > C8_ROM_SIZE_MAX) {
+        C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION,
+                     "ROM file too big (maximum is %d bytes).",
+                     C8_ROM_SIZE_MAX);
+        return C8_INVALID_PARAMETER_EXCEPTION;
+    }
 
     if (C8_DEFINE_LABELS) {
-        labelMap = (uint8_t*) calloc(0x1000, sizeof(uint8_t));
-        c8_find_labels(input, labelMap);
-        rewind(input);
+        c8_find_labels(rom, size, labelMap);
     }
 
-    while ((c = fgetc(input)) != EOF) {
-        if (addr % 2 == 0) {
-            ins = ((uint16_t) c) << 8;
-            if (C8_DEFINE_LABELS && labelMap[addr]) {
-                fprintf(output, "label%d:\n", labelMap[addr]);
-            }
-        } else {
-            ins |= (uint16_t) c;
+    int i = 0;
+    while (i < size) {
+        int addr = C8_PROG_START + i;
 
-            if (C8_DEFINE_LABELS && labelMap[addr]) {
-                fprintf(output, "label%d:\n", labelMap[addr]);
-            }
-
-            if (C8_PRINT_ADDRESSES) {
-                fprintf(output, "%03x: ", addr - 1);
-            }
-            fprintf(output, "%s\n", c8_decode_instruction(ins, labelMap));
+        if (labelMap[addr]) {
+            fprintf(output, "label%d:\n", labelMap[addr]);
         }
-        addr++;
+
+        if (C8_PRINT_ADDRESSES) {
+            fprintf(output, "%03x: ", addr);
+        }
+
+        if (i % 2 != 0 || i + 1 == size || labelMap[addr + 1]) {
+            fprintf(output, ".DB 0x%02X\n", rom[i]);
+            i++;
+        } else {
+            uint16_t ins = (rom[i] << 8) | rom[i + 1];
+            fprintf(output, "%s\n", c8_decode_instruction(ins, labelMap));
+            i += 2;
+        }
     }
 
-    free(labelMap);
+    if (fflush(output) != 0 || ferror(output)) {
+        C8_EXCEPTION(C8_IO_EXCEPTION, "Error occurred while writing assembly.");
+        return C8_IO_EXCEPTION;
+    }
+    return 0;
 }
 
 /**
  * @brief Decode `in` and return its assembly value.
  *
- * Gets the assembly value of instruction `in`, stores it in the global
- * variable `result`, and returns `result`.
+ * Gets the assembly value of instruction `in`, stores it in the static
+ * variable `result`, and returns `result`. The next call overwrites it.
  *
  * If `label_map` is not `NULL`, it should point to an aray of size `MEMSIZE`,
  * with all "labeled" elements set to a unique, non-zero integer. All other
@@ -89,7 +115,7 @@ void c8_decode(FILE* input, FILE* output, int args) {
  *
  * @return `result` containing the associated assembly instruction
  */
-char* c8_decode_instruction(uint16_t in, uint8_t* label_map) {
+char* c8_decode_instruction(uint16_t in, uint16_t* label_map) {
     C8_EXPAND(in);
     memset(result, 0, 16);
 
@@ -174,37 +200,29 @@ uint16_t c8_jump(uint16_t in) {
 }
 
 /**
- * @brief Generate labels from `input` and add labels to `labelMap`.
+ * @brief Generate labels from `rom` and add labels to `labelMap`.
  *
- * This function finds jump instructions in CHIP-8 ROM file `input` and adds
- * incrementing values to `labelMap` accordingly.
+ * This function finds jump instructions in `rom` and labels each address they
+ * use that is inside the ROM. Labels are numbered from 1 in address order.
  *
- * @param input the ROM to get labels from
- * @param labelMap where to store the labels
+ * @param rom the ROM to get labels from
+ * @param size the size of the ROM in bytes
+ * @param labelMap where to store the labels (`C8_MEMSIZE` zeroed elements)
  */
-C8_STATIC void c8_find_labels(FILE* input, uint8_t* labelMap) {
-    uint16_t addr  = C8_PROG_START;
-    uint8_t  count = 1;
-    uint16_t ins   = 0;
-    uint16_t to;
+C8_STATIC void c8_find_labels(const uint8_t* rom, int size, uint16_t* labelMap) {
+    int      end   = C8_PROG_START + size;
+    uint16_t count = 0;
 
-    uint16_t max = 0;
-
-    fseek(input, 0, SEEK_END);
-    max = ftell(input) + C8_PROG_START;
-    rewind(input);
-
-    int c;
-    while ((c = fgetc(input)) != EOF) {
-        if (addr % 2 == 0) {
-            ins = ((uint16_t) c) << 8;
-        } else {
-            ins |= (uint16_t) c;
-            to = c8_jump(ins);
-            if (to < max && to > C8_PROG_START) {
-                labelMap[to] = count++;
-            }
+    for (int i = 0; i + 1 < size; i += 2) {
+        uint16_t to = c8_jump((rom[i] << 8) | rom[i + 1]);
+        if (to >= C8_PROG_START && to < end) {
+            labelMap[to] = 1;
         }
-        addr++;
+    }
+
+    for (int addr = C8_PROG_START; addr < end; addr++) {
+        if (labelMap[addr]) {
+            labelMap[addr] = ++count;
+        }
     }
 }

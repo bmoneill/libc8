@@ -188,12 +188,19 @@ void test_c8_parse_instruction_WhereInstructionIsSCD_InSCHIPMode_InLowDisplayMod
     c8.mode         = C8_MODE_SCHIP;
     c8.display.mode = C8_DISPLAYMODE_LOW;
 
-    memset(c8.display.p, 1, C8_LOW_DISPLAY_WIDTH * C8_LOW_DISPLAY_HEIGHT);
+    /* Give every row a different value */
+    for (int i = 0; i < C8_LOW_DISPLAY_HEIGHT; i++) {
+        memset(c8.display.p + i * C8_LOW_DISPLAY_WIDTH, i + 1, C8_LOW_DISPLAY_WIDTH);
+    }
 
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(2, ret);
 
-    // TODO fix
+    for (int i = 0; i < C8_LOW_DISPLAY_HEIGHT; i++) {
+        TEST_ASSERT_EACH_EQUAL_UINT8(i < b ? 0 : i - b + 1,
+                                     c8.display.p + i * C8_LOW_DISPLAY_WIDTH,
+                                     C8_LOW_DISPLAY_WIDTH);
+    }
 }
 
 void test_c8_parse_instruction_WhereInstructionIsSCD_InSCHIPMode_InHighDisplayMode(void) {
@@ -390,10 +397,22 @@ void test_c8_parse_instruction_WhereInstructionIsCALL(void) {
 void test_c8_parse_instruction_WhereInstructionIsCALL_WhereSPIs16(void) {
     ANNN(0x2, nnn);
 
-    c8.sp   = 15;
+    c8.sp   = 16;
 
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(C8_STACK_OVERFLOW_EXCEPTION, ret);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsCALL_WhereSPIs15(void) {
+    ANNN(0x2, nnn);
+
+    c8.sp   = 15;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(0, ret);
+    TEST_ASSERT_EQUAL_UINT16(nnn, c8.pc);
+    TEST_ASSERT_EQUAL_UINT8(16, c8.sp);
+    TEST_ASSERT_EQUAL_UINT16(pc, c8.stack[15]);
 }
 
 void test_c8_parse_instruction_WhereInstructionIsSEXKK_WhereVXEqualsKK(void) {
@@ -620,6 +639,18 @@ void test_c8_parse_instruction_WhereInstructionIsSUBNXY_WithoutFlag(void) {
     TEST_ASSERT_EQUAL_UINT8(1, c8.V[0xF]);
 }
 
+void test_c8_parse_instruction_WhereInstructionIsSUBNXY_WhereVsAreEqual(void) {
+    AXYB(0x8, x, y, 7);
+
+    c8.V[x] = vx;
+    c8.V[y] = vx;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(0, c8.V[x]);
+    TEST_ASSERT_EQUAL_UINT8(1, c8.V[0xF]);
+}
+
 void test_c8_parse_instruction_WhereInstructionIsSHLXY_WithFlag(void) {
     AXYB(0x8, x, y, 0xE);
 
@@ -682,7 +713,7 @@ void test_c8_parse_instruction_WhereInstructionIsJPV0NNN(void) {
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(0, ret);
     TEST_ASSERT_EQUAL_UINT8(0, c8.sp);
-    TEST_ASSERT_EQUAL_UINT16(kk + nnn, c8.pc);
+    TEST_ASSERT_EQUAL_UINT16((kk + nnn) & 0xFFF, c8.pc);
 }
 
 void test_c8_parse_instruction_WhereInstructionIsRNDXKK(void) {
@@ -779,6 +810,49 @@ void test_c8_parse_instruction_WhereInstructionIsLDSTX(void) {
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(2, ret);
     TEST_ASSERT_EQUAL_UINT8(y, c8.st);
+}
+
+/* The placeholder sound functions leave their name in c8_exception, other backends do not */
+void test_c8_parse_instruction_WhereInstructionIsLDSTX_WhereSoundStarts(void) {
+    AXKK(0xF, x, 0x18);
+
+    c8.V[x] = 2;
+    memset(c8_exception, 0, C8_EXCEPTION_MESSAGE_SIZE);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(2, c8.st);
+#ifdef NO_GRAPHICS
+    TEST_ASSERT_NOT_NULL(strstr(c8_exception, "c8_sound_play"));
+#endif
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDSTX_WhereSoundIsPlaying(void) {
+    AXKK(0xF, x, 0x18);
+
+    c8.st   = 1;
+    c8.V[x] = 2;
+    memset(c8_exception, 0, C8_EXCEPTION_MESSAGE_SIZE);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(2, c8.st);
+    TEST_ASSERT_EQUAL_STRING("", c8_exception);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDSTX_WhereSoundStops(void) {
+    AXKK(0xF, x, 0x18);
+
+    c8.st   = 1;
+    c8.V[x] = 0;
+    memset(c8_exception, 0, C8_EXCEPTION_MESSAGE_SIZE);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(0, c8.st);
+#ifdef NO_GRAPHICS
+    TEST_ASSERT_NOT_NULL(strstr(c8_exception, "c8_sound_stop"));
+#endif
 }
 
 void test_c8_parse_instruction_WhereInstructionIsADDIX(void) {
@@ -885,17 +959,18 @@ void test_c8_parse_instruction_WhereInstructionIsLDRX_InCHIP8Mode(void) {
 }
 
 void test_c8_parse_instruction_WhereInstructionIsLDRX_InSCHIPMode(void) {
+    x %= 8;
     AXKK(0xF, x, 0x75);
     c8.mode = C8_MODE_SCHIP;
 
-    for (int i = 0; i < x; i++) {
-        c8.V[i] = 0x30;
+    for (int i = 0; i < 8; i++) {
+        c8.V[i] = 0x30 + i;
     }
 
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(2, ret);
-    for (int i = 0; i < x; i++) {
-        TEST_ASSERT_EQUAL_UINT8(c8.R[i], c8.V[i]);
+    for (int i = 0; i < 8; i++) {
+        TEST_ASSERT_EQUAL_UINT8(i <= x ? c8.V[i] : 0, c8.R[i]);
     }
 }
 
@@ -913,18 +988,272 @@ void test_c8_parse_instruction_WhereInstructionIsLDXR_InCHIP8Mode(void) {
 }
 
 void test_c8_parse_instruction_WhereInstructionIsLDXR_InSCHIPMode(void) {
-    if (x > 8)
-        x = 8;
+    x %= 8;
     AXKK(0xF, x, 0x85);
     c8.mode = C8_MODE_SCHIP;
 
     for (int i = 0; i < 8; i++) {
-        c8.R[i] = rand() % 0x100;
+        c8.R[i] = 0x30 + i;
     }
 
     int ret = c8_parse_instruction(&c8);
     TEST_ASSERT_EQUAL_INT(2, ret);
-    for (int i = 0; i < x; i++) {
-        TEST_ASSERT_EQUAL_UINT8(c8.V[i], c8.R[i]);
+    for (int i = 0; i < 8; i++) {
+        TEST_ASSERT_EQUAL_UINT8(i <= x ? c8.R[i] : 0, c8.V[i]);
     }
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDRX_WhereXIsOutOfBounds(void) {
+    AXKK(0xF, 8, 0x75);
+    c8.mode = C8_MODE_SCHIP;
+
+    memset(c8.V, 1, 16);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, ret);
+    TEST_ASSERT_EACH_EQUAL_UINT8(0, c8.R, 8);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDXR_WhereXIsOutOfBounds(void) {
+    AXKK(0xF, 8, 0x85);
+    c8.mode = C8_MODE_SCHIP;
+
+    memset(c8.R, 1, 8);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, ret);
+    TEST_ASSERT_EACH_EQUAL_UINT8(0, c8.V, 16);
+}
+
+void test_c8_parse_instruction_WherePCIsLastByte(void) {
+    c8.pc         = 0xFFF;
+    c8.mem[0xFFF] = 0x60;
+    c8.mem[0]     = kk;
+
+    int ret       = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(kk, c8.V[0]);
+}
+
+void test_c8_parse_instruction_WherePCIsOutOfBounds(void) {
+    c8.pc     = C8_MEMSIZE;
+    c8.mem[0] = 0x60;
+    c8.mem[1] = kk;
+
+    int ret   = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(kk, c8.V[0]);
+    TEST_ASSERT_EQUAL_UINT16(0, c8.pc);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsRET_WhereSPIsOutOfBounds(void) {
+    INSERT_INSTRUCTION(pc, 0x00EE)
+
+    c8.sp   = C8_STACK_SIZE + 1;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(C8_STACK_OVERFLOW_EXCEPTION, ret);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsJPV0NNN_WhereTargetIsOutOfBounds(void) {
+    ANNN(0xB, 0xFFF);
+
+    c8.V[0] = 0xFF;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(0, ret);
+    TEST_ASSERT_EQUAL_UINT16(0x0FE, c8.pc);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsADDIX_WhereIOverflows(void) {
+    AXKK(0xF, x, 0x1E);
+
+    c8.I    = 0xFFF;
+    c8.V[x] = 2;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT16(1, c8.I);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDBX_WhereIIsLastByte(void) {
+    AXKK(0xF, x, 0x33);
+
+    c8.I    = 0xFFF;
+    c8.V[x] = 123;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(1, c8.mem[0xFFF]);
+    TEST_ASSERT_EQUAL_UINT8(2, c8.mem[0]);
+    TEST_ASSERT_EQUAL_UINT8(3, c8.mem[1]);
+    TEST_ASSERT_EQUAL_UINT8(0, c8.R[0]);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDIPX_WhereIIsLastByte(void) {
+    AXKK(0xF, 0xF, 0x55);
+
+    c8.I = 0xFFF;
+    for (int i = 0; i < 16; i++) {
+        c8.V[i] = i + 1;
+    }
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(1, c8.mem[0xFFF]);
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(&c8.V[1], &c8.mem[0], 15);
+    TEST_ASSERT_EACH_EQUAL_UINT8(0, c8.R, 8);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDXIP_WhereIIsLastByte(void) {
+    AXKK(0xF, 0xF, 0x65);
+
+    c8.I          = 0xFFF;
+    c8.mem[0xFFF] = 1;
+    for (int i = 0; i < 15; i++) {
+        c8.mem[i] = i + 2;
+    }
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(1, c8.V[0]);
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(&c8.mem[0], &c8.V[1], 15);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW_WhereIIsLastByte(void) {
+    AXYB(0xD, 0, 1, 2);
+
+    c8.I          = 0xFFF;
+    c8.mem[0xFFF] = 0x80;
+    c8.mem[0]     = 0x40;
+
+    int ret       = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 0, 0));
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 1, 1));
+}
+
+static int count_pixels(void) {
+    int count = 0;
+    for (size_t i = 0; i < sizeof(c8.display.p); i++) {
+        count += c8.display.p[i];
+    }
+    return count;
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW0_InCHIP8Mode(void) {
+    AXYB(0xD, 0, 1, 0);
+    c8.mode = C8_MODE_CHIP8;
+    memset(&c8.mem[c8.I], 0xFF, 32);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_INT(0, count_pixels());
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW0_InSCHIPMode_InLowDisplayMode(void) {
+    AXYB(0xD, 0, 1, 0);
+    c8.mode         = C8_MODE_SCHIP;
+    c8.display.mode = C8_DISPLAYMODE_LOW;
+    memset(&c8.mem[c8.I], 0xFF, 32);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(0, c8.V[0xF]);
+    TEST_ASSERT_EQUAL_INT(8 * 16, count_pixels());
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 7, 15));
+
+    /* Drawing it again erases it */
+    ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT8(1, c8.V[0xF]);
+    TEST_ASSERT_EQUAL_INT(0, count_pixels());
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW0_InSCHIPMode_InHighDisplayMode(void) {
+    AXYB(0xD, 0, 1, 0);
+    c8.mode         = C8_MODE_SCHIP;
+    c8.display.mode = C8_DISPLAYMODE_HIGH;
+    memset(&c8.mem[c8.I], 0, 32);
+    c8.mem[c8.I]      = 0x80; // (0, 0)
+    c8.mem[c8.I + 1]  = 0x01; // (15, 0)
+    c8.mem[c8.I + 30] = 0x40; // (1, 15)
+    c8.mem[c8.I + 31] = 0x02; // (14, 15)
+
+    int ret           = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_INT(4, count_pixels());
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 0, 0));
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 15, 0));
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 1, 15));
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 14, 15));
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW0_WithClipping(void) {
+    AXYB(0xD, 0, 1, 0);
+    c8.mode  = C8_MODE_SCHIP;
+    c8.flags = C8_FLAG_QUIRK_CLIPPING;
+    c8.V[0]  = 60;
+    c8.V[1]  = 24;
+    memset(&c8.mem[c8.I], 0xFF, 32);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_INT(4 * 8, count_pixels());
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 63, 31));
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW0_WithoutClipping(void) {
+    AXYB(0xD, 0, 1, 0);
+    c8.mode = C8_MODE_SCHIP;
+    c8.V[0] = 60;
+    c8.V[1] = 24;
+    memset(&c8.mem[c8.I], 0xFF, 32);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_INT(8 * 16, count_pixels());
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 3, 7));
+}
+
+void test_c8_parse_instruction_WhereInstructionIsDRW_WithClipping_WhereStartIsOffScreen(void) {
+    AXYB(0xD, 0, 1, 2);
+    c8.flags = C8_FLAG_QUIRK_CLIPPING;
+    c8.V[0]  = 64 + 60;
+    c8.V[1]  = 32 + 31;
+    memset(&c8.mem[c8.I], 0xFF, 2);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_INT(4, count_pixels());
+    TEST_ASSERT_EQUAL_UINT8(1, *c8_get_pixel(&c8.display, 60, 31));
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLDHFX_WhereVxIsNotADigit(void) {
+    AXKK(0xF, x, 0x30);
+    c8.mode = C8_MODE_SCHIP;
+
+    c8.V[x] = 0xF2;
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(2, ret);
+    TEST_ASSERT_EQUAL_UINT16(C8_HIGH_FONT_START + (2 * 10), c8.I);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsXOCHIP_InSCHIPMode(void) {
+    const uint16_t ins[] = { 0x00D1, 0x5012, 0x5013, 0xF000, 0xF101, 0xF002, 0xF13A };
+    c8.mode              = C8_MODE_SCHIP;
+
+    for (size_t i = 0; i < sizeof(ins) / sizeof(ins[0]); i++) {
+        INSERT_INSTRUCTION(pc, ins[i]);
+        TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_parse_instruction(&c8));
+        TEST_ASSERT_EQUAL_UINT16(pc, c8.pc);
+    }
+}
+
+void test_c8_parse_instruction_WhereInstructionIsSNEXY_WhereBIsNotZero(void) {
+    AXYB(9, x, y, 1);
+
+    int ret = c8_parse_instruction(&c8);
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, ret);
 }
