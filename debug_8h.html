@@ -116,7 +116,13 @@ Data Structures</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:abf516ab66b6e3e913e5bd640e5742276"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="debug_8h.html#abf516ab66b6e3e913e5bd640e5742276">C8_DEBUG_HELP_STRING</a>&#160;&#160;&#160;    &quot;Available commands:\n\break [ADDRESS]: Add breakpoint to PC or ADDRESS, if given\n\rmbreak [ADDRESS]: Remove breakpoint at PC or ADDRESS, if given\n\continue: Exit debug mode until next breakpoint or completion\n\help: Print this help string\n\load PATH: Load program state from PATH\n\next: Step to the next instruction\n\print [ATTRIBUTE]: Print current value of ATTRIBUTE\n\save PATH: Save program state to the given file\n\set ATTRIBUTE VALUE: Set the given attribute to the given value\n\quit: Terminate the program\n\\n\Available attributes to print:\n\PC: Program counter\n\SP: Stack pointer\n\DT: Delay timer\n\ST: Sound timer\n\I:  I address\n\K:  Register to store next keypress\n\V[x]:  All register values or value of Vx, if given\n\stack: All stack values\n\$[address]: Value at given address\n\\n\If no argument is given to print, it will print all of the above attributes\n\except for address values.\n&quot;</td></tr>
+<tr class="memitem:a1fcd7b8c92f860bed0e267dd7b8db03c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="debug_8h.html#a1fcd7b8c92f860bed0e267dd7b8db03c">C8_STATE_MAGIC</a>&#160;&#160;&#160;&quot;C8ST&quot;</td></tr>
+<tr class="memdesc:a1fcd7b8c92f860bed0e267dd7b8db03c"><td class="mdescLeft">&#160;</td><td class="mdescRight">First bytes of a state file.  <br /></td></tr>
+<tr class="separator:a1fcd7b8c92f860bed0e267dd7b8db03c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a71272574b769f3d1a3da3ec4d4e45342"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="debug_8h.html#a71272574b769f3d1a3da3ec4d4e45342">C8_STATE_VERSION</a>&#160;&#160;&#160;1</td></tr>
+<tr class="memdesc:a71272574b769f3d1a3da3ec4d4e45342"><td class="mdescLeft">&#160;</td><td class="mdescRight">Version of the state file format.  <br /></td></tr>
+<tr class="separator:a71272574b769f3d1a3da3ec4d4e45342"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abf516ab66b6e3e913e5bd640e5742276"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="debug_8h.html#abf516ab66b6e3e913e5bd640e5742276">C8_DEBUG_HELP_STRING</a>&#160;&#160;&#160;    &quot;Available commands:\n\break [ADDRESS]: Add breakpoint to PC or ADDRESS, if given\n\rmbreak [ADDRESS]: Remove breakpoint at PC or ADDRESS, if given\n\continue: Exit debug mode until next breakpoint or completion\n\help: Print this help string\n\load PATH: Load program state from PATH\n\loadflags PATH: Load flag registers from PATH\n\next: Step to the next instruction\n\print [ATTRIBUTE]: Print value of ATTRIBUTE, or all if not given\n\save PATH: Save program state to PATH\n\saveflags PATH: Save flag registers to PATH\n\set ATTRIBUTE VALUE: Set ATTRIBUTE to VALUE\n\quit: Terminate the program\n\\n\Available attributes:\n\PC: Program counter\n\SP: Stack pointer\n\DT: Delay timer\n\ST: Sound timer\n\I:  I address\n\K:  Register to store next keypress\n\V[x]: All V registers, or Vx\n\R[x]: All R (flag) registers, or Rx\n\bfont: Big font name\n\sfont: Small font name\n\stack: All stack values (print only)\n\bg: Background color\n\fg: Foreground color\n\quirks: Enabled quirks\n\ADDRESS: Value at ADDRESS\n\\n\Numbers can be decimal, hex ($, 0x, x), or binary (0b).\n&quot;</td></tr>
 <tr class="memdesc:abf516ab66b6e3e913e5bd640e5742276"><td class="mdescLeft">&#160;</td><td class="mdescRight">Debug help string.  <br /></td></tr>
 <tr class="separator:abf516ab66b6e3e913e5bd640e5742276"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -196,12 +202,44 @@ Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define C8_DEBUG_HELP_STRING&#160;&#160;&#160;    &quot;Available commands:\n\break [ADDRESS]: Add breakpoint to PC or ADDRESS, if given\n\rmbreak [ADDRESS]: Remove breakpoint at PC or ADDRESS, if given\n\continue: Exit debug mode until next breakpoint or completion\n\help: Print this help string\n\load PATH: Load program state from PATH\n\next: Step to the next instruction\n\print [ATTRIBUTE]: Print current value of ATTRIBUTE\n\save PATH: Save program state to the given file\n\set ATTRIBUTE VALUE: Set the given attribute to the given value\n\quit: Terminate the program\n\\n\Available attributes to print:\n\PC: Program counter\n\SP: Stack pointer\n\DT: Delay timer\n\ST: Sound timer\n\I:  I address\n\K:  Register to store next keypress\n\V[x]:  All register values or value of Vx, if given\n\stack: All stack values\n\$[address]: Value at given address\n\\n\If no argument is given to print, it will print all of the above attributes\n\except for address values.\n&quot;</td>
+          <td class="memname">#define C8_DEBUG_HELP_STRING&#160;&#160;&#160;    &quot;Available commands:\n\break [ADDRESS]: Add breakpoint to PC or ADDRESS, if given\n\rmbreak [ADDRESS]: Remove breakpoint at PC or ADDRESS, if given\n\continue: Exit debug mode until next breakpoint or completion\n\help: Print this help string\n\load PATH: Load program state from PATH\n\loadflags PATH: Load flag registers from PATH\n\next: Step to the next instruction\n\print [ATTRIBUTE]: Print value of ATTRIBUTE, or all if not given\n\save PATH: Save program state to PATH\n\saveflags PATH: Save flag registers to PATH\n\set ATTRIBUTE VALUE: Set ATTRIBUTE to VALUE\n\quit: Terminate the program\n\\n\Available attributes:\n\PC: Program counter\n\SP: Stack pointer\n\DT: Delay timer\n\ST: Sound timer\n\I:  I address\n\K:  Register to store next keypress\n\V[x]: All V registers, or Vx\n\R[x]: All R (flag) registers, or Rx\n\bfont: Big font name\n\sfont: Small font name\n\stack: All stack values (print only)\n\bg: Background color\n\fg: Foreground color\n\quirks: Enabled quirks\n\ADDRESS: Value at ADDRESS\n\\n\Numbers can be decimal, hex ($, 0x, x), or binary (0b).\n&quot;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Debug help string. </p>
+
+</div>
+</div>
+<a id="a1fcd7b8c92f860bed0e267dd7b8db03c" name="a1fcd7b8c92f860bed0e267dd7b8db03c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1fcd7b8c92f860bed0e267dd7b8db03c">&#9670;&#160;</a></span>C8_STATE_MAGIC</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define C8_STATE_MAGIC&#160;&#160;&#160;&quot;C8ST&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>First bytes of a state file. </p>
+
+</div>
+</div>
+<a id="a71272574b769f3d1a3da3ec4d4e45342" name="a71272574b769f3d1a3da3ec4d4e45342"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71272574b769f3d1a3da3ec4d4e45342">&#9670;&#160;</a></span>C8_STATE_VERSION</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define C8_STATE_VERSION&#160;&#160;&#160;1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Version of the state file format. </p>
 
 </div>
 </div>

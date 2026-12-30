@@ -226,7 +226,7 @@ Debug mode</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>I</code>   </td><td class="markdownTableBodyNone">I value    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>K</code>   </td><td class="markdownTableBodyNone">Register to store next keypress    </td></tr>
+<td class="markdownTableBodyNone"><code>K</code>   </td><td class="markdownTableBodyNone">Register to store next keypress (<code>VK</code> also works)    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>V[x]</code>   </td><td class="markdownTableBodyNone">All V register values or value of Vx, if given    </td></tr>
 <tr class="markdownTableRowEven">
@@ -236,16 +236,23 @@ Debug mode</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>sfont</code>   </td><td class="markdownTableBodyNone">Small font name    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>stack</code>   </td><td class="markdownTableBodyNone">All stack values    </td></tr>
+<td class="markdownTableBodyNone"><code>stack</code>   </td><td class="markdownTableBodyNone">All stack values (cannot be set)    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>bg</code>   </td><td class="markdownTableBodyNone">Background color    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>fg</code>   </td><td class="markdownTableBodyNone">Foreground color    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>$[address]</code>   </td><td class="markdownTableBodyNone">Value at given address   </td></tr>
+<td class="markdownTableBodyNone"><code>quirks</code>   </td><td class="markdownTableBodyNone">Enabled quirks (<code>none</code> disables all quirks)    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>ADDRESS</code>   </td><td class="markdownTableBodyNone">Value at given address   </td></tr>
 </table>
+<p>Addresses and values can be decimal (<code>512</code>), hexadecimal (<code>$200</code>, <code>0x200</code>, or <code>x200</code>), or binary (<code>0b1000000000</code>). Addresses must be between <code>$000</code> and <code>$FFF</code>. <code>set</code> does nothing if the value does not fit in the attribute.</p>
+<p>State files contain everything except for the pressed keys and the <code>-d</code> and <code>-v</code> options, so these do not change when a state is loaded. If a file is invalid, nothing is loaded.</p>
 <blockquote class="doxtable">
 <p>&zwj;[!NOTE] If no argument is given to <code>print</code>, it will print all of the above attributes except for address values. </p>
+</blockquote>
+<blockquote class="doxtable">
+<p>&zwj;[!NOTE] State files saved before the file format was versioned cannot be loaded. </p>
 </blockquote>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

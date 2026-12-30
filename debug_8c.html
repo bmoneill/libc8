@@ -91,6 +91,7 @@ $(document).ready(function(){initNavTree('debug_8c.html',''); initResizable(); }
 
 <div class="header">
   <div class="summary">
+<a href="#define-members">Macros</a> &#124;
 <a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">debug.c File Reference</div></div>
@@ -100,6 +101,7 @@ $(document).ready(function(){initNavTree('debug_8c.html',''); initResizable(); }
 <code>#include &quot;<a class="el" href="chip8_8h_source.html">../chip8.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="decode_8h_source.html">../decode.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="font_8h_source.html">../font.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="graphics_8h_source.html">../graphics.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="exception_8h_source.html">exception.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="util_8h_source.html">util.h</a>&quot;</code><br />
 <code>#include &lt;ctype.h&gt;</code><br />
@@ -107,6 +109,15 @@ $(document).ready(function(){initNavTree('debug_8c.html',''); initResizable(); }
 <code>#include &lt;stdlib.h&gt;</code><br />
 <code>#include &lt;string.h&gt;</code><br />
 </div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a3e9322bf773390b801b21395b13fb4eb"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="debug_8c.html#a3e9322bf773390b801b21395b13fb4eb">C8_DEBUG_COMMAND_SIZE</a>&#160;&#160;&#160;512</td></tr>
+<tr class="memdesc:a3e9322bf773390b801b21395b13fb4eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum length of a command, including the terminating null character.  <br /></td></tr>
+<tr class="separator:a3e9322bf773390b801b21395b13fb4eb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9b9de62067debf31fc52de092376103b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="debug_8c.html#a9b9de62067debf31fc52de092376103b">C8_QUIRK_FLAGS</a></td></tr>
+<tr class="memdesc:a9b9de62067debf31fc52de092376103b"><td class="mdescLeft">&#160;</td><td class="mdescRight">All flags that represent quirks.  <br /></td></tr>
+<tr class="separator:a9b9de62067debf31fc52de092376103b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a8330b25702978650fff3b46b79906980"><td class="memItemLeft" align="right" valign="top"><a class="el" href="debug_8h.html#ae6e8d9ce1c24d1140b3b35bc8881dc5c">C8_DebugState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="debug_8c.html#a8330b25702978650fff3b46b79906980">c8_debug_repl</a> (<a class="el" href="structC8.html">C8</a> *c8)</td></tr>
@@ -126,7 +137,48 @@ Variables</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><dl class="section note"><dt>Note</dt><dd>NOT EXPORTED</dd></dl>
 <p>Stuff related to debug mode. </p>
-</div><h2 class="groupheader">Function Documentation</h2>
+</div><h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="a3e9322bf773390b801b21395b13fb4eb" name="a3e9322bf773390b801b21395b13fb4eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e9322bf773390b801b21395b13fb4eb">&#9670;&#160;</a></span>C8_DEBUG_COMMAND_SIZE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define C8_DEBUG_COMMAND_SIZE&#160;&#160;&#160;512</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Maximum length of a command, including the terminating null character. </p>
+
+</div>
+</div>
+<a id="a9b9de62067debf31fc52de092376103b" name="a9b9de62067debf31fc52de092376103b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b9de62067debf31fc52de092376103b">&#9670;&#160;</a></span>C8_QUIRK_FLAGS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define C8_QUIRK_FLAGS</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">    (<a class="code hl_define" href="chip8_8h.html#a4cbe79c0edb36b0ca83712c3e6fba4e2">C8_FLAG_QUIRK_VF_RESET</a> | <a class="code hl_define" href="chip8_8h.html#a5a21857f2319a25aa004c7222eb27ee2">C8_FLAG_QUIRK_MEMORY</a> | <a class="code hl_define" href="chip8_8h.html#a83915c5d3396a4009eff5637ad565c22">C8_FLAG_QUIRK_CLIPPING</a>                        \</div>
+<div class="line">     | <a class="code hl_define" href="chip8_8h.html#a35280fbd38e5b62aeaf45896ac2b625f">C8_FLAG_QUIRK_SHIFTING</a> | <a class="code hl_define" href="chip8_8h.html#a8c687ad6c10c209eb9d7b8255b76c44c">C8_FLAG_QUIRK_JUMPING</a> | <a class="code hl_define" href="chip8_8h.html#a3cc1f4e83e74a7c7705ea3fc734d3cd6">C8_FLAG_QUIRK_VBLANK</a>)</div>
+<div class="ttc" id="achip8_8h_html_a35280fbd38e5b62aeaf45896ac2b625f"><div class="ttname"><a href="chip8_8h.html#a35280fbd38e5b62aeaf45896ac2b625f">C8_FLAG_QUIRK_SHIFTING</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_SHIFTING</div><div class="ttdoc">Enable the 's' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:63</div></div>
+<div class="ttc" id="achip8_8h_html_a3cc1f4e83e74a7c7705ea3fc734d3cd6"><div class="ttname"><a href="chip8_8h.html#a3cc1f4e83e74a7c7705ea3fc734d3cd6">C8_FLAG_QUIRK_VBLANK</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_VBLANK</div><div class="ttdoc">Enable the 'r' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:73</div></div>
+<div class="ttc" id="achip8_8h_html_a4cbe79c0edb36b0ca83712c3e6fba4e2"><div class="ttname"><a href="chip8_8h.html#a4cbe79c0edb36b0ca83712c3e6fba4e2">C8_FLAG_QUIRK_VF_RESET</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_VF_RESET</div><div class="ttdoc">Enable the 'v' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:48</div></div>
+<div class="ttc" id="achip8_8h_html_a5a21857f2319a25aa004c7222eb27ee2"><div class="ttname"><a href="chip8_8h.html#a5a21857f2319a25aa004c7222eb27ee2">C8_FLAG_QUIRK_MEMORY</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_MEMORY</div><div class="ttdoc">Enable the 'm' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:53</div></div>
+<div class="ttc" id="achip8_8h_html_a83915c5d3396a4009eff5637ad565c22"><div class="ttname"><a href="chip8_8h.html#a83915c5d3396a4009eff5637ad565c22">C8_FLAG_QUIRK_CLIPPING</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_CLIPPING</div><div class="ttdoc">Enable the 'c' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:58</div></div>
+<div class="ttc" id="achip8_8h_html_a8c687ad6c10c209eb9d7b8255b76c44c"><div class="ttname"><a href="chip8_8h.html#a8c687ad6c10c209eb9d7b8255b76c44c">C8_FLAG_QUIRK_JUMPING</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_JUMPING</div><div class="ttdoc">Enable the 'j' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:68</div></div>
+</div><!-- fragment -->
+<p>All flags that represent quirks. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
 <a id="a8330b25702978650fff3b46b79906980" name="a8330b25702978650fff3b46b79906980"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8330b25702978650fff3b46b79906980">&#9670;&#160;</a></span>c8_debug_repl()</h2>
 

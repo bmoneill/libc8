@@ -4,6 +4,8 @@ var debug_8h =
     [ "C8_Arg", "structC8__Arg.html", "structC8__Arg" ],
     [ "C8_Command", "structC8__Command.html", "structC8__Command" ],
     [ "C8_DEBUG_HELP_STRING", "debug_8h.html#abf516ab66b6e3e913e5bd640e5742276", null ],
+    [ "C8_STATE_MAGIC", "debug_8h.html#a1fcd7b8c92f860bed0e267dd7b8db03c", null ],
+    [ "C8_STATE_VERSION", "debug_8h.html#a71272574b769f3d1a3da3ec4d4e45342", null ],
     [ "C8_ArgIdentifier", "debug_8h.html#afc63f7a6b3061d8452dd0a6c751f4fcf", [
       [ "C8_ARG_NONE", "debug_8h.html#afc63f7a6b3061d8452dd0a6c751f4fcfae4e14e9ab574b7e633dbf89996d6c45f", null ],
       [ "C8_ARG_SP", "debug_8h.html#afc63f7a6b3061d8452dd0a6c751f4fcfa22aed21117cc4c7f6d97b693102617f3", null ],
