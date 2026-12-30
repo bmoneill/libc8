@@ -10,6 +10,8 @@ pkg/pkg
 pkg/src
 pkg/*tar.*
 
+.DS_Store
+
 # Editor stuff
 .zed
 .clangd
