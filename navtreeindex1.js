@@ -1,5 +1,6 @@
 var NAVTREEINDEX1 =
 {
+"graphics__sdl2_8c.html#a864fb458f70b70ba9072fcedfcccedaf":[4,0,1,0,0,5,3],
 "graphics__sdl2_8c.html#a89d7ee7c385bff7707a860505780bbf9":[4,0,1,0,0,5,1],
 "graphics__sdl2_8c.html#a9c7151ffc5ea7da286095e004ba6cced":[4,0,1,0,0,5,0],
 "graphics__sdl2_8c.html#ae41efafd2113eaa0fc49d126930c1b1a":[4,0,1,0,0,5,9],
@@ -18,14 +19,14 @@ var NAVTREEINDEX1 =
 "index.html#autotoc_md26":[7],
 "index.html#autotoc_md27":[8],
 "instruction_8c.html":[4,0,1,0,0,6],
-"instruction_8c.html#a0a9fe1ad65512dd5ea336acc35a6427b":[4,0,1,0,0,6,0],
-"instruction_8c.html#a38127de4a7d41ea41319433ae09faf56":[4,0,1,0,0,6,7],
-"instruction_8c.html#a693b77926dee078b3f512de288bfa04b":[4,0,1,0,0,6,2],
-"instruction_8c.html#a7b3205e6f72a0d69ad1fcc59d51d17c3":[4,0,1,0,0,6,4],
-"instruction_8c.html#a87c1190b93c5ba06414052391975d2e7":[4,0,1,0,0,6,3],
-"instruction_8c.html#ae80c4c97bf5dcad02f450ac800e9a019":[4,0,1,0,0,6,6],
-"instruction_8c.html#ae90d6c9a82244d3b2bfe3898fd99992b":[4,0,1,0,0,6,5],
-"instruction_8c.html#afe96ff660ae8ded53eeda8d337c256c7":[4,0,1,0,0,6,1],
+"instruction_8c.html#a0a9fe1ad65512dd5ea336acc35a6427b":[4,0,1,0,0,6,1],
+"instruction_8c.html#a65bc65a3def5b0460dacd1e409c7341b":[4,0,1,0,0,6,0],
+"instruction_8c.html#a693b77926dee078b3f512de288bfa04b":[4,0,1,0,0,6,3],
+"instruction_8c.html#a7b3205e6f72a0d69ad1fcc59d51d17c3":[4,0,1,0,0,6,6],
+"instruction_8c.html#a87c1190b93c5ba06414052391975d2e7":[4,0,1,0,0,6,4],
+"instruction_8c.html#a8c3a499f4466e2520601e56c9e9fb2e1":[4,0,1,0,0,6,5],
+"instruction_8c.html#ae80c4c97bf5dcad02f450ac800e9a019":[4,0,1,0,0,6,7],
+"instruction_8c.html#afe96ff660ae8ded53eeda8d337c256c7":[4,0,1,0,0,6,2],
 "instruction_8h.html":[4,0,1,0,0,7],
 "instruction_8h.html#ae80c4c97bf5dcad02f450ac800e9a019":[4,0,1,0,0,7,0],
 "instruction_8h_source.html":[4,0,1,0,0,7],
@@ -248,6 +249,5 @@ var NAVTREEINDEX1 =
 "util_8h.html":[4,0,1,0,0,11],
 "util_8h.html#a8a99f1d973a44924cef21098aeebe12a":[4,0,1,0,0,11,1],
 "util_8h.html#aca82f40ee5a3c5e68502c2194b32140a":[4,0,1,0,0,11,2],
-"util_8h.html#aee8e97490e24c4a1cf77f5a9073f44f4":[4,0,1,0,0,11,3],
-"util_8h.html#afed85962255262f3da3eaa60e66ec744":[4,0,1,0,0,11,0]
+"util_8h.html#aee8e97490e24c4a1cf77f5a9073f44f4":[4,0,1,0,0,11,3]
 };

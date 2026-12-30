@@ -11,7 +11,6 @@ var chip8_8h =
     [ "C8_FLAG_VERBOSE", "chip8_8h.html#a7b1dbd5d0a95aa96aec11cde83bd148f", null ],
     [ "C8_MODE_CHIP8", "chip8_8h.html#ace5f100e8d06164b3cb3b0b04e5297f5", null ],
     [ "C8_MODE_SCHIP", "chip8_8h.html#a6c0cad8caee464e16f998a2d0a2c37c3", null ],
-    [ "C8_MODE_XOCHIP", "chip8_8h.html#acf75ba93ff6438063ec6a493e004429d", null ],
     [ "C8_STACK_SIZE", "chip8_8h.html#a3daa3a7dfa3561839b1d71b7691b167e", null ],
     [ "C8_TICK_SPEED", "chip8_8h.html#aeaade0fb8f988665e9462f163161be00", null ],
     [ "c8_deinit", "chip8_8h.html#a2d3a7051c6137089c14b4f06b806cec8", null ],

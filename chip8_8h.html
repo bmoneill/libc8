@@ -118,14 +118,11 @@ Macros</h2></td></tr>
 <tr class="memdesc:a3daa3a7dfa3561839b1d71b7691b167e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum stack size.  <br /></td></tr>
 <tr class="separator:a3daa3a7dfa3561839b1d71b7691b167e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ace5f100e8d06164b3cb3b0b04e5297f5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="chip8_8h.html#ace5f100e8d06164b3cb3b0b04e5297f5">C8_MODE_CHIP8</a>&#160;&#160;&#160;0</td></tr>
-<tr class="memdesc:ace5f100e8d06164b3cb3b0b04e5297f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">CHIP-8 execution mode. SCHIP and XO-CHIP instructions will throw an error.  <br /></td></tr>
+<tr class="memdesc:ace5f100e8d06164b3cb3b0b04e5297f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">CHIP-8 execution mode. SCHIP instructions will throw an error.  <br /></td></tr>
 <tr class="separator:ace5f100e8d06164b3cb3b0b04e5297f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6c0cad8caee464e16f998a2d0a2c37c3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="chip8_8h.html#a6c0cad8caee464e16f998a2d0a2c37c3">C8_MODE_SCHIP</a>&#160;&#160;&#160;1</td></tr>
 <tr class="memdesc:a6c0cad8caee464e16f998a2d0a2c37c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">SCHIP execution mode.  <br /></td></tr>
 <tr class="separator:a6c0cad8caee464e16f998a2d0a2c37c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:acf75ba93ff6438063ec6a493e004429d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="chip8_8h.html#acf75ba93ff6438063ec6a493e004429d">C8_MODE_XOCHIP</a>&#160;&#160;&#160;2</td></tr>
-<tr class="memdesc:acf75ba93ff6438063ec6a493e004429d"><td class="mdescLeft">&#160;</td><td class="mdescRight">XO-CHIP execution mode.  <br /></td></tr>
-<tr class="separator:acf75ba93ff6438063ec6a493e004429d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1e452f92855b0431bf69159754d29a68"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="chip8_8h.html#a1e452f92855b0431bf69159754d29a68">C8_FLAG_DEBUG</a>&#160;&#160;&#160;0x1</td></tr>
 <tr class="memdesc:a1e452f92855b0431bf69159754d29a68"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable debug mode.  <br /></td></tr>
 <tr class="separator:a1e452f92855b0431bf69159754d29a68"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -324,7 +321,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>CHIP-8 execution mode. SCHIP and XO-CHIP instructions will throw an error. </p>
+<p>CHIP-8 execution mode. SCHIP instructions will throw an error. </p>
 
 </div>
 </div>
@@ -341,22 +338,6 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>SCHIP execution mode. </p>
-
-</div>
-</div>
-<a id="acf75ba93ff6438063ec6a493e004429d" name="acf75ba93ff6438063ec6a493e004429d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acf75ba93ff6438063ec6a493e004429d">&#9670;&#160;</a></span>C8_MODE_XOCHIP</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define C8_MODE_XOCHIP&#160;&#160;&#160;2</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>XO-CHIP execution mode. </p>
 
 </div>
 </div>
@@ -485,6 +466,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Load palette from the given path into <code>colors</code>. </p>
+<p>The first two lines of the file must each contain a 24-bit hex code, optionally prefixed by <code>0x</code>, <code>x</code>, or <code>$</code>. <code>colors</code> is not changed on failure.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">c8</td><td>where to store the color codes </td></tr>
@@ -523,6 +505,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Load palette from the given string into <code>colors</code>. </p>
+<p>The string must contain two comma-separated 24-bit hex codes, optionally prefixed by <code>0x</code>, <code>x</code>, or <code>$</code>. <code>colors</code> is not changed on failure.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">c8</td><td>where to store the color codes </td></tr>
@@ -562,12 +545,14 @@ Functions</h2></td></tr>
 
 <p>Load quirk flags from string. </p>
 <p>Quirk flags are specified as a string of characters, where each character represents a flag:</p><ul>
-<li><code>b</code>: bitwise quirks</li>
-<li><code>d</code>: draw quirks</li>
-<li><code>j</code>: jump quirks</li>
-<li><code>l</code>: load/store quirks</li>
-<li><code>s</code>: shift quirks</li>
+<li><code>c</code>: clipping quirk</li>
+<li><code>j</code>: jumping quirk</li>
+<li><code>m</code>: memory quirk</li>
+<li><code>r</code>: vertical blank (display wait) quirk</li>
+<li><code>s</code>: shifting quirk</li>
+<li><code>v</code>: VF reset quirk</li>
 </ul>
+<p>The given quirks are enabled and all others are disabled, so an empty string disables every quirk. <code>flags</code> is not changed on failure.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">c8</td><td>where to store flags </td></tr>
@@ -634,6 +619,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Main interpreter simulation loop. Exits when <code>c8-&gt;running</code> is 0. </p>
+<p><code>c8-&gt;running</code> is set to 1 when the loop starts. It may be set to 0 from a signal handler to stop the loop.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">c8</td><td>the <code><a class="el" href="structC8.html" title="Represents current state of the CHIP-8 interpreter.">C8</a></code> to simulate </td></tr>

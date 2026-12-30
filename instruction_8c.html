@@ -110,10 +110,12 @@ $(document).ready(function(){initNavTree('instruction_8c.html',''); initResizabl
 Macros</h2></td></tr>
 <tr class="memitem:a7b3205e6f72a0d69ad1fcc59d51d17c3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="instruction_8c.html#a7b3205e6f72a0d69ad1fcc59d51d17c3">C8_VERBOSE</a>(c)&#160;&#160;&#160;(c-&gt;flags &amp; <a class="el" href="chip8_8h.html#a7b1dbd5d0a95aa96aec11cde83bd148f">C8_FLAG_VERBOSE</a>)</td></tr>
 <tr class="separator:a7b3205e6f72a0d69ad1fcc59d51d17c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a65bc65a3def5b0460dacd1e409c7341b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="instruction_8c.html#a65bc65a3def5b0460dacd1e409c7341b">C8_ADDR</a>(a)&#160;&#160;&#160;((a) &amp; (<a class="el" href="common_8h.html#a9225090846dc1403ea45590bb45804b3">C8_MEMSIZE</a> - 1))</td></tr>
+<tr class="separator:a65bc65a3def5b0460dacd1e409c7341b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a87c1190b93c5ba06414052391975d2e7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="instruction_8c.html#a87c1190b93c5ba06414052391975d2e7">C8_SCHIP_EXCLUSIVE</a>(c)</td></tr>
 <tr class="separator:a87c1190b93c5ba06414052391975d2e7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae90d6c9a82244d3b2bfe3898fd99992b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="instruction_8c.html#ae90d6c9a82244d3b2bfe3898fd99992b">C8_XOCHIP_EXCLUSIVE</a>(c)</td></tr>
-<tr class="separator:ae90d6c9a82244d3b2bfe3898fd99992b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8c3a499f4466e2520601e56c9e9fb2e1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="instruction_8c.html#a8c3a499f4466e2520601e56c9e9fb2e1">C8_VALIDATE_R</a>(c,  x)</td></tr>
+<tr class="separator:a8c3a499f4466e2520601e56c9e9fb2e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a693b77926dee078b3f512de288bfa04b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="instruction_8c.html#a693b77926dee078b3f512de288bfa04b">C8_QUIRK_VF_RESET</a>(c)</td></tr>
 <tr class="separator:a693b77926dee078b3f512de288bfa04b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0a9fe1ad65512dd5ea336acc35a6427b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="instruction_8c.html#a0a9fe1ad65512dd5ea336acc35a6427b">C8_QUIRK_MEMORY</a>(c)</td></tr>
@@ -126,13 +128,29 @@ Functions</h2></td></tr>
 <tr class="memitem:ae80c4c97bf5dcad02f450ac800e9a019"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="instruction_8c.html#ae80c4c97bf5dcad02f450ac800e9a019">c8_parse_instruction</a> (<a class="el" href="structC8.html">C8</a> *c8)</td></tr>
 <tr class="memdesc:ae80c4c97bf5dcad02f450ac800e9a019"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execute the instruction at <code>c8-&gt;pc</code>  <br /></td></tr>
 <tr class="separator:ae80c4c97bf5dcad02f450ac800e9a019"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a38127de4a7d41ea41319433ae09faf56"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="instruction_8c.html#a38127de4a7d41ea41319433ae09faf56">print_binary</a> (unsigned int n)</td></tr>
-<tr class="separator:a38127de4a7d41ea41319433ae09faf56"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><dl class="section note"><dt>Note</dt><dd>NOT EXPORTED</dd></dl>
 <p>This file contains the implementation of the instruction parsing and execution for the CHIP-8 interpreter. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="a65bc65a3def5b0460dacd1e409c7341b" name="a65bc65a3def5b0460dacd1e409c7341b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65bc65a3def5b0460dacd1e409c7341b">&#9670;&#160;</a></span>C8_ADDR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define C8_ADDR</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">a</td><td>)</td>
+          <td>&#160;&#160;&#160;((a) &amp; (<a class="el" href="common_8h.html#a9225090846dc1403ea45590bb45804b3">C8_MEMSIZE</a> - 1))</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a0a9fe1ad65512dd5ea336acc35a6427b" name="a0a9fe1ad65512dd5ea336acc35a6427b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0a9fe1ad65512dd5ea336acc35a6427b">&#9670;&#160;</a></span>C8_QUIRK_MEMORY</h2>
 
@@ -149,9 +167,10 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (c-&gt;flags &amp; <a class="code hl_define" href="chip8_8h.html#a5a21857f2319a25aa004c7222eb27ee2">C8_FLAG_QUIRK_MEMORY</a>) {                                                         \</div>
-<div class="line">        c8-&gt;I = (c8-&gt;I + x + 1) &amp; 0xFFF;                                                           \</div>
+<div class="line">        c8-&gt;I = <a class="code hl_define" href="instruction_8c.html#a65bc65a3def5b0460dacd1e409c7341b">C8_ADDR</a>(c8-&gt;I + x + 1);                                                            \</div>
 <div class="line">    }</div>
-<div class="ttc" id="achip8_8h_html_a5a21857f2319a25aa004c7222eb27ee2"><div class="ttname"><a href="chip8_8h.html#a5a21857f2319a25aa004c7222eb27ee2">C8_FLAG_QUIRK_MEMORY</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_MEMORY</div><div class="ttdoc">Enable the 'm' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:58</div></div>
+<div class="ttc" id="achip8_8h_html_a5a21857f2319a25aa004c7222eb27ee2"><div class="ttname"><a href="chip8_8h.html#a5a21857f2319a25aa004c7222eb27ee2">C8_FLAG_QUIRK_MEMORY</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_MEMORY</div><div class="ttdoc">Enable the 'm' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:53</div></div>
+<div class="ttc" id="ainstruction_8c_html_a65bc65a3def5b0460dacd1e409c7341b"><div class="ttname"><a href="instruction_8c.html#a65bc65a3def5b0460dacd1e409c7341b">C8_ADDR</a></div><div class="ttdeci">#define C8_ADDR(a)</div><div class="ttdef"><b>Definition:</b> instruction.c:23</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -173,7 +192,7 @@ Functions</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (c-&gt;flags &amp; <a class="code hl_define" href="chip8_8h.html#a35280fbd38e5b62aeaf45896ac2b625f">C8_FLAG_QUIRK_SHIFTING</a>) {                                                       \</div>
 <div class="line">        y = x;                                                                                     \</div>
 <div class="line">    }</div>
-<div class="ttc" id="achip8_8h_html_a35280fbd38e5b62aeaf45896ac2b625f"><div class="ttname"><a href="chip8_8h.html#a35280fbd38e5b62aeaf45896ac2b625f">C8_FLAG_QUIRK_SHIFTING</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_SHIFTING</div><div class="ttdoc">Enable the 's' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:68</div></div>
+<div class="ttc" id="achip8_8h_html_a35280fbd38e5b62aeaf45896ac2b625f"><div class="ttname"><a href="chip8_8h.html#a35280fbd38e5b62aeaf45896ac2b625f">C8_FLAG_QUIRK_SHIFTING</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_SHIFTING</div><div class="ttdoc">Enable the 's' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:63</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -195,7 +214,7 @@ Functions</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (c-&gt;flags &amp; <a class="code hl_define" href="chip8_8h.html#a4cbe79c0edb36b0ca83712c3e6fba4e2">C8_FLAG_QUIRK_VF_RESET</a>) {                                                       \</div>
 <div class="line">        c-&gt;V[0xF] = 0;                                                                             \</div>
 <div class="line">    }</div>
-<div class="ttc" id="achip8_8h_html_a4cbe79c0edb36b0ca83712c3e6fba4e2"><div class="ttname"><a href="chip8_8h.html#a4cbe79c0edb36b0ca83712c3e6fba4e2">C8_FLAG_QUIRK_VF_RESET</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_VF_RESET</div><div class="ttdoc">Enable the 'v' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:53</div></div>
+<div class="ttc" id="achip8_8h_html_a4cbe79c0edb36b0ca83712c3e6fba4e2"><div class="ttname"><a href="chip8_8h.html#a4cbe79c0edb36b0ca83712c3e6fba4e2">C8_FLAG_QUIRK_VF_RESET</a></div><div class="ttdeci">#define C8_FLAG_QUIRK_VF_RESET</div><div class="ttdoc">Enable the 'v' quirk (see main page/README).</div><div class="ttdef"><b>Definition:</b> chip8.h:48</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -218,8 +237,41 @@ Functions</h2></td></tr>
 <div class="line">        fprintf(stderr, <span class="stringliteral">&quot;SCHIP instruction detected in CHIP-8 mode.\n&quot;</span>);                           \</div>
 <div class="line">        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714">C8_INVALID_STATE_EXCEPTION</a>;                                                         \</div>
 <div class="line">    }</div>
-<div class="ttc" id="achip8_8h_html_ace5f100e8d06164b3cb3b0b04e5297f5"><div class="ttname"><a href="chip8_8h.html#ace5f100e8d06164b3cb3b0b04e5297f5">C8_MODE_CHIP8</a></div><div class="ttdeci">#define C8_MODE_CHIP8</div><div class="ttdoc">CHIP-8 execution mode. SCHIP and XO-CHIP instructions will throw an error.</div><div class="ttdef"><b>Definition:</b> chip8.h:28</div></div>
+<div class="ttc" id="achip8_8h_html_ace5f100e8d06164b3cb3b0b04e5297f5"><div class="ttname"><a href="chip8_8h.html#ace5f100e8d06164b3cb3b0b04e5297f5">C8_MODE_CHIP8</a></div><div class="ttdeci">#define C8_MODE_CHIP8</div><div class="ttdoc">CHIP-8 execution mode. SCHIP instructions will throw an error.</div><div class="ttdef"><b>Definition:</b> chip8.h:28</div></div>
 <div class="ttc" id="aexception_8h_html_a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714"><div class="ttname"><a href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714">C8_INVALID_STATE_EXCEPTION</a></div><div class="ttdeci">@ C8_INVALID_STATE_EXCEPTION</div><div class="ttdef"><b>Definition:</b> exception.h:35</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a8c3a499f4466e2520601e56c9e9fb2e1" name="a8c3a499f4466e2520601e56c9e9fb2e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8c3a499f4466e2520601e56c9e9fb2e1">&#9670;&#160;</a></span>C8_VALIDATE_R</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define C8_VALIDATE_R</td>
+          <td>(</td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">c, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&#160;</td>
+          <td class="paramname">x&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (x &gt;= <span class="keyword">sizeof</span>(c-&gt;R)) {                                                                       \</div>
+<div class="line">        C8_EXCEPTION(<a class="code hl_enumvalue" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8">C8_SYNTAX_ERROR_EXCEPTION</a>, <span class="stringliteral">&quot;Invalid flag register: R%X&quot;</span>, x);                  \</div>
+<div class="line">        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8">C8_SYNTAX_ERROR_EXCEPTION</a>;                                                          \</div>
+<div class="line">    }</div>
+<div class="ttc" id="aexception_8h_html_a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8"><div class="ttname"><a href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480ac5f761b8a4f85aa71f898a4eea85fce8">C8_SYNTAX_ERROR_EXCEPTION</a></div><div class="ttdeci">@ C8_SYNTAX_ERROR_EXCEPTION</div><div class="ttdef"><b>Definition:</b> exception.h:31</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -239,30 +291,6 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-</div>
-</div>
-<a id="ae90d6c9a82244d3b2bfe3898fd99992b" name="ae90d6c9a82244d3b2bfe3898fd99992b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae90d6c9a82244d3b2bfe3898fd99992b">&#9670;&#160;</a></span>C8_XOCHIP_EXCLUSIVE</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define C8_XOCHIP_EXCLUSIVE</td>
-          <td>(</td>
-          <td class="paramtype">&#160;</td>
-          <td class="paramname">c</td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (c-&gt;mode != <a class="code hl_define" href="chip8_8h.html#acf75ba93ff6438063ec6a493e004429d">C8_MODE_XOCHIP</a>) {                                                               \</div>
-<div class="line">        <span class="keyword">const</span> <span class="keywordtype">char</span>* modeStr = (c-&gt;mode == <a class="code hl_define" href="chip8_8h.html#ace5f100e8d06164b3cb3b0b04e5297f5">C8_MODE_CHIP8</a>) ? <span class="stringliteral">&quot;CHIP-8&quot;</span> : <span class="stringliteral">&quot;SCHIP&quot;</span>;                     \</div>
-<div class="line">        fprintf(stderr, <span class="stringliteral">&quot;XOCHIP instruction detected in %s mode.\n&quot;</span>, modeStr);                     \</div>
-<div class="line">        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="exception_8h.html#a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714">C8_INVALID_STATE_EXCEPTION</a>;                                                         \</div>
-<div class="line">    }</div>
-<div class="ttc" id="achip8_8h_html_acf75ba93ff6438063ec6a493e004429d"><div class="ttname"><a href="chip8_8h.html#acf75ba93ff6438063ec6a493e004429d">C8_MODE_XOCHIP</a></div><div class="ttdeci">#define C8_MODE_XOCHIP</div><div class="ttdoc">XO-CHIP execution mode.</div><div class="ttdef"><b>Definition:</b> chip8.h:38</div></div>
-</div><!-- fragment -->
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
@@ -292,24 +320,6 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>amount to increase the program counter, or an exception code if an error occurs. </dd></dl>
-
-</div>
-</div>
-<a id="a38127de4a7d41ea41319433ae09faf56" name="a38127de4a7d41ea41319433ae09faf56"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a38127de4a7d41ea41319433ae09faf56">&#9670;&#160;</a></span>print_binary()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void print_binary </td>
-          <td>(</td>
-          <td class="paramtype">unsigned int&#160;</td>
-          <td class="paramname"><em>n</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
 
 </div>
 </div>
