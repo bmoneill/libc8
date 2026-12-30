@@ -31,6 +31,7 @@ add_libc8_test(encode_decode)
 add_libc8_test(font)
 add_libc8_test(graphics)
 add_libc8_test(instruction)
+add_libc8_test(simulate)
 add_libc8_test(symbol)
 add_libc8_test(util)
 
