@@ -105,6 +105,7 @@ Table of contents</h2>
 </ul>
 </li>
 <li><a class="el" href="#testing">Testing</a></li>
+<li><a class="el" href="#benchmark">Benchmark</a></li>
 <li><a class="el" href="#showcase">Showcase</a></li>
 <li><a class="el" href="#further-reading">Further reading</a></li>
 <li><a class="el" href="#bugs">Bugs</a></li>
@@ -241,7 +242,69 @@ Testing</h2>
 <div class="line">cmake --build build</div>
 <div class="line">cd build</div>
 <div class="line">ctest --verbose</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="showcase"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="benchmark"></a>
+Benchmark</h2>
+<p>libc8 compared with the interpreter core of <a href="https://github.com/JohnEarnest/Octo">Octo</a> (<span class="tt">js/emulator.js</span> at <a href="https://github.com/JohnEarnest/Octo/blob/76f816c8e36891478e1caf5209d85a95d16a38dc/js/emulator.js"><span class="tt">76f816c</span></a>), run headless in Node.js 26.5.0 without Octo's web front end.</p>
+<h3 class="doxsection"><a class="anchor" id="speed"></a>
+Speed</h3>
+<p>Millions of CHIP-8 instructions executed per second, without rendering, timers or a speed limit. <span class="tt">chip8</span> itself runs 720 instructions per second unless <span class="tt">-c</span> is given.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Workload  </th><th class="markdownTableHeadCenter">libc8, default build  </th><th class="markdownTableHeadCenter">libc8, <span class="tt">-DCMAKE_BUILD_TYPE=Release</span>  </th><th class="markdownTableHeadCenter">Octo core  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Arithmetic, logic, skips, memory, calls  </td><td class="markdownTableBodyCenter">106  </td><td class="markdownTableBodyCenter">193  </td><td class="markdownTableBodyCenter">56  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Mostly sprite drawing (8x5 sprites with <span class="tt">DXYN</span>)  </td><td class="markdownTableBodyCenter">15  </td><td class="markdownTableBodyCenter">52  </td><td class="markdownTableBodyCenter">23  </td></tr>
+</table>
+<p>Measured on an Apple A18 Pro (macOS 27.3.1, Apple clang 21) by calling each interpreter's instruction function in a loop over the same small synthetic programs. Each figure is the median of three rounds, alternating between the three builds, where a round is the median of five runs of 100 million instructions. Treat them as rough: an earlier session on the same machine measured some of them at less than half, and results will differ between machines and programs. To run it yourself, see bench/.</p>
+<h3 class="doxsection"><a class="anchor" id="quirks-1"></a>
+Quirks</h3>
+<p>Results of the quirks ROM in <a href="https://github.com/Timendus/chip8-test-suite">Timendus's CHIP-8 test suite</a> (v4.3), shown as <b>libc8 / Octo</b>. Both were given the same quirk settings.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Quirk  </th><th class="markdownTableHeadCenter">CHIP-8 (<span class="tt">-q vmcr</span>)  </th><th class="markdownTableHeadCenter">Modern SUPER-CHIP (<span class="tt">-s -q csj</span>)  </th><th class="markdownTableHeadCenter">Legacy SUPER-CHIP (<span class="tt">-s -q csjr</span>)  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">v</span> (VF reset)  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">✅ / ✅  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">m</span> (memory)  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">✅ / ✅  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">r</span> (display wait)  </td><td class="markdownTableBodyCenter">✅ / –  </td><td class="markdownTableBodyCenter">✅ / –  </td><td class="markdownTableBodyCenter">✅ / –  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">c</span> (clipping)  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">✅ / ✅  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">s</span> (shifting)  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">✅ / ✅  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">j</span> (jumping)  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">✅ / ✅  </td></tr>
+</table>
+<h3 class="doxsection"><a class="anchor" id="test-suite"></a>
+Test suite</h3>
+<p>Also shown as <b>libc8 / Octo</b>.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Test  </th><th class="markdownTableHeadCenter">CHIP-8  </th><th class="markdownTableHeadCenter">Modern SUPER-CHIP  </th><th class="markdownTableHeadCenter">Legacy SUPER-CHIP  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">CHIP-8 logo  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">IBM logo  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Corax+ opcodes  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Flags  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Quirks  </td><td class="markdownTableBodyCenter">see above  </td><td class="markdownTableBodyCenter">see above  </td><td class="markdownTableBodyCenter">see above  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Keypad, key down and up  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Keypad, wait for key  </td><td class="markdownTableBodyCenter">✅ / –  </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Beep  </td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter"></td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Scrolling, low res  </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter">❌ (not implemented) / –  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Scrolling, high res  </td><td class="markdownTableBodyCenter"></td><td class="markdownTableBodyCenter">✅ / ✅  </td><td class="markdownTableBodyCenter"></td></tr>
+</table>
+<p>– means not measured: display wait and waiting for a key are handled by Octo's front end, not its core. Empty cells were not run. Neither was tested with XO-CHIP, which libc8 does not support.</p>
+<h2 class="doxsection"><a class="anchor" id="showcase"></a>
 Showcase</h2>
 <p>The libc8 CHIP-8 interpreter running <a href="https://johnearnest.github.io/chip8Archive/play.html?p=outlaw">Outlaw by John Earnest</a>:</p>
 <p><img src="https://oneill.sh/img/libc8-outlaw.gif" alt="libc8 running outlaw" class="inline"/></p>

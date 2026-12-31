@@ -36,6 +36,11 @@ var NAVTREE =
         [ "Graphics", "index.html#graphics", null ]
       ] ],
       [ "Testing", "index.html#testing", null ],
+      [ "Benchmark", "index.html#benchmark", [
+        [ "Speed", "index.html#speed", null ],
+        [ "Quirks", "index.html#quirks-1", null ],
+        [ "Test suite", "index.html#test-suite", null ]
+      ] ],
       [ "Showcase", "index.html#showcase", null ],
       [ "Further Reading", "index.html#further-reading", null ],
       [ "Bugs", "index.html#bugs", null ],
@@ -76,7 +81,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"index.html"
+"index.html",
+"util_8h.html#afed85962255262f3da3eaa60e66ec744"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

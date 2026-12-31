@@ -5,8 +5,10 @@ var searchData=
   ['setvalue_2',['setValue',['../structC8__Command.html#a1d47142663b11051af2efd6c907dbf31',1,'C8_Command']]],
   ['showcase_3',['Showcase',['../index.html#showcase',1,'']]],
   ['sp_4',['sp',['../structC8.html#aed2a8d366be7f4f805ec99d8f41acbe0',1,'C8']]],
-  ['st_5',['st',['../structC8.html#af5ecc467f3c2db2a077f48ef477e956f',1,'C8']]],
-  ['stack_6',['stack',['../structC8.html#a0004a78051dbbf272e3fdbefa09412c5',1,'C8']]],
-  ['symbol_2ec_7',['symbol.c',['../symbol_8c.html',1,'']]],
-  ['symbol_2eh_8',['symbol.h',['../symbol_8h.html',1,'']]]
+  ['speed_5',['Speed',['../index.html#speed',1,'']]],
+  ['st_6',['st',['../structC8.html#af5ecc467f3c2db2a077f48ef477e956f',1,'C8']]],
+  ['stack_7',['stack',['../structC8.html#a0004a78051dbbf272e3fdbefa09412c5',1,'C8']]],
+  ['suite_8',['Test suite',['../index.html#test-suite',1,'']]],
+  ['symbol_2ec_9',['symbol.c',['../symbol_8c.html',1,'']]],
+  ['symbol_2eh_10',['symbol.h',['../symbol_8h.html',1,'']]]
 ];
