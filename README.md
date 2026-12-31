@@ -55,8 +55,10 @@ documentation is available on the [GitHub Pages site](https://bmoneill.github.io
 | **Disassembler**: Label generation                                            |   ✅   |
 
 > [!NOTE]
-> The interpreter passes all of [Timendus's CHIP-8 and SCHIP tests](https://github.com/Timendus/chip8-test-suite)
-> except for the `DISP WAIT` quirk (identified by `r` in libc8).
+> CI runs [Timendus's CHIP-8 test suite](https://github.com/Timendus/chip8-test-suite)
+> for CHIP-8 and SUPER-CHIP. Modern SUPER-CHIP behaviour needs the `r` (display
+> wait) quirk disabled (`-s -q csj`), and legacy SUPER-CHIP low resolution
+> scrolling is not implemented. XO-CHIP is not supported.
 
 ## Terminology
 
@@ -187,6 +189,11 @@ Testing is done using
 [ctest](https://cmake.org/cmake/help/latest/manual/ctest.1.html) and
 [Unity](https://github.com/ThrowTheSwitch/Unity), which is included as a
 submodule. Ruby is required to generate the test runners.
+
+`test/test_suite.c` runs the ROMs of the CHIP-8 test suite, also included as a
+submodule, and compares the final screens with those in `test/data/suite`. After
+an intended change, run the `suite_tests` binary with `C8_SUITE_UPDATE=1` set to
+rewrite them, and check the differences by eye.
 
 ```bash
 git submodule update --init

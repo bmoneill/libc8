@@ -1,3 +1,6 @@
 [submodule "Unity"]
 	path = external/Unity
 	url = https://github.com/ThrowTheSwitch/Unity
+[submodule "external/chip8-test-suite"]
+	path = external/chip8-test-suite
+	url = https://github.com/Timendus/chip8-test-suite

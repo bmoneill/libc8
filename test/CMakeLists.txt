@@ -1,4 +1,9 @@
+# Tests are linked to the shared library, unless another one is given after name
 function(add_libc8_test name)
+  set(library c8)
+  if(ARGC GREATER 1)
+    set(library ${ARGV1})
+  endif()
   set(test_src "${CMAKE_CURRENT_SOURCE_DIR}/test_${name}.c")
   set(runner_src "${CMAKE_CURRENT_BINARY_DIR}/test_${name}_runner.c")
 
@@ -12,7 +17,7 @@ function(add_libc8_test name)
   # Define the test executable
   add_executable(${name}_tests ${test_src} ${runner_src})
   target_include_directories(${name}_tests PRIVATE ${CMAKE_SOURCE_DIR}/test)
-  target_link_libraries(${name}_tests c8 Unity)
+  target_link_libraries(${name}_tests ${library} Unity)
 
   # Register as a CTest test
   add_test(NAME ${name} COMMAND ${name}_tests)
@@ -35,8 +40,20 @@ add_libc8_test(font)
 add_libc8_test(graphics)
 add_libc8_test(instruction)
 add_libc8_test(simulate)
+# Static, so that the graphics functions in test_suite.c are also used by the
+# instructions. Overriding functions of a shared library only works on Linux.
+add_libc8_test(suite c8_static)
 add_libc8_test(symbol)
 add_libc8_test(util)
+
+# The coverage flags of the static library are private, so link its runtime here
+target_link_options(suite_tests PRIVATE "-fprofile-arcs" "-ftest-coverage")
+
+# test_suite runs the ROMs of https://github.com/Timendus/chip8-test-suite
+target_compile_definitions(suite_tests PRIVATE
+  "C8_SUITE_DIR=\"${CMAKE_SOURCE_DIR}/external/chip8-test-suite/bin\""
+  "C8_SUITE_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/data/suite\""
+)
 
 if(SDL2)
   find_package(SDL2 REQUIRED)
