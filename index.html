@@ -148,7 +148,7 @@ Overview</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><b>Disassembler</b>: Label generation  </td><td class="markdownTableBodyCenter">✅  </td></tr>
 </table>
-<dl class="section note"><dt>Note</dt><dd>The interpreter passes all of <a href="https://github.com/Timendus/chip8-test-suite">Timendus's CHIP-8 and SCHIP tests</a> except for the <span class="tt">DISP WAIT</span> quirk (identified by <span class="tt">r</span> in libc8).</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>CI runs <a href="https://github.com/Timendus/chip8-test-suite">Timendus's CHIP-8 test suite</a> for CHIP-8 and SUPER-CHIP. Modern SUPER-CHIP behaviour needs the <span class="tt">r</span> (display wait) quirk disabled (<span class="tt">-s -q csj</span>), and legacy SUPER-CHIP low resolution scrolling is not implemented. XO-CHIP is not supported.</dd></dl>
 <h2 class="doxsection"><a class="anchor" id="terminology"></a>
 Terminology</h2>
 <p>Throughout the code and documentation, shorthand terms are used to refer to specific components and attributes related to CHIP-8. The table below describes some of these terms in detail:</p>
@@ -235,6 +235,7 @@ Graphics</h3>
 <h2 class="doxsection"><a class="anchor" id="testing"></a>
 Testing</h2>
 <p>Testing is done using <a href="https://cmake.org/cmake/help/latest/manual/ctest.1.html">ctest</a> and <a href="https://github.com/ThrowTheSwitch/Unity">Unity</a>, which is included as a submodule. Ruby is required to generate the test runners.</p>
+<p><span class="tt">test/test_suite.c</span> runs the ROMs of the CHIP-8 test suite, also included as a submodule, and compares the final screens with those in <span class="tt">test/data/suite</span>. After an intended change, run the <span class="tt">suite_tests</span> binary with <span class="tt">C8_SUITE_UPDATE=1</span> set to rewrite them, and check the differences by eye.</p>
 <div class="fragment"><div class="line">git submodule update --init</div>
 <div class="line">cmake -S . -B build -DTEST=ON</div>
 <div class="line">cmake --build build</div>
