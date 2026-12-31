@@ -77,9 +77,9 @@ main:
 | `XOR Vx, Vy`    | `8xy3`    |                                                                           |
 | `ADD Vx, Vy`    | `8xy4`    |                                                                           |
 | `SUB Vx, Vy`    | `8xy5`    |                                                                           |
-| `SHR Vx {, Vy}` | `8xy6`    | `Vy` is optional - it will be set to 0 in resulting bytecode if undefined |
+| `SHR Vx {, Vy}` | `8xy6`    | `Vy` is optional - it will be set to `Vx` in resulting bytecode if undefined|
 | `SUBN Vx, Vy`   | `8xy7`    |                                                                           |
-| `SHL Vx {, Vy}` | `8xyE`    | `Vy` is optional - it will be set to 0 in resulting bytecode if undefined |
+| `SHL Vx {, Vy}` | `8xyE`    | `Vy` is optional - it will be set to `Vx` in resulting bytecode if undefined|
 | `SNE Vx, Vy`    | `9xy0`    |                                                                           |
 | `LD I, nnn`     | `Annn`    |                                                                           |
 | `JP V0, nnn`    | `Bnnn`    |                                                                           |

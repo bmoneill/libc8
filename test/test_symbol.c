@@ -289,6 +289,23 @@ void test_c8_build_instruction_WhereInstructionHasTooManyArguments(void) {
     TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_build_instruction(&ins, &symbols, 0));
 }
 
+static int build_shift(C8_InstructionIdentifier cmd, int x) {
+    c8_next_symbol(&symbols)->type = C8_SYM_INSTRUCTION;
+    symbols.s[0].value             = cmd;
+    C8_Symbol* sym                 = c8_next_symbol(&symbols);
+    sym->type                      = C8_SYM_V;
+    sym->value                     = x;
+    return c8_build_instruction(&ins, &symbols, 0);
+}
+
+void test_c8_build_instruction_WhereSHRHasOneOperand(void) {
+    TEST_ASSERT_EQUAL_INT(0x8556, build_shift(C8_I_SHR, 5));
+}
+
+void test_c8_build_instruction_WhereSHLHasOneOperand(void) {
+    TEST_ASSERT_EQUAL_INT(0x8AAE, build_shift(C8_I_SHL, 0xA));
+}
+
 void test_c8_populate_labels_WhereLinesIsEmpty(void) {
     int r = c8_populate_labels(&labels);
 
