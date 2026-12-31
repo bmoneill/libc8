@@ -54,23 +54,17 @@ jobs:
       - name: Run tests
         run: ctest --test-dir ${{github.workspace}}/build --output-on-failure --verbose
 
-      - name: Run test coverage analysis
-        id: coverage
+      - name: Generate coverage report
         run: |
-          raw="$(ctest --test-dir ${{github.workspace}}/build -T coverage)"
-          echo "percentage=$(echo "$raw" | tail -n 1 | sed 's/.*: //' | sed 's/\..*//')" >> "$GITHUB_OUTPUT"
+          sudo apt-get update
+          sudo apt-get install -y gcovr
+          gcovr --root . --filter 'src/' --cobertura coverage.xml --print-summary build
 
-      - name: Update coverage badge
-        if: github.ref == 'refs/heads/main'
-        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+      - name: Upload coverage to Coveralls
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
-          host: oneill.sh
-          username: www
-          key: ${{ secrets.wwwssh }}
-          passphrase: ${{ secrets.wwwpass }}
-          port: 22
-          script: |
-            sudo update-coverage libc8 ${{ steps.coverage.outputs.percentage }}
+          file: coverage.xml
+          format: cobertura
 
   sdl2:
     runs-on: ubuntu-latest
