@@ -183,6 +183,46 @@ void test_c8_parse_instruction_WhereInstructionIsSCD_InCHIP8Mode(void) {
 #endif
 }
 
+static void run_resolution_change(uint16_t in, uint8_t from, uint8_t to, uint8_t pixel) {
+    c8.mode         = C8_MODE_SCHIP;
+    c8.display.mode = from;
+    memset(c8.display.p, 1, sizeof(c8.display.p));
+    INSERT_INSTRUCTION(c8.pc, in);
+
+    TEST_ASSERT_EQUAL_INT(2, c8_parse_instruction(&c8));
+    TEST_ASSERT_EQUAL_UINT8(to, c8.display.mode);
+    TEST_ASSERT_EACH_EQUAL_UINT8(pixel, c8.display.p, sizeof(c8.display.p));
+}
+
+void test_c8_parse_instruction_WhereInstructionIsHIGH_InLowDisplayMode(void) {
+    run_resolution_change(0x00FF, C8_DISPLAYMODE_LOW, C8_DISPLAYMODE_HIGH, 0);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsLOW_InHighDisplayMode(void) {
+    run_resolution_change(0x00FE, C8_DISPLAYMODE_HIGH, C8_DISPLAYMODE_LOW, 0);
+}
+
+void test_c8_parse_instruction_WhereInstructionIsHIGH_InHighDisplayMode(void) {
+    run_resolution_change(0x00FF, C8_DISPLAYMODE_HIGH, C8_DISPLAYMODE_HIGH, 1);
+}
+
+static int  hookCalls;
+
+static void count_hook(void) { hookCalls++; }
+
+void        test_c8_parse_instruction_WhereInstructionIsSCHIP_InCHIP8Mode_CallsExceptionHook(void) {
+    c8.mode          = C8_MODE_CHIP8;
+    hookCalls        = 0;
+    c8_exceptionHook = count_hook;
+    INSERT_INSTRUCTION(c8.pc, 0x00FF);
+
+    int ret          = c8_parse_instruction(&c8);
+    c8_exceptionHook = NULL;
+
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_STATE_EXCEPTION, ret);
+    TEST_ASSERT_EQUAL_INT(1, hookCalls);
+}
+
 void test_c8_parse_instruction_WhereInstructionIsSCD_InSCHIPMode_InLowDisplayMode(void) {
     AXYB(0, 0, 0xC, b);
     c8.mode         = C8_MODE_SCHIP;

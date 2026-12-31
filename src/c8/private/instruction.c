@@ -24,7 +24,7 @@
 
 #define C8_SCHIP_EXCLUSIVE(c)                                                                      \
     if (c->mode == C8_MODE_CHIP8) {                                                                \
-        fprintf(stderr, "SCHIP instruction detected in CHIP-8 mode.\n");                           \
+        C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "SCHIP instruction detected in CHIP-8 mode.");    \
         return C8_INVALID_STATE_EXCEPTION;                                                         \
     }
 
@@ -54,6 +54,7 @@ C8_STATIC int           c8_base_instruction(C8*, uint16_t, uint8_t);
 C8_STATIC int           c8_bitwise_instruction(C8*, uint16_t, uint8_t, uint8_t, uint8_t);
 C8_STATIC int           c8_key_instruction(C8*, uint16_t, uint8_t, uint8_t);
 C8_STATIC int           c8_misc_instruction(C8*, uint16_t, uint8_t, uint8_t);
+C8_STATIC void          c8_set_display_mode(C8*, uint8_t);
 
 C8_STATIC C8_INLINE int c8_i_scd_b(C8*, uint8_t);
 
@@ -308,6 +309,22 @@ C8_STATIC C8_INLINE int c8_misc_instruction(C8* c8, uint16_t in, uint8_t x, uint
 }
 
 /**
+ * @brief Change the resolution of the display.
+ *
+ * Pixels are stored in rows as wide as the display, so they can not be kept when
+ * the width changes. The display is cleared instead.
+ *
+ * @param c8 the `C8` to change the display of
+ * @param mode `C8_DISPLAYMODE_LOW` or `C8_DISPLAYMODE_HIGH`
+ */
+C8_STATIC void c8_set_display_mode(C8* c8, uint8_t mode) {
+    if (c8->display.mode != mode) {
+        c8->display.mode = mode;
+        c8_i_cls(c8);
+    }
+}
+
+/**
  * @brief `SCD b` instruction (`00Cb`)
  *
  * This instruction scrolls the display down by `b` pixels.
@@ -457,6 +474,7 @@ C8_STATIC C8_INLINE int c8_i_exit(C8* c8) {
  * @brief `LOW` instruction (`00FE`)
  *
  * This instruction sets the display mode to low resolution (64x32).
+ * The display is cleared if the resolution changes.
  *
  * @note This is a SCHIP instruction. `c8` must be in SCHIP mode to
  * execute this instruction.
@@ -468,7 +486,7 @@ C8_STATIC C8_INLINE int c8_i_exit(C8* c8) {
  */
 C8_STATIC C8_INLINE int c8_i_low(C8* c8) {
     C8_SCHIP_EXCLUSIVE(c8);
-    c8->display.mode = C8_DISPLAYMODE_LOW;
+    c8_set_display_mode(c8, C8_DISPLAYMODE_LOW);
     return 2;
 }
 
@@ -476,6 +494,7 @@ C8_STATIC C8_INLINE int c8_i_low(C8* c8) {
  * @brief `HIGH` instruction (`00FF`)
  *
  * This instruction sets the display mode to high resolution (128x64).
+ * The display is cleared if the resolution changes.
  *
  * @note This is a SCHIP instruction. `c8` must be in SCHIP mode to
  * execute this instruction.
@@ -487,7 +506,7 @@ C8_STATIC C8_INLINE int c8_i_low(C8* c8) {
  */
 C8_STATIC C8_INLINE int c8_i_high(C8* c8) {
     C8_SCHIP_EXCLUSIVE(c8);
-    c8->display.mode = C8_DISPLAYMODE_HIGH;
+    c8_set_display_mode(c8, C8_DISPLAYMODE_HIGH);
     return 2;
 }
 

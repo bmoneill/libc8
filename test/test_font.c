@@ -1,4 +1,5 @@
 #include "c8/font.h"
+#include "c8/private/exception.h"
 
 #include "unity.h"
 
@@ -43,6 +44,17 @@ void test_c8_set_fonts_s(void) {
     for (int i = 0; i < 160; i++) {
         TEST_ASSERT_EQUAL_UINT8(c8_bigFonts[C8_BIGFONT_FISH][i], c8.mem[C8_HIGH_FONT_START + i]);
     }
+}
+
+void test_c8_set_fonts_s_WhereBigFontIsInvalid(void) {
+    char fontStr[] = "octo,invalid";
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_PARAMETER_EXCEPTION, c8_set_fonts_s(&c8, fontStr));
+    TEST_ASSERT_EQUAL_STRING("Invalid font: invalid\n", c8_exception);
+}
+
+void test_c8_set_fonts_s_WhereThereAreExtraNames(void) {
+    char fontStr[] = "octo,schip,fish";
+    TEST_ASSERT_EQUAL_INT(C8_INVALID_PARAMETER_EXCEPTION, c8_set_fonts_s(&c8, fontStr));
 }
 
 void test_c8_set_small_font(void) {

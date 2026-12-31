@@ -530,6 +530,11 @@ C8_STATIC int parse_instruction(C8_Instruction* ins) {
             result |= ins->p[j] << c8_shift(ins->format->pmask[j]);
         }
     }
+
+    // One-operand SHR and SHL shift Vx in place, so Vx is also Vy
+    if (ins->pcount == 1 && (ins->cmd == C8_I_SHR || ins->cmd == C8_I_SHL)) {
+        result |= ins->p[0] << 4;
+    }
     return result;
 }
 

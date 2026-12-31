@@ -181,15 +181,10 @@ void c8_set_fonts(C8* c8, C8_SmallFont small, C8_BigFont big) {
  * @return 0 if success, C8_INVALID_PARAMETER_EXCEPTION otherwise
  */
 int c8_set_fonts_s(C8* c8, char* s) {
-    int         len = strlen(s);
-
-    const char* s2  = NULL;
-
-    for (int i = 0; i < len - 1; i++) {
-        if (s[i] == ',') {
-            s2   = &s[i + 1];
-            s[i] = '\0';
-        }
+    // Everything after the first comma names the big font
+    char* s2 = strchr(s, ',');
+    if (s2) {
+        *s2++ = '\0';
     }
 
     if (c8_set_small_font(c8, s)) {
@@ -198,7 +193,7 @@ int c8_set_fonts_s(C8* c8, char* s) {
     }
     if (s2) {
         if (c8_set_big_font(c8, s2)) {
-            C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid font: %s\n", s);
+            C8_EXCEPTION(C8_INVALID_PARAMETER_EXCEPTION, "Invalid font: %s\n", s2);
             return C8_INVALID_PARAMETER_EXCEPTION;
         }
     }
