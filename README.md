@@ -20,6 +20,7 @@
   - [Using the library](#using-the-library)
   - [Graphics](#graphics)
 - [Testing](#testing)
+- [Benchmark](#benchmark)
 - [Showcase](#showcase)
 - [Further reading](#further-reading)
 - [Bugs](#bugs)
@@ -202,6 +203,68 @@ cmake --build build
 cd build
 ctest --verbose
 ```
+
+## Benchmark
+
+libc8 compared with the interpreter core of
+[Octo](https://github.com/JohnEarnest/Octo) (`js/emulator.js` at
+[`76f816c`](https://github.com/JohnEarnest/Octo/blob/76f816c8e36891478e1caf5209d85a95d16a38dc/js/emulator.js)),
+run headless in Node.js 26.5.0 without Octo's web front end.
+
+### Speed
+
+Millions of CHIP-8 instructions executed per second, without rendering, timers or
+a speed limit. `chip8` itself runs 720 instructions per second unless `-c` is
+given.
+
+| Workload                                        | libc8, default build | libc8, `-DCMAKE_BUILD_TYPE=Release` | Octo core |
+| ----------------------------------------------- | :------------------: | :---------------------------------: | :-------: |
+| Arithmetic, logic, skips, memory, calls         |         106          |                 193                 |    56     |
+| Mostly sprite drawing (8x5 sprites with `DXYN`) |          15          |                 52                  |    23     |
+
+Measured on an Apple A18 Pro (macOS 27.3.1, Apple clang 21) by calling each
+interpreter's instruction function in a loop over the same small synthetic
+programs. Each figure is the median of three rounds, alternating between the
+three builds, where a round is the median of five runs of 100 million
+instructions. Treat them as rough: an earlier session on the same machine
+measured some of them at less than half, and results will differ between
+machines and programs. To run it yourself, see [bench/](bench/README.md).
+
+### Quirks
+
+Results of the quirks ROM in
+[Timendus's CHIP-8 test suite](https://github.com/Timendus/chip8-test-suite)
+(v4.3), shown as **libc8 / Octo**. Both were given the same quirk settings.
+
+| Quirk              | CHIP-8 (`-q vmcr`) | Modern SUPER-CHIP (`-s -q csj`) | Legacy SUPER-CHIP (`-s -q csjr`) |
+| ------------------ | :----------------: | :-----------------------------: | :------------------------------: |
+| `v` (VF reset)     |      ✅ / ✅       |             ✅ / ✅             |             ✅ / ✅              |
+| `m` (memory)       |      ✅ / ✅       |             ✅ / ✅             |             ✅ / ✅              |
+| `r` (display wait) |       ✅ / –       |             ✅ / –              |              ✅ / –              |
+| `c` (clipping)     |      ✅ / ✅       |             ✅ / ✅             |             ✅ / ✅              |
+| `s` (shifting)     |      ✅ / ✅       |             ✅ / ✅             |             ✅ / ✅              |
+| `j` (jumping)      |      ✅ / ✅       |             ✅ / ✅             |             ✅ / ✅              |
+
+### Test suite
+
+Also shown as **libc8 / Octo**.
+
+| Test                    |  CHIP-8   | Modern SUPER-CHIP |    Legacy SUPER-CHIP     |
+| ----------------------- | :-------: | :---------------: | :----------------------: |
+| CHIP-8 logo             |  ✅ / ✅  |                   |                          |
+| IBM logo                |  ✅ / ✅  |                   |                          |
+| Corax+ opcodes          |  ✅ / ✅  |                   |                          |
+| Flags                   |  ✅ / ✅  |                   |                          |
+| Quirks                  | see above |     see above     |        see above         |
+| Keypad, key down and up |  ✅ / ✅  |                   |                          |
+| Keypad, wait for key    |  ✅ / –   |                   |                          |
+| Beep                    |  ✅ / ✅  |                   |                          |
+| Scrolling, low res      |           |      ✅ / ✅      | ❌ (not implemented) / – |
+| Scrolling, high res     |           |      ✅ / ✅      |                          |
+
+– means not measured: display wait and waiting for a key are handled by Octo's
+front end, not its core. Empty cells were not run. Neither was tested with
+XO-CHIP, which libc8 does not support.
 
 ## Showcase
 
