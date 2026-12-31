@@ -219,7 +219,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">if</span> (c-&gt;mode == <a class="code hl_define" href="chip8_8h.html#ace5f100e8d06164b3cb3b0b04e5297f5">C8_MODE_CHIP8</a>) {                                                                \</div>
-<div class="line">        fprintf(stderr, <span class="stringliteral">&quot;SCHIP instruction detected in CHIP-8 mode.\n&quot;</span>);                           \</div>
+<div class="line">        C8_EXCEPTION(<a class="code hl_enumvalue" href="error_8h.html#a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714">C8_INVALID_STATE_EXCEPTION</a>, <span class="stringliteral">&quot;SCHIP instruction detected in CHIP-8 mode.&quot;</span>);    \</div>
 <div class="line">        <span class="keywordflow">return</span> <a class="code hl_enumvalue" href="error_8h.html#a7c3781ed13680e20a5bf0907e4223480a9ab69f95295154c6a92b34104b6ae714">C8_INVALID_STATE_EXCEPTION</a>;                                                         \</div>
 <div class="line">    }</div>
 <div class="ttc" id="achip8_8h_html_ace5f100e8d06164b3cb3b0b04e5297f5"><div class="ttname"><a href="chip8_8h.html#ace5f100e8d06164b3cb3b0b04e5297f5">C8_MODE_CHIP8</a></div><div class="ttdeci">#define C8_MODE_CHIP8</div><div class="ttdoc">CHIP-8 execution mode. SCHIP instructions will throw an error.</div><div class="ttdef"><b>Definition</b> chip8.h:29</div></div>
