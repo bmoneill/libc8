@@ -33,7 +33,7 @@ in other software (e.g. an arcade program with support for multiple
 architectures).
 
 In-depth overviews of the [interpreter](docs/chip8.md), [assembler](docs/chip8as.md),
-and [disassembler](docs/chip8dis.md) are available in [docs/](docs/). Library
+and [disassembler](docs/chip8dis.md) are available in [docs/](https://github.com/bmoneill/libc8/tree/main/docs). Library
 documentation is available on the [GitHub Pages site](https://bmoneill.github.io/libc8).
 
 | Feature                                                                       | Status |
@@ -137,7 +137,7 @@ cc example.c $(pkg-config --cflags --libs libc8)
 
 Add `--static` when linking to the static library. The headers may be included
 from both C and C++. Functions that can fail return one of the error codes in
-[error.h](src/c8/error.h).
+[error.h](https://github.com/bmoneill/libc8/blob/main/src/c8/error.h).
 
 ### Graphics
 
@@ -217,4 +217,4 @@ If you find a bug, submit an issue, PR, or email me with a description and/or pa
 ## License
 
 Copyright (c) 2019-2026 Ben O'Neill <ben@oneill.sh>. This work is released under
-the terms of the MIT License. See [LICENSE](LICENSE) for the license terms.
+the terms of the MIT License. See [LICENSE](https://github.com/bmoneill/libc8/blob/main/LICENSE) for the license terms.
