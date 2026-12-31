@@ -113,7 +113,7 @@ Table of contents</h2>
 <h2 class="doxsection"><a class="anchor" id="overview"></a>
 Overview</h2>
 <p><span class="tt">libc8</span> provides tools for interpreting, assembling, and disassembling CHIP-8 and SCHIP programs. It is also possible to utilize this library in other software (e.g. an arcade program with support for multiple architectures).</p>
-<p>In-depth overviews of the <a class="el" href="md_docs_2chip8.html">interpreter</a>, <a class="el" href="md_docs_2chip8as.html">assembler</a>, and <a class="el" href="md_docs_2chip8dis.html">disassembler</a> are available in <a href="docs/">docs/</a>. Library documentation is available on the <a href="https://bmoneill.github.io/libc8">GitHub Pages site</a>.</p>
+<p>In-depth overviews of the <a class="el" href="md_docs_2chip8.html">interpreter</a>, <a class="el" href="md_docs_2chip8as.html">assembler</a>, and <a class="el" href="md_docs_2chip8dis.html">disassembler</a> are available in <a href="https://github.com/bmoneill/libc8/tree/main/docs">docs/</a>. Library documentation is available on the <a href="https://bmoneill.github.io/libc8">GitHub Pages site</a>.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Feature  </th><th class="markdownTableHeadCenter">Status  </th></tr>
@@ -215,7 +215,7 @@ Linux / macOS Build Instructions</h3>
 Using the library</h3>
 <p>A <a href="https://www.freedesktop.org/wiki/Software/pkg-config/">pkg-config</a> file is installed along with the shared and static libraries:</p>
 <div class="fragment"><div class="line">cc example.c $(pkg-config --cflags --libs libc8)</div>
-</div><!-- fragment --><p>Add <span class="tt">--static</span> when linking to the static library. The headers may be included from both C and C++. Functions that can fail return one of the error codes in <a href="src/c8/error.h">error.h</a>.</p>
+</div><!-- fragment --><p>Add <span class="tt">--static</span> when linking to the static library. The headers may be included from both C and C++. Functions that can fail return one of the error codes in <a href="https://github.com/bmoneill/libc8/blob/main/src/c8/error.h">error.h</a>.</p>
 <h3 class="doxsection"><a class="anchor" id="graphics"></a>
 Graphics</h3>
 <p>Graphics may be rendered using SDL2 or ncurses. SDL2 is the default graphics library. To use ncurses, you must add the following flags to cmake: <span class="tt">-DSDL2=OFF -DNCURSES=ON</span>. The ncurses-based graphical environment has no support for colors or sound.</p>
@@ -258,7 +258,7 @@ Bugs</h2>
 <p>If you find a bug, submit an issue, PR, or email me with a description and/or patch.</p>
 <h2 class="doxsection"><a class="anchor" id="license"></a>
 License</h2>
-<p>Copyright (c) 2019-2026 Ben O'Neill <a href="#" onclick="location.href='mai'+'lto:'+'ben'+'@o'+'nei'+'ll'+'.sh'; return false;">ben@o<span class="obfuscator">.nosp@m.</span>neil<span class="obfuscator">.nosp@m.</span>l.sh</a>. This work is released under the terms of the MIT License. See [LICENSE](LICENSE) for the license terms. </p>
+<p>Copyright (c) 2019-2026 Ben O'Neill <a href="#" onclick="location.href='mai'+'lto:'+'ben'+'@o'+'nei'+'ll'+'.sh'; return false;">ben@o<span class="obfuscator">.nosp@m.</span>neil<span class="obfuscator">.nosp@m.</span>l.sh</a>. This work is released under the terms of the MIT License. See <a href="https://github.com/bmoneill/libc8/blob/main/LICENSE">LICENSE</a> for the license terms. </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
