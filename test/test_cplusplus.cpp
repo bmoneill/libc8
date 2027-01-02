@@ -15,7 +15,6 @@ int                c8_render(C8_Display*, int*);
 void               c8_set_fonts(C8*, C8_SmallFont, C8_BigFont);
 int                c8_validate(const C8*);
 extern const char* c8_fontNames[2][5];
-extern int         c8_lineCount;
 }
 
 static_assert(C8_IO_EXCEPTION < 0, "error codes must be public and negative");

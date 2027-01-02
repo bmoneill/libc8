@@ -1,6 +1,6 @@
 #include "unity.h"
 
-#include "c8/encode.h"
+#include "c8/common.h"
 #include "c8/private/exception.h"
 #include "c8/private/symbol.h"
 
@@ -15,6 +15,7 @@
 C8_Instruction ins;
 C8_SymbolList  symbols;
 C8_LabelList   labels;
+C8_Source      source;
 const char*    empty = "\0";
 int            fc    = 0;
 char*          line0;
@@ -28,16 +29,18 @@ void           setUp(void) {
     for (fc = 0; c8_formats[fc].cmd != C8_I_NULL; fc++)
         ;
 
-    c8_lines = malloc(MAX_LINE_COUNT * sizeof(char*));
-    line0    = malloc(MAX_LINE_LEN * MAX_LINE_COUNT);
+    source.lines = malloc(MAX_LINE_COUNT * sizeof(char*));
+    line0        = malloc(MAX_LINE_LEN * MAX_LINE_COUNT);
     for (int i = 0; i < MAX_LINE_COUNT; i++) {
-        c8_lines[i] = line0 + (i * MAX_LINE_LEN);
+        source.lines[i] = line0 + (i * MAX_LINE_LEN);
     }
 
-    c8_linesUnformatted = malloc(MAX_LINE_COUNT * sizeof(char*));
+    source.linesUnformatted = malloc(MAX_LINE_COUNT * sizeof(char*));
     for (int i = 0; i < MAX_LINE_COUNT; i++) {
-        c8_linesUnformatted[i] = line0 + (i * MAX_LINE_LEN);
+        source.linesUnformatted[i] = line0 + (i * MAX_LINE_LEN);
     }
+
+    source.lineCount = 0;
 
     memset(&ins, 0, sizeof(C8_Instruction));
     memset(line0, 0, MAX_LINE_LEN * MAX_LINE_COUNT);
@@ -55,8 +58,8 @@ void tearDown(void) {
     free(symbols.s);
     free(labels.l);
     free(line0);
-    free(c8_lines);
-    free(c8_linesUnformatted);
+    free(source.lines);
+    free(source.linesUnformatted);
 }
 
 void test_c8_is_comment_WhereCommentIsAtEndOfString(void) {
@@ -272,7 +275,7 @@ void test_c8_build_instruction_WhereInstructionIsValid(void) {
         sym->value     = i;
     }
 
-    TEST_ASSERT_EQUAL_INT(0xD123, c8_build_instruction(&ins, &symbols, 0));
+    TEST_ASSERT_EQUAL_INT(0xD123, c8_build_instruction(&ins, &symbols, 0, &source));
     TEST_ASSERT_EQUAL_INT(3, ins.pcount);
 }
 
@@ -286,7 +289,8 @@ void test_c8_build_instruction_WhereInstructionHasTooManyArguments(void) {
         sym->ln        = 1;
     }
 
-    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_build_instruction(&ins, &symbols, 0));
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION,
+                          c8_build_instruction(&ins, &symbols, 0, &source));
 }
 
 static int build_shift(C8_InstructionIdentifier cmd, int x) {
@@ -295,7 +299,7 @@ static int build_shift(C8_InstructionIdentifier cmd, int x) {
     C8_Symbol* sym                 = c8_next_symbol(&symbols);
     sym->type                      = C8_SYM_V;
     sym->value                     = x;
-    return c8_build_instruction(&ins, &symbols, 0);
+    return c8_build_instruction(&ins, &symbols, 0, &source);
 }
 
 void test_c8_build_instruction_WhereSHRHasOneOperand(void) {
@@ -307,7 +311,7 @@ void test_c8_build_instruction_WhereSHLHasOneOperand(void) {
 }
 
 void test_c8_populate_labels_WhereLinesIsEmpty(void) {
-    int r = c8_populate_labels(&labels);
+    int r = c8_populate_labels(&source, &labels);
 
     TEST_ASSERT_EQUAL_INT(1, r);
     TEST_ASSERT_EQUAL_INT(0, labels.len);
@@ -315,27 +319,28 @@ void test_c8_populate_labels_WhereLinesIsEmpty(void) {
 }
 
 void test_c8_populate_labels_WhereLabelListIsEmpty(void) {
-    sprintf(c8_lines[0], "%s", "ADD V4, V5");
-    sprintf(c8_lines[1], "%s", "\0");
-    sprintf(c8_lines[2], "%s", "CLS");
-    sprintf(c8_lines[3], "%s", "RET");
-    sprintf(c8_lines[4], "%s", "SE V1, $55");
+    sprintf(source.lines[0], "%s", "ADD V4, V5");
+    sprintf(source.lines[1], "%s", "\0");
+    sprintf(source.lines[2], "%s", "CLS");
+    sprintf(source.lines[3], "%s", "RET");
+    sprintf(source.lines[4], "%s", "SE V1, $55");
+    source.lineCount = 5;
 
-    int r = c8_populate_labels(&labels);
+    int r            = c8_populate_labels(&source, &labels);
     TEST_ASSERT_EQUAL_INT(1, r);
     TEST_ASSERT_EQUAL_INT(0, labels.len);
     TEST_ASSERT_EQUAL_STRING("\0", labels.l[0].identifier);
 }
 
 void test_c8_populate_labels_WhereLinesHasMultipleLabelDefinitions(void) {
-    sprintf(c8_lines[0], "%s", "ADD V4, V5");
-    sprintf(c8_lines[1], "%s", "label:");
-    sprintf(c8_lines[2], "%s", "RET");
-    sprintf(c8_lines[3], "%s", "otherlabel:");
-    sprintf(c8_lines[4], "%s", "SE V1, $55");
-    c8_lineCount = 5;
+    sprintf(source.lines[0], "%s", "ADD V4, V5");
+    sprintf(source.lines[1], "%s", "label:");
+    sprintf(source.lines[2], "%s", "RET");
+    sprintf(source.lines[3], "%s", "otherlabel:");
+    sprintf(source.lines[4], "%s", "SE V1, $55");
+    source.lineCount = 5;
 
-    int r        = c8_populate_labels(&labels);
+    int r            = c8_populate_labels(&source, &labels);
 
     TEST_ASSERT_EQUAL_INT(1, r);
     TEST_ASSERT_EQUAL_INT(2, labels.len);
@@ -344,11 +349,11 @@ void test_c8_populate_labels_WhereLinesHasMultipleLabelDefinitions(void) {
 }
 
 void test_c8_populate_labels_WhereLabelIsFollowedByInstruction(void) {
-    sprintf(c8_lines[0], "%s", "  first: second:\tCLS");
-    sprintf(c8_lines[1], "%s", "JP third:");
-    c8_lineCount = 2;
+    sprintf(source.lines[0], "%s", "  first: second:\tCLS");
+    sprintf(source.lines[1], "%s", "JP third:");
+    source.lineCount = 2;
 
-    int r        = c8_populate_labels(&labels);
+    int r            = c8_populate_labels(&source, &labels);
 
     TEST_ASSERT_EQUAL_INT(1, r);
     TEST_ASSERT_EQUAL_INT(2, labels.len);
@@ -357,42 +362,42 @@ void test_c8_populate_labels_WhereLabelIsFollowedByInstruction(void) {
 }
 
 void test_c8_populate_labels_WhereLabelIsDuplicate(void) {
-    sprintf(c8_lines[0], "%s", "loop:");
-    sprintf(c8_lines[1], "%s", "LOOP:");
-    c8_lineCount = 2;
+    sprintf(source.lines[0], "%s", "loop:");
+    sprintf(source.lines[1], "%s", "LOOP:");
+    source.lineCount = 2;
 
-    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_populate_labels(&labels));
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_populate_labels(&source, &labels));
 }
 
 void test_c8_populate_labels_WhereLabelIsReserved(void) {
     const char* reserved[] = { "add:", "v1:", "VF:", "dt:", ".DB:" };
-    c8_lineCount           = 1;
+    source.lineCount       = 1;
 
     for (size_t i = 0; i < sizeof(reserved) / sizeof(reserved[0]); i++) {
-        sprintf(c8_lines[0], "%s", reserved[i]);
-        TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_populate_labels(&labels));
+        sprintf(source.lines[0], "%s", reserved[i]);
+        TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_populate_labels(&source, &labels));
     }
 }
 
 void test_c8_populate_labels_WhereLabelIsLong(void) {
     char  line[C8_LABEL_IDENTIFIER_SIZE + 2];
-    char* oldLine = c8_lines[0];
-    c8_lineCount  = 1;
-    c8_lines[0]   = line;
+    char* oldLine    = source.lines[0];
+    source.lineCount = 1;
+    source.lines[0]  = line;
 
     // Longest allowed label
     memset(line, 'A', sizeof(line));
     strcpy(line + C8_LABEL_IDENTIFIER_SIZE - 1, ":");
-    TEST_ASSERT_EQUAL_INT(1, c8_populate_labels(&labels));
+    TEST_ASSERT_EQUAL_INT(1, c8_populate_labels(&source, &labels));
     TEST_ASSERT_EQUAL_INT(1, labels.len);
     TEST_ASSERT_EQUAL_INT(C8_LABEL_IDENTIFIER_SIZE - 1, strlen(labels.l[0].identifier));
 
     // One character too long
     memset(line, 'B', sizeof(line));
     strcpy(line + C8_LABEL_IDENTIFIER_SIZE, ":");
-    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_populate_labels(&labels));
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_populate_labels(&source, &labels));
 
-    c8_lines[0] = oldLine;
+    source.lines[0] = oldLine;
 }
 
 void test_c8_resolve_labels_WhereLabelListHasOneLabel_WhereSymbolListHasLabelDefinition(void) {
@@ -485,7 +490,7 @@ void test_c8_substitute_labels_WhereLabelListContainsAllLabels(void) {
     labels.l[0].byte   = 0x202;
     labels.l[1].byte   = 0x204;
 
-    int r              = c8_substitute_labels(&symbols, &labels);
+    int r              = c8_substitute_labels(&symbols, &labels, &source);
 
     TEST_ASSERT_EQUAL_INT(0, r);
     TEST_ASSERT_EQUAL_INT(C8_SYM_INT12, symbols.s[1].type);
@@ -514,7 +519,7 @@ void test_c8_substitute_labels_WhereLabelListIsMissingLabels(void) {
     labels.len         = 1;
     labels.l[0].byte   = 0x202;
 
-    int r              = c8_substitute_labels(&symbols, &labels);
+    int r              = c8_substitute_labels(&symbols, &labels, &source);
 
     TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, r);
 }
@@ -523,7 +528,7 @@ void test_c8_substitute_labels_WhereSymbolListIsEmpty(void) {
     labels.len       = 1;
     labels.l[0].byte = 0x202;
 
-    int r            = c8_substitute_labels(&symbols, &labels);
+    int r            = c8_substitute_labels(&symbols, &labels, &source);
 
     TEST_ASSERT_EQUAL_INT(0, r);
 }
@@ -535,7 +540,7 @@ void test_c8_substitute_labels_WhereSymbolListContainsNoLabels_WhereLabelListIsE
     symbols.s[2].type = C8_SYM_INSTRUCTION;
     symbols.s[3].type = C8_SYM_DB;
 
-    int r             = c8_substitute_labels(&symbols, &labels);
+    int r             = c8_substitute_labels(&symbols, &labels, &source);
 
     TEST_ASSERT_EQUAL_INT(0, r);
 }

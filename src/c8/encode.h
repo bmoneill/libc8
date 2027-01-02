@@ -26,23 +26,8 @@
 extern "C" {
 #endif
 
-/**
- * @brief Source code (will be manipulated when encoding)
- */
-extern char** c8_lines;
-
-/**
- * @brief Source code (will not be manipulated when encoding)
- */
-extern char** c8_linesUnformatted;
-
-/**
- * @brief Source code line count.
- */
-extern int c8_lineCount;
-
-int        c8_encode(const char*, uint8_t*, size_t, int);
-char*      c8_remove_comment(char*);
+int   c8_encode(const char*, uint8_t*, size_t, int);
+char* c8_remove_comment(char*);
 
 #ifdef __cplusplus
 }

@@ -32,11 +32,7 @@ C8_STATIC void c8_print_bytecode(const uint8_t*, int);
 C8_STATIC void c8_put16(uint8_t*, uint16_t, int);
 C8_STATIC void c8_split_lines(char**, char*);
 C8_STATIC int  c8_tokenize(char**, char*, const char*, int);
-C8_STATIC int  c8_write(uint8_t*, size_t, C8_SymbolList*);
-
-char**         c8_lines;
-char**         c8_linesUnformatted;
-int            c8_lineCount;
+C8_STATIC int  c8_write(uint8_t*, size_t, C8_SymbolList*, const C8_Source*);
 
 /**
  * @brief Parse the given string
@@ -54,45 +50,43 @@ int            c8_lineCount;
  */
 int c8_encode(const char* s, uint8_t* out, size_t outSize, int args) {
 #define C8_ENCODE_CLEANUP                                                                          \
-    for (int i = 0; c8_linesUnformatted && i < c8_lineCount; i++) {                                \
-        free(c8_linesUnformatted[i]);                                                              \
+    for (int i = 0; source.linesUnformatted && i < source.lineCount; i++) {                        \
+        free(source.linesUnformatted[i]);                                                          \
     }                                                                                              \
     free(scpy);                                                                                    \
     free(symbols.s);                                                                               \
     free(labels.l);                                                                                \
-    free(c8_lines);                                                                                \
-    free(c8_linesUnformatted);                                                                     \
-    c8_lines             = NULL;                                                                   \
-    c8_linesUnformatted  = NULL;                                                                   \
-    c8_lineCount         = 0;
+    free(source.lines);                                                                            \
+    free(source.linesUnformatted);
 
-    char* scpy           = strdup(s);
-    int   count          = 0;
-    int   validLineCount = 0;
-    c8_lineCount         = c8_line_count(s);
+    char*         scpy           = strdup(s);
+    int           count          = 0;
+    int           validLineCount = 0;
+    C8_Source     source;
     C8_LabelList  labels;
     C8_SymbolList symbols;
 
     c8_initialize_labels(&labels);
     c8_initialize_symbols(&symbols);
-    c8_lines            = (char**) calloc(c8_lineCount, sizeof(char*));
-    c8_linesUnformatted = (char**) calloc(c8_lineCount, sizeof(char*));
+    source.lineCount        = c8_line_count(s);
+    source.lines            = (char**) calloc(source.lineCount, sizeof(char*));
+    source.linesUnformatted = (char**) calloc(source.lineCount, sizeof(char*));
 
-    if (!scpy || !labels.l || !symbols.s || !c8_lines || !c8_linesUnformatted) {
+    if (!scpy || !labels.l || !symbols.s || !source.lines || !source.linesUnformatted) {
         C8_EXCEPTION(C8_INVALID_STATE_EXCEPTION, "Failed to allocate memory for assembler.");
         C8_ENCODE_CLEANUP;
         return C8_INVALID_STATE_EXCEPTION;
     }
 
     VERBOSE_PRINT(args, "Getting tokens from input\n");
-    c8_split_lines(c8_lines, scpy);
+    c8_split_lines(source.lines, scpy);
 
-    /*Copy lines to c8_lines_unformatted */
-    for (int i = 0; i < c8_lineCount; i++) {
-        c8_linesUnformatted[i] = strdup(c8_lines[i]);
-        c8_lines[i]            = c8_remove_comment(c8_lines[i]);
-        c8_lines[i]            = c8_trim(c8_lines[i]);
-        if (strlen(c8_lines[i]) > 0) {
+    /*Copy lines to source.linesUnformatted */
+    for (int i = 0; i < source.lineCount; i++) {
+        source.linesUnformatted[i] = strdup(source.lines[i]);
+        source.lines[i]            = c8_remove_comment(source.lines[i]);
+        source.lines[i]            = c8_trim(source.lines[i]);
+        if (strlen(source.lines[i]) > 0) {
             validLineCount++;
         }
     }
@@ -104,7 +98,7 @@ int c8_encode(const char* s, uint8_t* out, size_t outSize, int args) {
     }
 
     VERBOSE_PRINT(args, "Populating identifiers in label map\n");
-    int result = c8_populate_labels(&labels);
+    int result = c8_populate_labels(&source, &labels);
     if (result < 0) {
         VERBOSE_PRINT(args, "Failed to populate labels\n");
         C8_ENCODE_CLEANUP;
@@ -112,8 +106,8 @@ int c8_encode(const char* s, uint8_t* out, size_t outSize, int args) {
     }
 
     VERBOSE_PRINT(args, "Populating symbol list\n");
-    for (int i = 0; i < c8_lineCount; i++) {
-        result = c8_parse_line(c8_lines[i], i + 1, &symbols, &labels);
+    for (int i = 0; i < source.lineCount; i++) {
+        result = c8_parse_line(source.lines[i], i + 1, &symbols, &labels);
         if (result < 0) {
             VERBOSE_PRINT(args, "Failed to parse line %d\n", i + 1);
             C8_ENCODE_CLEANUP;
@@ -129,7 +123,7 @@ int c8_encode(const char* s, uint8_t* out, size_t outSize, int args) {
     }
 
     VERBOSE_PRINT(args, "Substituting label addresses in symbol table\n");
-    result = c8_substitute_labels(&symbols, &labels);
+    result = c8_substitute_labels(&symbols, &labels, &source);
     if (result != 0) {
         VERBOSE_PRINT(args, "Failed to substitute labels\n");
         C8_ENCODE_CLEANUP;
@@ -137,7 +131,7 @@ int c8_encode(const char* s, uint8_t* out, size_t outSize, int args) {
     }
 
     VERBOSE_PRINT(args, "Writing output\n");
-    count = c8_write(out, outSize, &symbols);
+    count = c8_write(out, outSize, &symbols, &source);
     if (args & C8_ARG_VERBOSE) {
         c8_print_bytecode(out, count);
     }
@@ -495,10 +489,12 @@ C8_STATIC int c8_tokenize(char** tok, char* s, const char* delim, int maxTokens)
  * @param output output array
  * @param size size of output array
  * @param symbols symbol list
+ * @param source source code, for error messages
  *
  * @return length of bytecode, or exception code if failure
  */
-C8_STATIC int c8_write(uint8_t* output, size_t size, C8_SymbolList* symbols) {
+C8_STATIC int
+c8_write(uint8_t* output, size_t size, C8_SymbolList* symbols, const C8_Source* source) {
     int            ret;
     C8_Instruction ins;
     int            byte = 0;
@@ -529,7 +525,7 @@ C8_STATIC int c8_write(uint8_t* output, size_t size, C8_SymbolList* symbols) {
 
         switch (symbols->s[i].type) {
         case C8_SYM_INSTRUCTION:
-            ret = c8_build_instruction(&ins, symbols, i);
+            ret = c8_build_instruction(&ins, symbols, i, source);
 
             if (ret < 0) {
                 return ret;
