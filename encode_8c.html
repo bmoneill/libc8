@@ -114,15 +114,6 @@ Functions</h2></td></tr>
 <tr class="memdesc:ab8d91709f63376c3daca7482c3b3a830"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse the given string.  <br /></td></tr>
 <tr class="memitem:aeeff9f6ca963924285235b500a1e2054" id="r_aeeff9f6ca963924285235b500a1e2054"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeeff9f6ca963924285235b500a1e2054">c8_remove_comment</a> (char *s)</td></tr>
 <tr class="memdesc:aeeff9f6ca963924285235b500a1e2054"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove comment from string if exists.  <br /></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:a179391db175aa866ebcd9ddbc9c3d212" id="r_a179391db175aa866ebcd9ddbc9c3d212"><td class="memItemLeft" align="right" valign="top">char **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a179391db175aa866ebcd9ddbc9c3d212">c8_lines</a></td></tr>
-<tr class="memdesc:a179391db175aa866ebcd9ddbc9c3d212"><td class="mdescLeft">&#160;</td><td class="mdescRight">Source code (will be manipulated when encoding)  <br /></td></tr>
-<tr class="memitem:aee4570db439df7f596832d56af34219b" id="r_aee4570db439df7f596832d56af34219b"><td class="memItemLeft" align="right" valign="top">char **&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a></td></tr>
-<tr class="memdesc:aee4570db439df7f596832d56af34219b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Source code (will not be manipulated when encoding)  <br /></td></tr>
-<tr class="memitem:af59c773541b0e4272a68600dd0dea514" id="r_af59c773541b0e4272a68600dd0dea514"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af59c773541b0e4272a68600dd0dea514">c8_lineCount</a></td></tr>
-<tr class="memdesc:af59c773541b0e4272a68600dd0dea514"><td class="mdescLeft">&#160;</td><td class="mdescRight">Source code line count.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Base assembler code </p>
@@ -138,20 +129,14 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; <a class="code hl_variable" href="#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a> &amp;&amp; i &lt; <a class="code hl_variable" href="#af59c773541b0e4272a68600dd0dea514">c8_lineCount</a>; i++) {                                \</div>
-<div class="line">        free(<a class="code hl_variable" href="#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a>[i]);                                                              \</div>
+<b>Value:</b><div class="fragment"><div class="line">    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; source.linesUnformatted &amp;&amp; i &lt; source.lineCount; i++) {                        \</div>
+<div class="line">        free(source.linesUnformatted[i]);                                                          \</div>
 <div class="line">    }                                                                                              \</div>
 <div class="line">    free(scpy);                                                                                    \</div>
 <div class="line">    free(symbols.s);                                                                               \</div>
 <div class="line">    free(labels.l);                                                                                \</div>
-<div class="line">    free(<a class="code hl_variable" href="#a179391db175aa866ebcd9ddbc9c3d212">c8_lines</a>);                                                                                \</div>
-<div class="line">    free(<a class="code hl_variable" href="#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a>);                                                                     \</div>
-<div class="line">    <a class="code hl_variable" href="#a179391db175aa866ebcd9ddbc9c3d212">c8_lines</a>             = NULL;                                                                   \</div>
-<div class="line">    <a class="code hl_variable" href="#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a>  = NULL;                                                                   \</div>
-<div class="line">    <a class="code hl_variable" href="#af59c773541b0e4272a68600dd0dea514">c8_lineCount</a>         = 0;</div>
-<div class="ttc" id="aencode_8c_html_a179391db175aa866ebcd9ddbc9c3d212"><div class="ttname"><a href="#a179391db175aa866ebcd9ddbc9c3d212">c8_lines</a></div><div class="ttdeci">char ** c8_lines</div><div class="ttdoc">Source code (will be manipulated when encoding)</div><div class="ttdef"><b>Definition</b> encode.c:37</div></div>
-<div class="ttc" id="aencode_8c_html_aee4570db439df7f596832d56af34219b"><div class="ttname"><a href="#aee4570db439df7f596832d56af34219b">c8_linesUnformatted</a></div><div class="ttdeci">char ** c8_linesUnformatted</div><div class="ttdoc">Source code (will not be manipulated when encoding)</div><div class="ttdef"><b>Definition</b> encode.c:38</div></div>
-<div class="ttc" id="aencode_8c_html_af59c773541b0e4272a68600dd0dea514"><div class="ttname"><a href="#af59c773541b0e4272a68600dd0dea514">c8_lineCount</a></div><div class="ttdeci">int c8_lineCount</div><div class="ttdoc">Source code line count.</div><div class="ttdef"><b>Definition</b> encode.c:39</div></div>
+<div class="line">    free(source.lines);                                                                            \</div>
+<div class="line">    free(source.linesUnformatted);</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -250,55 +235,6 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>string without comment </dd></dl>
-
-</div>
-</div>
-<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="af59c773541b0e4272a68600dd0dea514" name="af59c773541b0e4272a68600dd0dea514"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af59c773541b0e4272a68600dd0dea514">&#9670;&#160;</a></span>c8_lineCount</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int c8_lineCount</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Source code line count. </p>
-
-</div>
-</div>
-<a id="a179391db175aa866ebcd9ddbc9c3d212" name="a179391db175aa866ebcd9ddbc9c3d212"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a179391db175aa866ebcd9ddbc9c3d212">&#9670;&#160;</a></span>c8_lines</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">char** c8_lines</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Source code (will be manipulated when encoding) </p>
-
-</div>
-</div>
-<a id="aee4570db439df7f596832d56af34219b" name="aee4570db439df7f596832d56af34219b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aee4570db439df7f596832d56af34219b">&#9670;&#160;</a></span>c8_linesUnformatted</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">char** c8_linesUnformatted</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Source code (will not be manipulated when encoding) </p>
 
 </div>
 </div>

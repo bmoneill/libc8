@@ -10,12 +10,9 @@ var searchData=
   ['c8_5fformats_7',['c8_formats',['../symbol_8c.html#a6222302c1ea220b15f85a73b33db9a70',1,'c8_formats:&#160;symbol.c'],['../symbol_8h.html#a6222302c1ea220b15f85a73b33db9a70',1,'c8_formats:&#160;symbol.c']]],
   ['c8_5fidentifierstrings_8',['c8_identifierStrings',['../symbol_8c.html#a7db6741810ae8ae021411544250757a1',1,'c8_identifierStrings:&#160;symbol.c'],['../symbol_8h.html#a7db6741810ae8ae021411544250757a1',1,'c8_identifierStrings:&#160;symbol.c']]],
   ['c8_5finstructionstrings_9',['c8_instructionStrings',['../symbol_8c.html#aad872539439157dacd82ef1ab739520d',1,'c8_instructionStrings:&#160;symbol.c'],['../symbol_8h.html#aad872539439157dacd82ef1ab739520d',1,'c8_instructionStrings:&#160;symbol.c']]],
-  ['c8_5flinecount_10',['c8_lineCount',['../encode_8c.html#af59c773541b0e4272a68600dd0dea514',1,'c8_lineCount:&#160;encode.c'],['../encode_8h.html#af59c773541b0e4272a68600dd0dea514',1,'c8_lineCount:&#160;encode.c']]],
-  ['c8_5flines_11',['c8_lines',['../encode_8c.html#a179391db175aa866ebcd9ddbc9c3d212',1,'c8_lines:&#160;encode.c'],['../encode_8h.html#a179391db175aa866ebcd9ddbc9c3d212',1,'c8_lines:&#160;encode.c']]],
-  ['c8_5flinesunformatted_12',['c8_linesUnformatted',['../encode_8c.html#aee4570db439df7f596832d56af34219b',1,'c8_linesUnformatted:&#160;encode.c'],['../encode_8h.html#aee4570db439df7f596832d56af34219b',1,'c8_linesUnformatted:&#160;encode.c']]],
-  ['c8_5fsmallfonts_13',['c8_smallFonts',['../font_8c.html#a3d870669d476fe5528cbc948635eaeec',1,'font.c']]],
-  ['ceil_14',['ceil',['../structC8__LabelList.html#ad6444f4012ee91774d9f670320011ad6',1,'C8_LabelList::ceil'],['../structC8__SymbolList.html#ad6444f4012ee91774d9f670320011ad6',1,'C8_SymbolList::ceil']]],
-  ['cmd_15',['cmd',['../structC8__InstructionFormat.html#af58714ecdb75b0edc200a0ca0895b100',1,'C8_InstructionFormat::cmd'],['../structC8__Instruction.html#af58714ecdb75b0edc200a0ca0895b100',1,'C8_Instruction::cmd']]],
-  ['code_16',['code',['../structC8__Exception.html#a32c8071a6e051a83ad36211201f10ad2',1,'C8_Exception']]],
-  ['colors_17',['colors',['../structC8.html#ab5ab72332d3b382a8d44dcb23c8c610b',1,'C8']]]
+  ['c8_5fsmallfonts_10',['c8_smallFonts',['../font_8c.html#a3d870669d476fe5528cbc948635eaeec',1,'font.c']]],
+  ['ceil_11',['ceil',['../structC8__LabelList.html#ad6444f4012ee91774d9f670320011ad6',1,'C8_LabelList::ceil'],['../structC8__SymbolList.html#ad6444f4012ee91774d9f670320011ad6',1,'C8_SymbolList::ceil']]],
+  ['cmd_12',['cmd',['../structC8__InstructionFormat.html#af58714ecdb75b0edc200a0ca0895b100',1,'C8_InstructionFormat::cmd'],['../structC8__Instruction.html#af58714ecdb75b0edc200a0ca0895b100',1,'C8_Instruction::cmd']]],
+  ['code_13',['code',['../structC8__Exception.html#a32c8071a6e051a83ad36211201f10ad2',1,'C8_Exception']]],
+  ['colors_14',['colors',['../structC8.html#ab5ab72332d3b382a8d44dcb23c8c610b',1,'C8']]]
 ];

@@ -10,6 +10,7 @@ var annotated_dup =
     [ "C8_InstructionFormat", "structC8__InstructionFormat.html", "structC8__InstructionFormat" ],
     [ "C8_Label", "structC8__Label.html", "structC8__Label" ],
     [ "C8_LabelList", "structC8__LabelList.html", "structC8__LabelList" ],
+    [ "C8_Source", "structC8__Source.html", "structC8__Source" ],
     [ "C8_Symbol", "structC8__Symbol.html", "structC8__Symbol" ],
     [ "C8_SymbolList", "structC8__SymbolList.html", "structC8__SymbolList" ]
 ];

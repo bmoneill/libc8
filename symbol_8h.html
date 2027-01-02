@@ -106,6 +106,8 @@ Data Structures</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Represents a label.  <a href="structC8__Label.html#details">More...</a><br /></td></tr>
 <tr class="memitem:C8_5FLabelList" id="r_C8_5FLabelList"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structC8__LabelList.html">C8_LabelList</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Represents a list of labels.  <a href="structC8__LabelList.html#details">More...</a><br /></td></tr>
+<tr class="memitem:C8_5FSource" id="r_C8_5FSource"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structC8__Source.html">C8_Source</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Source code being assembled.  <a href="structC8__Source.html#details">More...</a><br /></td></tr>
 <tr class="memitem:C8_5FSymbol" id="r_C8_5FSymbol"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structC8__Symbol.html">C8_Symbol</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Represents a symbol with a type, value, and line number.  <a href="structC8__Symbol.html#details">More...</a><br /></td></tr>
 <tr class="memitem:C8_5FSymbolList" id="r_C8_5FSymbolList"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structC8__SymbolList.html">C8_SymbolList</a></td></tr>
@@ -237,8 +239,8 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ac4880f88398553ecd8ecfc50e905dd8a" id="r_ac4880f88398553ecd8ecfc50e905dd8a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4880f88398553ecd8ecfc50e905dd8a">c8_build_instruction</a> (<a class="el" href="structC8__Instruction.html">C8_Instruction</a> *, <a class="el" href="structC8__SymbolList.html">C8_SymbolList</a> *, int)</td></tr>
-<tr class="memdesc:ac4880f88398553ecd8ecfc50e905dd8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build an instruction from symbols beginning at idx.  <br /></td></tr>
+<tr class="memitem:ab212baaee5d6f15ef3d7214cac0fc141" id="r_ab212baaee5d6f15ef3d7214cac0fc141"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab212baaee5d6f15ef3d7214cac0fc141">c8_build_instruction</a> (<a class="el" href="structC8__Instruction.html">C8_Instruction</a> *, <a class="el" href="structC8__SymbolList.html">C8_SymbolList</a> *, int, const <a class="el" href="structC8__Source.html">C8_Source</a> *)</td></tr>
+<tr class="memdesc:ab212baaee5d6f15ef3d7214cac0fc141"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build an instruction from symbols beginning at idx.  <br /></td></tr>
 <tr class="memitem:a7a84b5c98e5e24afbe61615c379d6048" id="r_a7a84b5c98e5e24afbe61615c379d6048"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a84b5c98e5e24afbe61615c379d6048">c8_is_comment</a> (const char *)</td></tr>
 <tr class="memdesc:a7a84b5c98e5e24afbe61615c379d6048"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if the given string is a comment.  <br /></td></tr>
 <tr class="memitem:aa1454d6af7addd3e2701a96d18fadfff" id="r_aa1454d6af7addd3e2701a96d18fadfff"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1454d6af7addd3e2701a96d18fadfff">c8_is_db</a> (const char *)</td></tr>
@@ -259,14 +261,14 @@ Functions</h2></td></tr>
 <tr class="memdesc:ab82a682eb00dc9edfa2a3a93dab3598f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if given string is a reserved identifier.  <br /></td></tr>
 <tr class="memitem:abf325074e4f01d1de3aa84703508f7fc" id="r_abf325074e4f01d1de3aa84703508f7fc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structC8__Symbol.html">C8_Symbol</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf325074e4f01d1de3aa84703508f7fc">c8_next_symbol</a> (<a class="el" href="structC8__SymbolList.html">C8_SymbolList</a> *)</td></tr>
 <tr class="memdesc:abf325074e4f01d1de3aa84703508f7fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the next symbol.  <br /></td></tr>
-<tr class="memitem:a173b354bf32d1d6266e31f513180b7ce" id="r_a173b354bf32d1d6266e31f513180b7ce"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a173b354bf32d1d6266e31f513180b7ce">c8_populate_labels</a> (<a class="el" href="structC8__LabelList.html">C8_LabelList</a> *)</td></tr>
-<tr class="memdesc:a173b354bf32d1d6266e31f513180b7ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Populate label list from lines.  <br /></td></tr>
+<tr class="memitem:a0543738bf2001a089612ca1f225391b3" id="r_a0543738bf2001a089612ca1f225391b3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0543738bf2001a089612ca1f225391b3">c8_populate_labels</a> (const <a class="el" href="structC8__Source.html">C8_Source</a> *, <a class="el" href="structC8__LabelList.html">C8_LabelList</a> *)</td></tr>
+<tr class="memdesc:a0543738bf2001a089612ca1f225391b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Populate label list from lines.  <br /></td></tr>
 <tr class="memitem:a40913e22807a516d5d82e2024cb3820c" id="r_a40913e22807a516d5d82e2024cb3820c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40913e22807a516d5d82e2024cb3820c">c8_resolve_labels</a> (<a class="el" href="structC8__SymbolList.html">C8_SymbolList</a> *, <a class="el" href="structC8__LabelList.html">C8_LabelList</a> *)</td></tr>
 <tr class="memdesc:a40913e22807a516d5d82e2024cb3820c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get byte indexes of label definitions from completed symbol table.  <br /></td></tr>
 <tr class="memitem:a9b28baf6684aa6113e005da5365bff20" id="r_a9b28baf6684aa6113e005da5365bff20"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b28baf6684aa6113e005da5365bff20">c8_shift</a> (uint16_t)</td></tr>
 <tr class="memdesc:a9b28baf6684aa6113e005da5365bff20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find the bits needed to shift to OR a parameter into an instruction.  <br /></td></tr>
-<tr class="memitem:a0238a50ef51e68a2e66fe6bb2cd29fac" id="r_a0238a50ef51e68a2e66fe6bb2cd29fac"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0238a50ef51e68a2e66fe6bb2cd29fac">c8_substitute_labels</a> (<a class="el" href="structC8__SymbolList.html">C8_SymbolList</a> *, <a class="el" href="structC8__LabelList.html">C8_LabelList</a> *)</td></tr>
-<tr class="memdesc:a0238a50ef51e68a2e66fe6bb2cd29fac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Substitute label symbols with their corresponding int value.  <br /></td></tr>
+<tr class="memitem:af1f3da6072998c3cc884b772bcd190cb" id="r_af1f3da6072998c3cc884b772bcd190cb"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af1f3da6072998c3cc884b772bcd190cb">c8_substitute_labels</a> (<a class="el" href="structC8__SymbolList.html">C8_SymbolList</a> *, <a class="el" href="structC8__LabelList.html">C8_LabelList</a> *, const <a class="el" href="structC8__Source.html">C8_Source</a> *)</td></tr>
+<tr class="memdesc:af1f3da6072998c3cc884b772bcd190cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Substitute label symbols with their corresponding int value.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -997,8 +999,8 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="ac4880f88398553ecd8ecfc50e905dd8a" name="ac4880f88398553ecd8ecfc50e905dd8a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac4880f88398553ecd8ecfc50e905dd8a">&#9670;&#160;</a></span>c8_build_instruction()</h2>
+<a id="ab212baaee5d6f15ef3d7214cac0fc141" name="ab212baaee5d6f15ef3d7214cac0fc141"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab212baaee5d6f15ef3d7214cac0fc141">&#9670;&#160;</a></span>c8_build_instruction()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1016,7 +1018,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>idx</em></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>idx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structC8__Source.html">C8_Source</a> *</td>          <td class="paramname"><span class="paramname"><em>source</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1028,6 +1035,7 @@ Variables</h2></td></tr>
     <tr><td class="paramname">ins</td><td>instruction_t to store instruction contents </td></tr>
     <tr><td class="paramname">symbols</td><td>symbol list </td></tr>
     <tr><td class="paramname">idx</td><td>symbols index of start of instruction </td></tr>
+    <tr><td class="paramname">source</td><td>source code, for error messages </td></tr>
   </table>
   </dd>
 </dl>
@@ -1288,8 +1296,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a173b354bf32d1d6266e31f513180b7ce" name="a173b354bf32d1d6266e31f513180b7ce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a173b354bf32d1d6266e31f513180b7ce">&#9670;&#160;</a></span>c8_populate_labels()</h2>
+<a id="a0543738bf2001a089612ca1f225391b3" name="a0543738bf2001a089612ca1f225391b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0543738bf2001a089612ca1f225391b3">&#9670;&#160;</a></span>c8_populate_labels()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1297,8 +1305,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">int c8_populate_labels </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structC8__LabelList.html">C8_LabelList</a> *</td>          <td class="paramname"><span class="paramname"><em>labels</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="structC8__Source.html">C8_Source</a> *</td>          <td class="paramname"><span class="paramname"><em>source</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="structC8__LabelList.html">C8_LabelList</a> *</td>          <td class="paramname"><span class="paramname"><em>labels</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1308,6 +1320,7 @@ Variables</h2></td></tr>
 <p>This function assumes that comments have been removed from the lines.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
+    <tr><td class="paramname">source</td><td>source code to scan </td></tr>
     <tr><td class="paramname">labels</td><td>label list to populate</td></tr>
   </table>
   </dd>
@@ -1378,8 +1391,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a0238a50ef51e68a2e66fe6bb2cd29fac" name="a0238a50ef51e68a2e66fe6bb2cd29fac"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0238a50ef51e68a2e66fe6bb2cd29fac">&#9670;&#160;</a></span>c8_substitute_labels()</h2>
+<a id="af1f3da6072998c3cc884b772bcd190cb" name="af1f3da6072998c3cc884b772bcd190cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af1f3da6072998c3cc884b772bcd190cb">&#9670;&#160;</a></span>c8_substitute_labels()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1392,7 +1405,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structC8__LabelList.html">C8_LabelList</a> *</td>          <td class="paramname"><span class="paramname"><em>labels</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="structC8__LabelList.html">C8_LabelList</a> *</td>          <td class="paramname"><span class="paramname"><em>labels</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structC8__Source.html">C8_Source</a> *</td>          <td class="paramname"><span class="paramname"><em>source</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1404,6 +1422,7 @@ Variables</h2></td></tr>
   <table class="params">
     <tr><td class="paramname">symbols</td><td>symbols to search </td></tr>
     <tr><td class="paramname">labels</td><td>labels to search </td></tr>
+    <tr><td class="paramname">source</td><td>source code, for error messages </td></tr>
   </table>
   </dd>
 </dl>
