@@ -8,7 +8,6 @@
 #include "symbol.h"
 
 #include "../common.h"
-#include "../encode.h"
 #include "exception.h"
 #include "util.h"
 
@@ -85,12 +84,14 @@ C8_InstructionFormat c8_formats[] = {
     { C8_I_NULL, 0, 0, { C8_SYM_NULL }, { 0 } },
 };
 
-C8_STATIC int add_label(C8_LabelList* labels, const char* s, int len, int ln);
-C8_STATIC int get_instruction_args(C8_Instruction* ins, C8_SymbolList* symbols, int idx);
+C8_STATIC int
+add_label(C8_LabelList* labels, const char* s, int len, int ln, const C8_Source* source);
+C8_STATIC int
+get_instruction_args(C8_Instruction* ins, C8_SymbolList* symbols, int idx, const C8_Source* source);
 C8_STATIC int parse_instruction(C8_Instruction*);
 C8_STATIC int reallocate_labels(C8_LabelList* labels);
 C8_STATIC int reallocate_symbols(C8_SymbolList* symbols);
-C8_STATIC int validate_instruction(C8_Instruction*);
+C8_STATIC int validate_instruction(C8_Instruction*, const C8_Source*);
 
 /**
  * @brief Build an instruction from symbols beginning at idx
@@ -101,18 +102,22 @@ C8_STATIC int validate_instruction(C8_Instruction*);
  * @param ins instruction_t to store instruction contents
  * @param symbols symbol list
  * @param idx symbols index of start of instruction
+ * @param source source code, for error messages
  * @return instruction bytecode
  */
-int c8_build_instruction(C8_Instruction* ins, C8_SymbolList* symbols, int idx) {
+int c8_build_instruction(C8_Instruction*  ins,
+                         C8_SymbolList*   symbols,
+                         int              idx,
+                         const C8_Source* source) {
     ins->cmd    = (C8_InstructionIdentifier) symbols->s[idx].value;
     ins->line   = symbols->s[idx].ln;
     ins->pcount = 0;
 
-    if (get_instruction_args(ins, symbols, idx + 1) != 0) {
+    if (get_instruction_args(ins, symbols, idx + 1, source) != 0) {
         return C8_SYNTAX_ERROR_EXCEPTION;
     }
 
-    if (validate_instruction(ins) != 0) {
+    if (validate_instruction(ins, source) != 0) {
         return C8_SYNTAX_ERROR_EXCEPTION;
     }
     return parse_instruction(ins);
@@ -283,17 +288,18 @@ C8_Symbol* c8_next_symbol(C8_SymbolList* symbols) {
  *
  * This function assumes that comments have been removed from the lines.
  *
+ * @param source source code to scan
  * @param labels label list to populate
  *
  * @return 1 if success, 0 or error code otherwise
  */
-int c8_populate_labels(C8_LabelList* labels) {
-    for (int i = 0; i < c8_lineCount; i++) {
-        const char* s = c8_lines[i] + strspn(c8_lines[i], C8_WORD_DELIMITERS);
+int c8_populate_labels(const C8_Source* source, C8_LabelList* labels) {
+    for (int i = 0; i < source->lineCount; i++) {
+        const char* s = source->lines[i] + strspn(source->lines[i], C8_WORD_DELIMITERS);
         int         len;
 
         while ((len = strcspn(s, C8_WORD_DELIMITERS)) > 1 && s[len - 1] == ':') {
-            int result = add_label(labels, s, len - 1, i + 1);
+            int result = add_label(labels, s, len - 1, i + 1, source);
             if (result < 0) {
                 return result;
             }
@@ -367,16 +373,17 @@ int c8_resolve_labels(C8_SymbolList* symbols, C8_LabelList* labels) {
  *
  * @param symbols symbols to search
  * @param labels labels to search
+ * @param source source code, for error messages
  * @return 0 on success, C8_SYNTAX_ERROR_EXCEPTION on failure
  */
-int c8_substitute_labels(C8_SymbolList* symbols, C8_LabelList* labels) {
+int c8_substitute_labels(C8_SymbolList* symbols, C8_LabelList* labels, const C8_Source* source) {
     for (int i = 0; i < symbols->len; i++) {
         if (symbols->s[i].type == C8_SYM_LABEL) {
             if (symbols->s[i].value >= labels->len) {
                 C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
                              "Label does not exist.\nLine %d: %s",
                              symbols->s[i].ln,
-                             c8_linesUnformatted[symbols->s[i].ln - 1]);
+                             source->linesUnformatted[symbols->s[i].ln - 1]);
                 return C8_SYNTAX_ERROR_EXCEPTION;
             }
             symbols->s[i].type  = C8_SYM_INT12;
@@ -397,10 +404,12 @@ int c8_substitute_labels(C8_SymbolList* symbols, C8_LabelList* labels) {
  * @param s start of the label's identifier
  * @param len length of the label's identifier
  * @param ln line number
+ * @param source source code, for error messages
  *
  * @return 0 if success, exception code otherwise
  */
-C8_STATIC int add_label(C8_LabelList* labels, const char* s, int len, int ln) {
+C8_STATIC int
+add_label(C8_LabelList* labels, const char* s, int len, int ln, const C8_Source* source) {
     char identifier[C8_LABEL_IDENTIFIER_SIZE];
 
     if (len >= C8_LABEL_IDENTIFIER_SIZE) {
@@ -408,7 +417,7 @@ C8_STATIC int add_label(C8_LabelList* labels, const char* s, int len, int ln) {
                      "Label is too long (maximum is %d characters).\nLine %d: %s",
                      C8_LABEL_IDENTIFIER_SIZE - 1,
                      ln,
-                     c8_linesUnformatted[ln - 1]);
+                     source->linesUnformatted[ln - 1]);
         return C8_SYNTAX_ERROR_EXCEPTION;
     }
 
@@ -421,7 +430,7 @@ C8_STATIC int add_label(C8_LabelList* labels, const char* s, int len, int ln) {
         C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
                      "Label name is reserved.\nLine %d: %s",
                      ln,
-                     c8_linesUnformatted[ln - 1]);
+                     source->linesUnformatted[ln - 1]);
         return C8_SYNTAX_ERROR_EXCEPTION;
     }
 
@@ -429,7 +438,7 @@ C8_STATIC int add_label(C8_LabelList* labels, const char* s, int len, int ln) {
         C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
                      "Duplicate label definition.\nLine %d: %s",
                      ln,
-                     c8_linesUnformatted[ln - 1]);
+                     source->linesUnformatted[ln - 1]);
         return C8_SYNTAX_ERROR_EXCEPTION;
     }
 
@@ -458,10 +467,14 @@ C8_STATIC int add_label(C8_LabelList* labels, const char* s, int len, int ln) {
  * @param ins instruction to populate
  * @param symbols symbol list
  * @param idx index of first argument in symbols
+ * @param source source code, for error messages
  *
  * @return 0 if success, exception code otherwise.
  */
-C8_STATIC int get_instruction_args(C8_Instruction* ins, C8_SymbolList* symbols, int idx) {
+C8_STATIC int get_instruction_args(C8_Instruction*  ins,
+                                   C8_SymbolList*   symbols,
+                                   int              idx,
+                                   const C8_Source* source) {
     int j   = 0;
     int max = 0;
     for (int i = idx; i < symbols->len; i++) {
@@ -496,7 +509,7 @@ C8_STATIC int get_instruction_args(C8_Instruction* ins, C8_SymbolList* symbols, 
                 C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
                              "Too many arguments.\nLine %d: %s",
                              symbols->s[i].ln,
-                             c8_linesUnformatted[symbols->s[i].ln - 1]);
+                             source->linesUnformatted[symbols->s[i].ln - 1]);
                 return C8_SYNTAX_ERROR_EXCEPTION;
             }
             ins->p[j]     = symbols->s[i].value;
@@ -546,10 +559,11 @@ C8_STATIC int parse_instruction(C8_Instruction* ins) {
  * thrown.
  *
  * @param ins instruction to validate
+ * @param source source code, for error messages
  *
  * @return 0 if success, non-zero if failure
  */
-C8_STATIC int validate_instruction(C8_Instruction* ins) {
+C8_STATIC int validate_instruction(C8_Instruction* ins, const C8_Source* source) {
     int match;
     for (int i = 0; c8_formats[i].cmd != C8_I_NULL; i++) {
         C8_InstructionFormat* f = &c8_formats[i];
@@ -594,7 +608,7 @@ C8_STATIC int validate_instruction(C8_Instruction* ins) {
     C8_EXCEPTION(C8_SYNTAX_ERROR_EXCEPTION,
                  "Line %d: %s",
                  ins->line,
-                 c8_linesUnformatted[ins->line - 1]);
+                 source->linesUnformatted[ins->line - 1]);
     return C8_SYNTAX_ERROR_EXCEPTION;
 }
 

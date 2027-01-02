@@ -207,6 +207,16 @@ typedef struct {
 } C8_LabelList;
 
 /**
+ * @struct C8_Source
+ * @brief Source code being assembled
+ */
+typedef struct {
+    char** lines; //!< Lines with comments and surrounding whitespace removed
+    char** linesUnformatted; //!< Unmodified lines, quoted in error messages
+    int    lineCount; //!< Number of lines
+} C8_Source;
+
+/**
  * @struct C8_Symbol
  * @brief Represents a symbol with a type, value, and line number
  */
@@ -226,24 +236,24 @@ typedef struct {
     int        ceil; //!< Amount of symbols that can fit in allocated memory
 } C8_SymbolList;
 
-int                         c8_build_instruction(C8_Instruction*, C8_SymbolList*, int);
-int                         c8_is_comment(const char*);
-int                         c8_is_db(const char*);
-int                         c8_is_ds(const char*);
-int                         c8_is_dw(const char*);
-int                         c8_is_instruction(const char*);
-int                         c8_is_label_definition(const char*);
-int                         c8_is_label(const char*, const C8_LabelList*);
-int                         c8_is_register(const char*);
-int                         c8_is_reserved_identifier(const char*);
-C8_Symbol*                  c8_next_symbol(C8_SymbolList*);
-int                         c8_populate_labels(C8_LabelList*);
-int                         c8_resolve_labels(C8_SymbolList*, C8_LabelList*);
-int                         c8_shift(uint16_t);
-int                         c8_substitute_labels(C8_SymbolList*, C8_LabelList*);
+int                c8_build_instruction(C8_Instruction*, C8_SymbolList*, int, const C8_Source*);
+int                c8_is_comment(const char*);
+int                c8_is_db(const char*);
+int                c8_is_ds(const char*);
+int                c8_is_dw(const char*);
+int                c8_is_instruction(const char*);
+int                c8_is_label_definition(const char*);
+int                c8_is_label(const char*, const C8_LabelList*);
+int                c8_is_register(const char*);
+int                c8_is_reserved_identifier(const char*);
+C8_Symbol*         c8_next_symbol(C8_SymbolList*);
+int                c8_populate_labels(const C8_Source*, C8_LabelList*);
+int                c8_resolve_labels(C8_SymbolList*, C8_LabelList*);
+int                c8_shift(uint16_t);
+int                c8_substitute_labels(C8_SymbolList*, C8_LabelList*, const C8_Source*);
 
-extern const char*          c8_instructionStrings[];
-extern const char*          c8_identifierStrings[];
+extern const char* c8_instructionStrings[];
+extern const char* c8_identifierStrings[];
 extern C8_InstructionFormat c8_formats[];
 
 #endif

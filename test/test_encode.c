@@ -31,7 +31,7 @@ extern void   c8_put16(uint8_t*, uint16_t, int);
 extern void   c8_split_lines(char**, char*);
 extern int    c8_tokenize(char**, char*, const char*, int);
 extern int    c8_to_upper(char*);
-extern int    c8_write(uint8_t*, size_t, C8_SymbolList*);
+extern int    c8_write(uint8_t*, size_t, C8_SymbolList*, const C8_Source*);
 
 void          setUp(void) {
     bytecode     = calloc(BYTECODE_SIZE, 1);
@@ -116,6 +116,8 @@ void test_c8_encode_WhereErrorIsAfterBlankLines(void) {
     TEST_ASSERT_EQUAL_STRING("Line 4: Invalid symbol 'NOWHERE'", c8_exception);
     ASSERT_SYNTAX_ERROR("loop:\n\nLoop:");
     TEST_ASSERT_EQUAL_STRING("Duplicate label definition.\nLine 3: Loop:", c8_exception);
+    ASSERT_SYNTAX_ERROR("CLS\n\nLD V0, V1, V2 ; bad\n");
+    TEST_ASSERT_EQUAL_STRING("Line 3: LD V0, V1, V2 ; bad", c8_exception);
 }
 
 void test_c8_encode_WhereLabelIsForwardReference(void) {
@@ -506,6 +508,8 @@ void test_c8_to_upper(void) {
 }
 
 void test_c8_write(void) {
+    const C8_Source source = { NULL, NULL, 0 };
+
     for (int i = 0; i < 64; i++) {
         switch (i % 3) {
         case 0:
@@ -522,7 +526,7 @@ void test_c8_write(void) {
             break;
         }
     }
-    TEST_ASSERT_EQUAL_INT(0, c8_write(bytecode, BYTECODE_SIZE, &symbols));
+    TEST_ASSERT_EQUAL_INT(0, c8_write(bytecode, BYTECODE_SIZE, &symbols, &source));
 
     int i           = 0;
     int bytecodeIdx = 0;
@@ -546,8 +550,10 @@ void test_c8_write(void) {
 }
 
 void test_c8_write_WhereProgramIsTooLarge(void) {
-    symbols.len  = 4096;
-    symbols.ceil = 4096;
+    const C8_Source source = { NULL, NULL, 0 };
+
+    symbols.len            = 4096;
+    symbols.ceil           = 4096;
     free(symbols.s);
     symbols.s = malloc(sizeof(C8_Symbol) * 4096);
     for (int i = 0; i < 4096; i++) {
@@ -567,7 +573,8 @@ void test_c8_write_WhereProgramIsTooLarge(void) {
         }
     }
 
-    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION, c8_write(bytecode, BYTECODE_SIZE, &symbols));
+    TEST_ASSERT_EQUAL_INT(C8_SYNTAX_ERROR_EXCEPTION,
+                          c8_write(bytecode, BYTECODE_SIZE, &symbols, &source));
 }
 
 void test_c8_encode_WhereLineIsLong(void) {
